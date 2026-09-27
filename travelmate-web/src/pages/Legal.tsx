@@ -5,7 +5,7 @@ import Logo from '../components/Logo';
 const sections = [
   {
     title: '서비스 성격',
-    body: '두리메이트는 공개 베타 단계의 여행 동행 매칭 서비스입니다. 사용자는 자신의 여행 일정, 목적지, 관심사, 프로필 정보를 기반으로 다른 사용자 또는 그룹과 연결될 수 있습니다.',
+    body: '두리메이트는 정식 출시를 준비 중인 여행 동행 매칭 서비스이며, 현재 비공개 테스트 단계입니다. 사용자는 자신의 여행 일정, 목적지, 관심사, 프로필 정보를 기반으로 다른 사용자 또는 그룹과 연결될 수 있습니다.',
   },
   {
     title: '안전 안내',
@@ -21,7 +21,7 @@ const sections = [
   },
   {
     title: '베타 운영 고지',
-    body: '공개 베타 기간에는 기능, 정책, 보관 기간, 외부 연동 범위가 변경될 수 있습니다. 정식 결제 또는 유료 기능 제공 전에는 별도 고지를 진행합니다.',
+    body: '테스트 기간에는 기능, 정책, 보관 기간, 외부 연동 범위가 변경될 수 있습니다. 정식 결제 또는 유료 기능 제공 전에는 별도 고지를 진행합니다.',
   },
 ];
 
@@ -41,8 +41,8 @@ const Legal: React.FC = () => (
           이용약관 및 개인정보 안내
         </h1>
         <p className="mt-6 text-lg leading-8 text-[#4A4A55]">
-          시행일: 2026년 7월 4일. 이 문서는 공개 베타 출시를 위한 기본 안내이며, 정식 약관은 서비스
-          운영 범위 확정에 따라 보강될 수 있습니다.
+          시행일: 2026년 7월 4일. 이 문서는 출시 준비 단계의 기본 안내이며, 정식 약관은 서비스 운영
+          범위 확정에 따라 보강될 수 있습니다.
         </p>
 
         <div className="mt-10 space-y-5">
@@ -56,7 +56,9 @@ const Legal: React.FC = () => (
 
         <div className="mt-10 flex flex-col gap-3 rounded-2xl bg-ink p-6 text-white md:flex-row md:items-center md:justify-between">
           <div>
-            <h2 className="font-display text-2xl font-black tracking-tight">문의 및 삭제 요청</h2>
+            <h2 className="font-display text-2xl font-black tracking-tight text-white">
+              문의 및 삭제 요청
+            </h2>
             <p className="mt-2 text-sm leading-6 text-[#A0A0AC]">
               계정, 프로필, 매칭 정보 삭제 요청은 운영자에게 직접 전달하거나 서비스 내 문의 채널이
               열리는 즉시 해당 채널을 통해 접수합니다.

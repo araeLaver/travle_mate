@@ -211,7 +211,7 @@ const Home: React.FC = () => {
                       <p className="text-xs font-extrabold uppercase tracking-[0.24em] text-primary-400">
                         Route Card
                       </p>
-                      <h2 className="mt-3 font-display text-4xl font-black tracking-tight">
+                      <h2 className="mt-3 font-display text-4xl font-black tracking-tight text-white">
                         서울 → 후쿠오카
                       </h2>
                       <p className="mt-2 text-[#A0A0AC]">3박 4일 · 음식 여행 · 오전형</p>
@@ -300,11 +300,11 @@ const Home: React.FC = () => {
           <div className="mx-auto grid max-w-7xl gap-8 rounded-[24px] bg-ink p-6 text-white md:grid-cols-[0.9fr_1.1fr] md:p-12">
             <div className="rounded-[20px] bg-white p-8 text-ink">
               <LockClosedIcon className="h-12 w-12 text-primary-500" />
-              <h2 className="mt-8 font-display text-4xl font-black leading-[1.05] tracking-tight md:text-5xl">
+              <h2 className="mt-8 font-display text-4xl font-black leading-[1.05] tracking-tight text-ink md:text-5xl">
                 안전 기준을 숨기지 않습니다.
               </h2>
               <p className="mt-6 text-lg leading-8 text-[#4A4A55]">
-                두리메이트는 공개 베타 단계부터 신뢰 신호를 화면 전면에 둡니다. 빠른 매칭보다
+                두리메이트는 출시 전 테스트 단계부터 신뢰 신호를 화면 전면에 둡니다. 빠른 매칭보다
                 안전하게 대화할 수 있는 맥락이 우선입니다.
               </p>
             </div>

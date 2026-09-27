@@ -107,7 +107,7 @@ const AccountDeletion: React.FC = () => (
 
         <div className="mt-10 flex flex-col gap-3 rounded-2xl bg-ink p-6 text-white md:flex-row md:items-center md:justify-between">
           <div>
-            <h2 className="font-display text-2xl font-black tracking-tight">문의</h2>
+            <h2 className="font-display text-2xl font-black tracking-tight text-white">문의</h2>
             <p className="mt-2 text-sm leading-6 text-[#A0A0AC]">
               두리메이트(Doorimate) · kdowndan@gmail.com
             </p>
