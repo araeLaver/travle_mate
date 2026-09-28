@@ -108,10 +108,11 @@ jobs:
           cache-to: type=gha,mode=max
 
   # =====================================================
-  # Deployment Note:
-  # TravelMate deploys via Koyeb auto-deploy from git.
-  # Docker images are built and pushed to GHCR above.
-  # Koyeb watches the main branch and deploys automatically.
+  # 배포 안내:
+  # 이 워크플로는 GHCR 이미지 게시와 태그 릴리스 생성을 수행합니다.
+  # PR 머지나 이미지 게시가 production 배포를 수행하지는 않습니다.
+  # 백엔드는 docs/RUNBOOK.md의 수동 배포 절차를 따릅니다:
+  # travelmate-backend에서 koyeb deploy . fryndo/api 실행.
   # =====================================================
 
   # ===================
@@ -149,7 +150,9 @@ jobs:
             - Backend: `${{ env.REGISTRY }}/${{ env.BACKEND_IMAGE }}:${{ github.ref_name }}`
 
             ## Deployment
-            - Production: Koyeb (auto-deploy)
+            - 백엔드 production: Koyeb 수동 배포 (`travelmate-backend`에서 `koyeb deploy . fryndo/api`).
+            - 이 릴리스와 GHCR 이미지 게시는 production 배포를 수행하지 않습니다.
+            - 배포 절차: [RUNBOOK](https://github.com/${{ github.repository }}/blob/${{ github.ref_name }}/docs/RUNBOOK.md)
           draft: false
           prerelease: ${{ contains(github.ref_name, '-') }}
         env:
