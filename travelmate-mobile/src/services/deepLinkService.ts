@@ -123,7 +123,7 @@ export async function initDeepLinks() {
 
 /** Linking config for React Navigation */
 export const linkingConfig = {
-  prefixes: ['doorimate://', 'https://doorimate.com'],
+  prefixes: ['doorimate://', 'https://doorimate.co.kr', 'https://doorimate.com'],
   config: {
     screens: {
       Main: {

@@ -2,7 +2,7 @@
  * Auth Service for TravelMate Mobile
  */
 
-import { apiClient } from './apiClient';
+import { apiClient, resolveImageUrl } from './apiClient';
 
 export interface LoginRequest {
   email: string;
@@ -65,7 +65,10 @@ class AuthService {
     );
     this.assertRefreshToken(response);
     await apiClient.setTokens(response.accessToken, response.refreshToken);
-    return response;
+    return {
+      ...response,
+      user: this.normalizeUser(response.user),
+    };
   }
 
   async register(request: RegisterRequest): Promise<AuthResponse> {
@@ -93,11 +96,21 @@ class AuthService {
   }
 
   async getCurrentUser(): Promise<User> {
-    return apiClient.get<User>('/users/me');
+    const user = await apiClient.get<User>('/users/me');
+    return this.normalizeUser(user);
   }
 
   async updateProfile(request: UpdateProfileRequest): Promise<User> {
-    return apiClient.put<User>('/users/profile', request);
+    const user = await apiClient.put<User>('/users/profile', request);
+    return this.normalizeUser(user);
+  }
+
+  private normalizeUser(user: User): User {
+    if (!user) return user;
+    return {
+      ...user,
+      profileImageUrl: resolveImageUrl(user.profileImageUrl),
+    };
   }
 
   async uploadProfileImage(uri: string): Promise<{ url: string }> {

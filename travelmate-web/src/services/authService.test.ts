@@ -1,5 +1,7 @@
 import { authService } from './authService';
 
+jest.mock('./authReadiness', () => ({ waitForAuthServer: jest.fn().mockResolvedValue(undefined) }));
+
 // Mock fetch
 global.fetch = jest.fn();
 
@@ -23,6 +25,16 @@ describe('AuthService', () => {
   });
 
   describe('login', () => {
+    it('shows a readable message instead of proxy HTML on timeout', async () => {
+      mockFetch.mockResolvedValueOnce({
+        ok: false,
+        status: 504,
+        text: async () => '<html>Gateway Timeout</html>',
+      } as Response);
+      await expect(
+        authService.login({ email: 'qa@example.com', password: 'test' })
+      ).rejects.toThrow('서버 응답이 지연되고 있습니다. 잠시 후 다시 시도해주세요.');
+    });
     it('should login successfully and store tokens', async () => {
       const mockResponse = {
         accessToken: 'test-access-token',
@@ -309,6 +321,25 @@ describe('AuthService', () => {
   });
 
   describe('getToken', () => {
+    it('restores the user identity as well as the token after a page reload', async () => {
+      localStorage.setItem('currentUserId', '33');
+      mockFetch.mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({ accessToken: 'restored', expiresIn: 3600 }),
+      } as Response);
+      mockFetch.mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({ id: 33, email: 'qa@example.com', nickname: 'QA' }),
+      } as Response);
+      await expect(authService.tryRestoreSession()).resolves.toBe(true);
+      expect(authService.getUser()?.id).toBe(33);
+      expect(mockFetch).toHaveBeenLastCalledWith(
+        expect.stringContaining('/users/me'),
+        expect.objectContaining({
+          headers: expect.objectContaining({ Authorization: 'Bearer restored' }),
+        })
+      );
+    });
     it('should return token when available', () => {
       const token = authService.getToken();
       expect(token === null || typeof token === 'string').toBe(true);

@@ -268,6 +268,13 @@ export type WebSocketErrorCallback = (error: WebSocketError) => void;
 // ===== 그룹 관련 API 응답 타입 =====
 
 export interface GroupMemberApiResponse {
+  user?: {
+    id: number;
+    nickname: string;
+    profileImageUrl?: string;
+    age?: number;
+    travelStyle?: string;
+  };
   id?: number | string;
   userId?: number | string;
   nickname?: string;
@@ -298,6 +305,7 @@ export interface TravelGroupApiResponse {
   groupImageUrl?: string;
   coverImage?: string;
   creatorId?: number | string;
+  creator?: { id: number; nickname: string };
   createdBy?: string;
   createdAt: string;
   status?: string;

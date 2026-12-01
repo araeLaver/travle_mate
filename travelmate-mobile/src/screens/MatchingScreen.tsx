@@ -16,7 +16,7 @@ import {
 } from 'react-native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../navigation/AppNavigator';
-import { apiClient } from '../services/apiClient';
+import { apiClient, resolveImageUrl } from '../services/apiClient';
 import { ThemePalette, fonts, type, spacing, radii } from '../theme';
 import { useTheme } from '../contexts/ThemeContext';
 import Icon from '../components/icons/Icon';
@@ -246,7 +246,7 @@ const MatchingScreen: React.FC<Props> = ({ navigation }) => {
   const toOtherUser = (user: MatchUserSummary): MatchRequest['otherUser'] => ({
     id: user.id,
     nickname: user.nickname,
-    profileImageUrl: user.profileImageUrl,
+    profileImageUrl: resolveImageUrl(user.profileImageUrl),
     isVerified: false,
     averageRating: user.rating || 0,
   });

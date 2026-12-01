@@ -57,9 +57,28 @@ describe('AuthCallback', () => {
       provider: 'naver',
       code: 'auth-code',
       redirectUri: 'http://localhost/auth/callback',
+      state,
     });
     expect(mockToastSuccess).toHaveBeenCalledWith('Naver 로그인 성공! 환영합니다!');
     expect(mockNavigate).toHaveBeenCalledWith('/dashboard');
+  });
+
+  it('exchanges a Kakao SDK v2 authorization code after validating state', async () => {
+    const state = createOAuthState('kakao');
+    (authService.oauthCodeLogin as jest.Mock).mockResolvedValue({});
+
+    renderCallback(`/auth/callback?code=kakao-code&state=${encodeURIComponent(state)}`);
+
+    await waitFor(() =>
+      expect(authService.oauthCodeLogin).toHaveBeenCalledWith({
+        provider: 'kakao',
+        code: 'kakao-code',
+        redirectUri: 'http://localhost/auth/callback',
+        state,
+      })
+    );
+    expect(mockNavigate).toHaveBeenCalledWith('/dashboard');
+    expect(authService.oauthLogin).not.toHaveBeenCalled();
   });
 
   it('uses a valid one-time state for implicit OAuth access tokens', async () => {

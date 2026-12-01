@@ -31,6 +31,7 @@ const loadServices = () => {
     __esModule: true,
     apiClient: mockApiClient,
     default: mockApiClient,
+    resolveImageUrl: (url?: string | null) => (typeof url === 'string' && url.trim() ? url.trim() : undefined),
   }));
   jest.doMock('expo-auth-session', () => ({
     useAutoDiscovery: jest.fn(),

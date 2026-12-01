@@ -1,4 +1,4 @@
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor, act } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import Chat from './Chat';
 
@@ -221,6 +221,22 @@ describe('Chat', () => {
     await waitFor(() => {
       expect(chatRestService.markAsRead).toHaveBeenCalledWith('room-1');
     });
+  });
+
+  test('polls without repeating room and unchanged read requests', async () => {
+    const intervals = jest.spyOn(global, 'setInterval');
+    const view = renderChat();
+    await waitFor(() => expect(chatRestService.markAsRead).toHaveBeenCalledTimes(1));
+    const poll = intervals.mock.calls.find(call => call[1] === 10000)?.[0];
+    expect(poll).toBeDefined();
+    await act(async () => {
+      (poll as () => void)();
+    });
+    expect(chatRestService.getMessages).toHaveBeenCalledTimes(2);
+    expect(chatRestService.getChatRoom).toHaveBeenCalledTimes(1);
+    expect(chatRestService.markAsRead).toHaveBeenCalledTimes(1);
+    view.unmount();
+    intervals.mockRestore();
   });
 
   test('renders action buttons (image, location, emoticon)', async () => {

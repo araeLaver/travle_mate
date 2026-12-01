@@ -7,28 +7,6 @@ import { Notification } from '../types';
 import Logo from '../components/Logo';
 import ThemeToggle from '../components/ThemeToggle';
 
-interface NotificationPreferences {
-  pushEnabled: boolean;
-  groupInvite: boolean;
-  newMessage: boolean;
-  nftCollect: boolean;
-  marketplace: boolean;
-  pointTransfer: boolean;
-  achievements: boolean;
-  systemNotice: boolean;
-}
-
-const defaultPreferences: NotificationPreferences = {
-  pushEnabled: true,
-  groupInvite: true,
-  newMessage: true,
-  nftCollect: true,
-  marketplace: true,
-  pointTransfer: true,
-  achievements: true,
-  systemNotice: true,
-};
-
 const fadeInUp = {
   initial: { opacity: 0, y: 20 },
   animate: { opacity: 1, y: 0 },
@@ -39,7 +17,6 @@ const NotificationSettings: React.FC = () => {
   const navigate = useNavigate();
   const { showToast } = useToast();
 
-  const [preferences, setPreferences] = useState<NotificationPreferences>(defaultPreferences);
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [loading, setLoading] = useState(true);
   const [unreadCount, setUnreadCount] = useState(0);
@@ -61,27 +38,9 @@ const NotificationSettings: React.FC = () => {
     }
   }, []);
 
-  // Load preferences from localStorage
   useEffect(() => {
-    const savedPrefs = localStorage.getItem('notificationPreferences');
-    if (savedPrefs) {
-      setPreferences(JSON.parse(savedPrefs));
-    }
     loadNotifications();
   }, [loadNotifications]);
-
-  // Save preferences to localStorage
-  const savePreferences = (newPrefs: NotificationPreferences) => {
-    setPreferences(newPrefs);
-    localStorage.setItem('notificationPreferences', JSON.stringify(newPrefs));
-    showToast('설정이 저장되었습니다.', 'success');
-  };
-
-  // Toggle preference
-  const handleToggle = (key: keyof NotificationPreferences) => {
-    const newPrefs = { ...preferences, [key]: !preferences[key] };
-    savePreferences(newPrefs);
-  };
 
   // Mark notification as read
   const handleMarkAsRead = async (id: number) => {
@@ -161,16 +120,6 @@ const NotificationSettings: React.FC = () => {
     }
   };
 
-  const settingItems = [
-    { key: 'groupInvite' as const, label: '그룹 초대/가입', icon: '👥' },
-    { key: 'newMessage' as const, label: '새 메시지', icon: '💬' },
-    { key: 'nftCollect' as const, label: 'NFT 수집/업적', icon: '🖼️' },
-    { key: 'marketplace' as const, label: '마켓플레이스 거래', icon: '🛒' },
-    { key: 'pointTransfer' as const, label: '포인트 전송', icon: '💰' },
-    { key: 'achievements' as const, label: '업적 달성', icon: '🏆' },
-    { key: 'systemNotice' as const, label: '시스템 공지', icon: '📢' },
-  ];
-
   return (
     <div className="min-h-screen bg-sand-100 dark:bg-[#0a0a0b] relative overflow-hidden">
       {/* Navigation */}
@@ -197,76 +146,9 @@ const NotificationSettings: React.FC = () => {
       </motion.nav>
 
       <main className="max-w-4xl mx-auto px-4 py-6 relative z-10 space-y-6">
-        {/* 푸시 알림 섹션 */}
-        <motion.section
-          {...fadeInUp}
-          className="bg-white dark:bg-gray-900 rounded-[18px] shadow-[0_10px_30px_rgba(16,16,20,0.06)] dark:border dark:border-gray-800 overflow-hidden"
-        >
-          <div className="p-4 border-b border-[#F2F1ED] dark:border-gray-800">
-            <h2 className="text-lg font-extrabold tracking-tight text-ink dark:text-white">
-              푸시 알림
-            </h2>
-          </div>
-          <div className="p-4">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <span className="text-2xl">🔔</span>
-                <div>
-                  <p className="font-bold text-ink dark:text-white">푸시 알림 받기</p>
-                  <p className="text-sm text-[#74747F] dark:text-gray-400">
-                    모든 알림을 실시간으로 받습니다
-                  </p>
-                </div>
-              </div>
-              <label className="relative inline-flex items-center cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={preferences.pushEnabled}
-                  onChange={() => handleToggle('pushEnabled')}
-                  className="sr-only peer"
-                />
-                <div className="w-12 h-[29px] bg-sand-400 dark:bg-gray-700 peer-focus:outline-none rounded-[15px] peer peer-checked:after:translate-x-[19px] rtl:peer-checked:after:-translate-x-[19px] peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-transparent after:border after:rounded-full after:h-[25px] after:w-[25px] after:transition-all after:shadow-sm peer-checked:bg-primary-500"></div>
-              </label>
-            </div>
-          </div>
-        </motion.section>
-
-        {/* 알림 유형 섹션 */}
-        <motion.section
-          {...fadeInUp}
-          transition={{ delay: 0.1 }}
-          className="bg-white dark:bg-gray-900 rounded-[18px] shadow-[0_10px_30px_rgba(16,16,20,0.06)] dark:border dark:border-gray-800 overflow-hidden"
-        >
-          <div className="p-4 border-b border-[#F2F1ED] dark:border-gray-800">
-            <h2 className="text-lg font-extrabold tracking-tight text-ink dark:text-white">
-              알림 유형
-            </h2>
-          </div>
-          <div className="divide-y divide-[#F2F1ED] dark:divide-gray-800">
-            {settingItems.map(item => (
-              <div key={item.key} className="p-4 flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <span className="text-xl">{item.icon}</span>
-                  <span className="font-bold text-ink dark:text-white">{item.label}</span>
-                </div>
-                <label className="relative inline-flex items-center cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={preferences[item.key]}
-                    onChange={() => handleToggle(item.key)}
-                    disabled={!preferences.pushEnabled}
-                    className="sr-only peer"
-                  />
-                  <div
-                    className={`w-12 h-[29px] bg-sand-400 dark:bg-gray-700 peer-focus:outline-none rounded-[15px] peer peer-checked:after:translate-x-[19px] rtl:peer-checked:after:-translate-x-[19px] peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-transparent after:border after:rounded-full after:h-[25px] after:w-[25px] after:transition-all after:shadow-sm peer-checked:bg-primary-500 ${
-                      !preferences.pushEnabled ? 'opacity-50 cursor-not-allowed' : ''
-                    }`}
-                  ></div>
-                </label>
-              </div>
-            ))}
-          </div>
-        </motion.section>
+        <p className="text-sm text-[#74747F] dark:text-gray-400">
+          브라우저 푸시 알림은 준비 중입니다. 서비스 알림은 아래에서 확인할 수 있습니다.
+        </p>
 
         {/* 최근 알림 섹션 */}
         <motion.section

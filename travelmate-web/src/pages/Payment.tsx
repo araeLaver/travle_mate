@@ -4,7 +4,7 @@
  */
 
 import React, { useState, useEffect, useCallback } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   paymentService,
@@ -31,6 +31,15 @@ const fadeInUp = {
 const Payment: React.FC = () => {
   const navigate = useNavigate();
   const toast = useToast();
+  const [salesState, setSalesState] = useState<'loading' | 'enabled' | 'disabled' | 'error'>(
+    'loading'
+  );
+  useEffect(() => {
+    paymentService
+      .getAvailability()
+      .then(status => setSalesState(status.enabled ? 'enabled' : 'disabled'))
+      .catch(() => setSalesState('error'));
+  }, []);
   const [activeTab, setActiveTab] = useState<TabType>('points');
   const [pointProducts, setPointProducts] = useState<PointProduct[]>([]);
   const [subscriptionProducts, setSubscriptionProducts] = useState<SubscriptionProduct[]>([]);
@@ -53,6 +62,7 @@ const Payment: React.FC = () => {
   ];
 
   const loadData = useCallback(async () => {
+    if (salesState !== 'enabled') return;
     setIsLoading(true);
     try {
       if (activeTab === 'points') {
@@ -76,7 +86,7 @@ const Payment: React.FC = () => {
     } finally {
       setIsLoading(false);
     }
-  }, [activeTab, toast]);
+  }, [activeTab, toast, salesState]);
 
   useEffect(() => {
     loadData();
@@ -157,6 +167,30 @@ const Payment: React.FC = () => {
     setCouponCode('');
     setCouponResult(null);
   };
+
+  if (salesState !== 'enabled')
+    return (
+      <main className="mx-auto max-w-xl px-6 py-16">
+        <h1 className="text-2xl font-semibold">
+          {salesState === 'loading'
+            ? '판매 상태 확인 중'
+            : salesState === 'error'
+              ? '판매 상태를 확인하지 못했습니다'
+              : '동행 모집과 참여는 무료입니다'}
+        </h1>
+        <p className="mt-4 leading-7">
+          {salesState === 'disabled'
+            ? '포인트와 구독 상품은 판매 준비 중입니다. 동행 모집글을 올리고 참여자와 대화할 수 있습니다.'
+            : '잠시 후 다시 확인해주세요.'}
+        </p>
+        <Link to="/groups" className="mt-6 inline-block underline">
+          동행 모집 보기
+        </Link>
+        <Link to="/business" className="ml-6 inline-block underline">
+          제휴·광고 문의
+        </Link>
+      </main>
+    );
 
   return (
     <div className="min-h-screen bg-sand-100 dark:bg-[#0a0a0b] relative overflow-hidden pb-32">

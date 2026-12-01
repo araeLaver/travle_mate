@@ -6,6 +6,7 @@ import { useToast } from '../components/Toast';
 import { getErrorMessage, logError } from '../utils/errorHandler';
 import { useFollowStats, useFollowStatus, useFollowToggle } from '../hooks/useFollow';
 import { authService } from '../services/authService';
+import { apiClient } from '../services/apiClient';
 import FollowerList from '../components/social/FollowerList';
 import PhoneVerification from '../components/PhoneVerification';
 import Logo from '../components/Logo';
@@ -27,6 +28,7 @@ const Profile: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'info' | 'travel' | 'preferences'>('info');
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
+  const [isUploadingPhoto, setIsUploadingPhoto] = useState(false);
   const [showFollowerList, setShowFollowerList] = useState<'followers' | 'following' | null>(null);
   const [showPhoneVerification, setShowPhoneVerification] = useState(false);
 
@@ -90,6 +92,26 @@ const Profile: React.FC = () => {
       travelStyle: profile.travelStyle,
     });
     setIsEditing(true);
+  };
+
+  const handlePhotoChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file || isUploadingPhoto) return;
+    if (file.size > 2 * 1024 * 1024) {
+      toast.error('이미지는 2MB 이하로 업로드해주세요.');
+      return;
+    }
+    setIsUploadingPhoto(true);
+    try {
+      await apiClient.uploadFile('/files/upload/profile', file);
+      await loadProfile();
+      toast.success('프로필 사진이 변경되었습니다.');
+    } catch (error) {
+      toast.error(getErrorMessage(error));
+    } finally {
+      setIsUploadingPhoto(false);
+    }
   };
 
   const handleEditCancel = () => {
@@ -278,6 +300,19 @@ const Profile: React.FC = () => {
 
               {/* Actions */}
               <div className="flex gap-2">
+                {isOwnProfile && !profileService.isMockMode() && (
+                  <label className="px-3 py-2 text-sm cursor-pointer">
+                    {isUploadingPhoto ? '사진 저장 중...' : '사진 변경 (2MB 이하)'}
+                    <input
+                      type="file"
+                      aria-label="프로필 사진"
+                      accept="image/jpeg,image/png,image/gif,image/webp,image/bmp"
+                      disabled={isUploadingPhoto}
+                      onChange={handlePhotoChange}
+                      className="block max-w-48 text-xs mt-1"
+                    />
+                  </label>
+                )}
                 {isOwnProfile ? (
                   !isEditing ? (
                     <button

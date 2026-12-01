@@ -186,7 +186,7 @@ public class AuthService {
      * OAuth 인가 코드로 로그인 (코드 → 토큰 교환 → 로그인)
      */
     public AuthDto.LoginResponse oauthCodeLogin(AuthDto.OAuthCodeLoginRequest request, String ipAddress, String userAgent) {
-        String accessToken = exchangeCodeForToken(request.getProvider(), request.getCode(), request.getRedirectUri());
+        String accessToken = exchangeCodeForToken(request.getProvider(), request.getCode(), request.getRedirectUri(), request.getState());
 
         AuthDto.OAuthLoginRequest oauthRequest = new AuthDto.OAuthLoginRequest();
         oauthRequest.setProvider(request.getProvider());
@@ -201,19 +201,27 @@ public class AuthService {
      * 인가 코드를 액세스 토큰으로 교환
      */
     @SuppressWarnings("unchecked")
-    private String exchangeCodeForToken(String provider, String code, String redirectUri) {
+    private String exchangeCodeForToken(String provider, String code, String redirectUri, String state) {
         return switch (provider.toLowerCase()) {
-            case "naver" -> exchangeNaverCode(code, redirectUri);
+            case "naver" -> exchangeNaverCode(code, state);
             case "kakao" -> exchangeKakaoCode(code, redirectUri);
             default -> throw new UserException("코드 교환을 지원하지 않는 제공자입니다: " + provider);
         };
     }
 
     @SuppressWarnings("unchecked")
-    private String exchangeNaverCode(String code, String redirectUri) {
-        String tokenUrl = String.format(
-            "https://nid.naver.com/oauth2.0/token?grant_type=authorization_code&client_id=%s&client_secret=%s&code=%s&state=naver",
-            naverClientId, naverClientSecret, code);
+    private String exchangeNaverCode(String code, String state) {
+        if (state == null || state.isBlank()) {
+            throw new UserException("네이버 인증 요청 상태가 없습니다. 다시 로그인해주세요.");
+        }
+        java.net.URI tokenUrl = org.springframework.web.util.UriComponentsBuilder
+            .fromUriString("https://nid.naver.com/oauth2.0/token")
+            .queryParam("grant_type", "authorization_code")
+            .queryParam("client_id", "{clientId}")
+            .queryParam("client_secret", "{clientSecret}")
+            .queryParam("code", "{code}")
+            .queryParam("state", "{state}")
+            .encode().buildAndExpand(naverClientId, naverClientSecret, code, state).toUri();
 
         try {
             ResponseEntity<Map> response = restTemplate.getForEntity(tokenUrl, Map.class);
@@ -666,6 +674,7 @@ public class AuthService {
     }
 
     private UserDto.Response convertToDto(User user) {
+        var trustScore = trustScoreRepository.findByUserId(user.getId());
         return UserDto.Response.builder()
             .id(user.getId())
             .email(user.getEmail())
@@ -684,10 +693,10 @@ public class AuthService {
             .reviewCount(user.getReviewCount())
             .isEmailVerified(user.getIsEmailVerified())
             .phoneVerified(user.getPhoneVerified())
-            .trustBadge(trustScoreRepository.findByUserId(user.getId())
+            .trustBadge(trustScore
                     .map(ts -> ts.getTrustBadge().name())
                     .orElse(UserTrustScore.TrustBadge.NEW.name()))
-            .trustScore(trustScoreRepository.findByUserId(user.getId())
+            .trustScore(trustScore
                     .map(UserTrustScore::getTotalScore)
                     .orElse(50))
             .lastActivityAt(user.getLastActivityAt())

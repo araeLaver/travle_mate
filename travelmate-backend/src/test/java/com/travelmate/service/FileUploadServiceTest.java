@@ -252,6 +252,7 @@ class FileUploadServiceTest {
             // Then
             assertThat(result).startsWith("/uploads/profiles/");
             assertThat(result).contains("profile_1_");
+            assertThat(testUser.getProfileImageUrl()).isEqualTo(result);
         }
 
         @Test

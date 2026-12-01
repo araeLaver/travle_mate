@@ -1,8 +1,5 @@
 interface KakaoAuth {
-  login: (options: {
-    success: (authObj: { access_token: string; token_type: string; expires_in: number }) => void;
-    fail: (err: { error: string; error_description: string }) => void;
-  }) => void;
+  authorize: (options: { redirectUri: string; state: string }) => void;
   logout: (callback?: () => void) => void;
   getAccessToken: () => string | null;
 }

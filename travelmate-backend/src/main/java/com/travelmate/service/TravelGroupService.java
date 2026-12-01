@@ -304,7 +304,8 @@ public class TravelGroupService {
         try {
             org.springframework.security.core.Authentication auth = 
                 org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();
-            if (auth != null && auth.getName() != null) {
+            if (auth != null && auth.getName() != null
+                    && !(auth instanceof org.springframework.security.authentication.AnonymousAuthenticationToken)) {
                 return AuthenticatedUserId.parse(auth);
             }
         } catch (Exception e) {

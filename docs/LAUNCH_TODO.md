@@ -47,7 +47,7 @@
 ### 이걸 줄이고 싶다면 (선택, 무료)
 
 무료 티어라 절전 자체는 못 끈다. 대신 외부 무료 핑 서비스(UptimeRobot·cron-job.org 등)로
-`https://fryndo-untab-f93a6aa7.koyeb.app/api/health`를 5분마다 호출하면 절전에 들어가지 않는다.
+`https://fryndo-untab-f93a6aa7.koyeb.app/api/health/live`를 5분마다 호출하면 절전에 들어가지 않는다.
 가입이 필요해서 내가 못 했다. 심사 기간에만 켜두면 반려 위험이 크게 준다.
 
 ---

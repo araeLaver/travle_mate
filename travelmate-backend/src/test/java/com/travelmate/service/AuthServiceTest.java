@@ -93,6 +93,49 @@ class AuthServiceTest {
     }
 
     @Nested
+    @DisplayName("OAuth 코드 교환 테스트")
+    class OAuthCodeLoginTest {
+        @Test
+        void naverCodeLogin_PreservesStateAndEncodesParameters() {
+            ReflectionTestUtils.setField(authService, "naverClientId", "naver-client");
+            ReflectionTestUtils.setField(authService, "naverClientSecret", "secret+&value");
+            AuthDto.OAuthCodeLoginRequest request = new AuthDto.OAuthCodeLoginRequest();
+            request.setProvider("naver");
+            request.setCode("code+&value");
+            request.setState("naver.random-state");
+            request.setRedirectUri("https://doorimate.co.kr/auth/callback");
+            when(restTemplate.getForEntity(any(java.net.URI.class), eq(Map.class)))
+                .thenReturn(ResponseEntity.ok(Map.of("access_token", "naver-token")));
+            when(restTemplate.exchange(eq("https://openapi.naver.com/v1/nid/me"),
+                    eq(HttpMethod.GET), any(HttpEntity.class), eq(Map.class)))
+                .thenReturn(ResponseEntity.ok(Map.of("resultcode", "00", "response",
+                    Map.of("id", "naver-user", "email", testUser.getEmail(), "name", "Test"))));
+            when(userRepository.findByProviderAndProviderId(User.AuthProvider.NAVER, "naver-user"))
+                .thenReturn(Optional.of(testUser));
+            when(jwtService.generateToken(anyLong(), anyString())).thenReturn("access-token");
+
+            AuthDto.LoginResponse response = authService.oauthCodeLogin(request, IP_ADDRESS, USER_AGENT);
+
+            ArgumentCaptor<java.net.URI> uri = ArgumentCaptor.forClass(java.net.URI.class);
+            verify(restTemplate).getForEntity(uri.capture(), eq(Map.class));
+            assertThat(uri.getValue().getRawQuery())
+                .contains("state=naver.random-state", "code=code%2B%26value", "client_secret=secret%2B%26value");
+            assertThat(response.getAccessToken()).isEqualTo("access-token");
+        }
+
+        @Test
+        void naverCodeLogin_RejectsMissingStateBeforeCallingProvider() {
+            AuthDto.OAuthCodeLoginRequest request = new AuthDto.OAuthCodeLoginRequest();
+            request.setProvider("naver");
+            request.setCode("code");
+            request.setRedirectUri("https://doorimate.co.kr/auth/callback");
+            assertThatThrownBy(() -> authService.oauthCodeLogin(request, IP_ADDRESS, USER_AGENT))
+                .isInstanceOf(UserException.class).hasMessageContaining("요청 상태");
+            verifyNoInteractions(restTemplate, userRepository);
+        }
+    }
+
+    @Nested
     @DisplayName("로그인 테스트")
     class LoginTest {
 

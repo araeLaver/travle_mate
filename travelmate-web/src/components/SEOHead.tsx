@@ -22,6 +22,16 @@ const SEOHead: React.FC<SEOHeadProps> = ({ title, description, canonical, noInde
       el.content = content;
     };
 
+    const setProperty = (property: string, content: string) => {
+      let el = document.querySelector(`meta[property="${property}"]`) as HTMLMetaElement | null;
+      if (!el) {
+        el = document.createElement('meta');
+        el.setAttribute('property', property);
+        document.head.appendChild(el);
+      }
+      el.content = content;
+    };
+
     const setLinkRel = (rel: string, href: string) => {
       let el = document.querySelector(`link[rel="${rel}"]`) as HTMLLinkElement | null;
       if (!el) {
@@ -34,7 +44,12 @@ const SEOHead: React.FC<SEOHeadProps> = ({ title, description, canonical, noInde
 
     if (description) {
       setMeta('description', description);
+      setProperty('og:description', description);
+      setMeta('twitter:description', description);
     }
+
+    setProperty('og:title', title ? `${title} | 두리메이트` : '두리메이트');
+    setMeta('twitter:title', title ? `${title} | 두리메이트` : '두리메이트');
 
     if (noIndex) {
       setMeta('robots', 'noindex,nofollow');
@@ -42,6 +57,7 @@ const SEOHead: React.FC<SEOHeadProps> = ({ title, description, canonical, noInde
 
     if (canonical) {
       setLinkRel('canonical', canonical);
+      setProperty('og:url', canonical);
     }
 
     if (jsonLd) {

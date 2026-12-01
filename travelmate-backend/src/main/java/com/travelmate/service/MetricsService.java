@@ -30,10 +30,13 @@ public class MetricsService {
 
     private final AtomicBoolean applicationReady = new AtomicBoolean(false);
 
+    @org.springframework.beans.factory.annotation.Value("${management.endpoint.metrics.enabled:true}")
+    private boolean metricsEnabled = true;
+
     @EventListener(ApplicationReadyEvent.class)
     public void onApplicationReady() {
         applicationReady.set(true);
-        log.info("Application is ready, enabling scheduled metrics updates");
+        log.info("Application is ready, enabling scheduled metrics updates (enabled={})", metricsEnabled);
     }
 
     // ==================== User Metrics ====================
@@ -125,8 +128,8 @@ public class MetricsService {
      */
     @Scheduled(fixedRate = 60000, initialDelay = 30000)
     public void updateGaugeMetrics() {
-        if (!applicationReady.get()) {
-            log.debug("Skipping metrics update - application not ready yet");
+        if (!applicationReady.get() || !metricsEnabled) {
+            log.debug("Skipping metrics update - application not ready or metrics disabled");
             return;
         }
 

@@ -13,6 +13,7 @@ import {
   RefreshControl,
   Alert,
   ActivityIndicator,
+  Linking,
 } from 'react-native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { CompositeNavigationProp, useFocusEffect } from '@react-navigation/native';
@@ -20,8 +21,9 @@ import { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
 import { RootStackParamList, MainTabParamList } from '../navigation/AppNavigator';
 import { useAuth } from '../contexts/AuthContext';
 import { authService } from '../services/authService';
+import { buildWebUrl } from '../services/appConfig';
 import { takePhoto, pickImage, showImageSourcePicker } from '../services/cameraService';
-import apiClient from '../services/apiClient';
+import apiClient, { resolveImageUrl } from '../services/apiClient';
 import Icon, { IconName } from '../components/icons/Icon';
 import { useTheme } from '../contexts/ThemeContext';
 import { ThemePalette, fonts, type, spacing, radii } from '../theme';
@@ -187,9 +189,9 @@ const ProfileScreen: React.FC<Props> = ({ navigation }) => {
       <View style={styles.header}>
         <View style={styles.profileSection}>
           <TouchableOpacity onPress={handleChangeProfilePhoto} disabled={uploadingPhoto}>
-            {user.profileImageUrl ? (
+            {resolveImageUrl(user.profileImageUrl) ? (
               <Image
-                source={{ uri: user.profileImageUrl }}
+                source={{ uri: resolveImageUrl(user.profileImageUrl) }}
                 style={styles.profileImage}
               />
             ) : (
@@ -255,7 +257,12 @@ const ProfileScreen: React.FC<Props> = ({ navigation }) => {
           icon="wallet"
           label="포인트 내역"
           subtext={`${(user.totalPoints ?? 0).toLocaleString()} P`}
-          onPress={() => {/* 포인트 내역 페이지 */}}
+          onPress={() =>
+            Alert.alert(
+              '포인트 안내',
+              `현재 보유 포인트: ${(user.totalPoints ?? 0).toLocaleString()} P\n여행지 방문 수집 및 동행 활동을 통해 포인트를 적립할 수 있습니다.`
+            )
+          }
         />
       </View>
 
@@ -284,7 +291,7 @@ const ProfileScreen: React.FC<Props> = ({ navigation }) => {
           styles={styles}
           icon="bell"
           label="알림 설정"
-          onPress={() => {/* 알림 설정 */}}
+          onPress={() => navigation.navigate('Settings')}
         />
       </View>
 
@@ -292,11 +299,29 @@ const ProfileScreen: React.FC<Props> = ({ navigation }) => {
       <View style={styles.menuSection}>
         <Text style={styles.menuTitle}>지원</Text>
 
-        <MenuRow palette={palette} styles={styles} icon="chat" label="도움말" />
+        <MenuRow
+          palette={palette}
+          styles={styles}
+          icon="chat"
+          label="도움말"
+          onPress={() => Linking.openURL('mailto:kdowndan@gmail.com?subject=두리메이트 앱 문의')}
+        />
 
-        <MenuRow palette={palette} styles={styles} icon="stamp" label="이용약관" />
+        <MenuRow
+          palette={palette}
+          styles={styles}
+          icon="stamp"
+          label="이용약관"
+          onPress={() => Linking.openURL(buildWebUrl('/legal'))}
+        />
 
-        <MenuRow palette={palette} styles={styles} icon="lock" label="개인정보처리방침" />
+        <MenuRow
+          palette={palette}
+          styles={styles}
+          icon="lock"
+          label="개인정보처리방침"
+          onPress={() => Linking.openURL(buildWebUrl('/legal'))}
+        />
 
         <MenuRow
           palette={palette}

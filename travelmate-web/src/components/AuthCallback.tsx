@@ -100,6 +100,7 @@ const AuthCallback: React.FC = () => {
             provider,
             code,
             redirectUri,
+            state: state!,
           });
 
           toast.success(

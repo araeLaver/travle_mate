@@ -13,7 +13,7 @@ const isProduction = process.env.NODE_ENV === 'production';
 
 // Configuration
 const MONITORING_CONFIG = {
-  enabled: isProduction,
+  enabled: isProduction && process.env.REACT_APP_MONITORING_LOGS_ENABLED === 'true',
   logToConsole: isDevelopment,
   batchSize: 10,
   flushInterval: 30000, // 30 seconds

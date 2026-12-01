@@ -17,7 +17,7 @@ import {
 } from 'react-native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../navigation/AppNavigator';
-import { apiClient } from '../services/apiClient';
+import { apiClient, resolveImageUrl } from '../services/apiClient';
 import { ThemePalette, fonts, type, spacing, radii } from '../theme';
 import { useTheme } from '../contexts/ThemeContext';
 import Icon from '../components/icons/Icon';
@@ -143,7 +143,7 @@ const UserSearchScreen: React.FC<Props> = ({ navigation }) => {
   const toUserProfile = (recommendation: MatchRecommendation): UserProfile => ({
     id: recommendation.user.id,
     nickname: recommendation.user.nickname,
-    profileImageUrl: recommendation.user.profileImageUrl,
+    profileImageUrl: resolveImageUrl(recommendation.user.profileImageUrl),
     bio: recommendation.user.bio,
     travelStyle: recommendation.user.travelStyle,
     compatibilityScore: recommendation.totalScore ? Math.round(recommendation.totalScore) : undefined,

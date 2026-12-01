@@ -7,7 +7,6 @@ import { useToast } from '../components/Toast';
 import { getErrorMessage, logError } from '../utils/errorHandler';
 import Logo from '../components/Logo';
 import ThemeToggle from '../components/ThemeToggle';
-import AdBanner from '../components/ads/AdBanner';
 import { MatchCardSkeleton, ListItemSkeleton, SkeletonList } from '../components/SkeletonLoader';
 import PageBackground from '../components/PageBackground';
 import { usePullToRefresh } from '../hooks/usePullToRefresh';
@@ -122,10 +121,6 @@ const Dashboard: React.FC = () => {
       logError('Dashboard.startChat', error);
       toast.error(getErrorMessage(error));
     }
-  };
-
-  const sendGreeting = (mate: TravelMate) => {
-    toast.success(`${mate.name}님에게 인사를 보냈습니다!`);
   };
 
   const requestLocationPermission = async () => {
@@ -286,6 +281,28 @@ const Dashboard: React.FC = () => {
           <p className="text-[#74747F] dark:text-gray-400">오늘도 멋진 여행을 만들어보세요</p>
         </motion.header>
 
+        <section className="mb-8 rounded-2xl bg-white dark:bg-gray-900 p-6 border border-sand-300 dark:border-gray-800">
+          <h2 className="text-xl font-bold">이번 여행, 밥 한 끼 함께할 사람을 찾아보세요</h2>
+          <p className="mt-2 text-gray-600 dark:text-gray-400">
+            여행지·날짜·하고 싶은 일을 모집글에 남기고 링크를 공유하세요. 원하는 동행이 없으면 먼저
+            모집할 수 있어요.
+          </p>
+          <div className="mt-4 flex flex-wrap gap-3">
+            <button
+              onClick={() => navigate('/groups/create')}
+              className="rounded-xl bg-primary-500 px-5 py-3 font-bold text-white"
+            >
+              내 동행 모집글 만들기
+            </button>
+            <button
+              onClick={() => navigate('/groups')}
+              className="rounded-xl bg-sand-100 dark:bg-gray-800 px-5 py-3 font-bold"
+            >
+              모집글 둘러보기
+            </button>
+          </div>
+        </section>
+
         {/* Stats Grid */}
         <motion.section
           className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8"
@@ -348,7 +365,7 @@ const Dashboard: React.FC = () => {
                     <div
                       className={`text-sm font-bold mb-1 ${isLocationEnabled ? 'text-success' : 'text-rarity-legendary'}`}
                     >
-                      {isLocationEnabled ? '실제 GPS 위치' : '기본 위치 사용 중'}
+                      {isLocationEnabled ? '현재 검색 위치' : '기본 위치 사용 중'}
                     </div>
                     <div className="text-ink dark:text-white font-semibold mb-2">
                       {currentLocation.address ||
@@ -593,13 +610,6 @@ const Dashboard: React.FC = () => {
                     >
                       💬 채팅 시작
                     </button>
-                    <button
-                      className="flex-1 py-3 bg-sand-200 dark:bg-gray-800 text-ink dark:text-gray-300 rounded-xl font-bold hover:bg-sand-400 dark:hover:bg-gray-700 transition-all duration-300"
-                      onClick={() => sendGreeting(user)}
-                      aria-label={`${user.name}님에게 인사하기`}
-                    >
-                      인사하기
-                    </button>
                   </div>
                 </motion.article>
               ))}
@@ -628,11 +638,6 @@ const Dashboard: React.FC = () => {
             </button>
           </motion.div>
         ) : null}
-
-        {/* Ad Banner */}
-        <div className="mb-8">
-          <AdBanner adSlot="DASHBOARD_BOTTOM" adFormat="horizontal" />
-        </div>
 
         {/* Quick Actions */}
         <motion.nav

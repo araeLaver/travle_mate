@@ -6,7 +6,6 @@ import { useToast } from '../components/Toast';
 import { getErrorMessage, logError } from '../utils/errorHandler';
 import Logo from '../components/Logo';
 import ThemeToggle from '../components/ThemeToggle';
-import AdBanner from '../components/ads/AdBanner';
 import SEOHead from '../components/SEOHead';
 import PageBackground from '../components/PageBackground';
 
@@ -14,14 +13,6 @@ const fadeInUp = {
   initial: { opacity: 0, y: 20 },
   animate: { opacity: 1, y: 0 },
   transition: { duration: 0.5 },
-};
-
-const staggerContainer = {
-  animate: {
-    transition: {
-      staggerChildren: 0.1,
-    },
-  },
 };
 
 const Groups: React.FC = () => {
@@ -192,9 +183,9 @@ const Groups: React.FC = () => {
   return (
     <div className="min-h-screen bg-sand-100 dark:bg-[#0a0a0b] relative overflow-hidden">
       <SEOHead
-        title="여행 그룹 - 함께하는 여행"
-        description="두리메이트 여행 그룹에서 마음이 맞는 여행 메이트를 찾아보세요. 목적지별, 여행 스타일별 그룹을 검색하고 새로운 여행 동반자와 특별한 추억을 만드세요."
-        canonical="https://doorimate.com/groups"
+        title="여행 동행 모집글 찾기"
+        description="여행지와 날짜가 맞는 동행 모집글을 찾아 식사, 카페, 반나절 일정에 함께할 사람을 만나보세요."
+        canonical="https://doorimate.co.kr/groups"
       />
       <PageBackground />
 
@@ -349,25 +340,25 @@ const Groups: React.FC = () => {
               🗺️
             </div>
             <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-2">
-              검색 결과가 없습니다
+              아직 조건에 맞는 동행 모집글이 없어요
             </h2>
-            <p className="text-gray-500 dark:text-gray-400">다른 검색어나 필터를 시도해보세요.</p>
+            <p className="text-gray-500 dark:text-gray-400">
+              밥 한 끼나 반나절 동행도 괜찮아요. 먼저 모집하고 링크로 초대해보세요.
+            </p>
+            <button
+              onClick={() => navigate('/groups/create')}
+              className="mt-5 rounded-xl bg-primary-500 px-6 py-3 font-bold text-white"
+            >
+              내 동행 모집글 만들기
+            </button>
           </motion.div>
         ) : (
-          <motion.div
-            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
-            variants={staggerContainer}
-            initial="initial"
-            animate="animate"
-            role="list"
-          >
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" role="list">
             {filteredGroups.map(group => (
-              <motion.article
+              <article
                 key={group.id}
                 className="bg-white dark:bg-gray-900/80 rounded-[18px] shadow-[0_10px_30px_rgba(16,16,20,0.06)] overflow-hidden hover:shadow-[0_10px_30px_rgba(16,16,20,0.1)] transition-all duration-300 hover:-translate-y-2"
-                variants={fadeInUp}
                 role="listitem"
-                whileHover={{ scale: 1.02 }}
               >
                 {/* Cover Image */}
                 {group.coverImage && (
@@ -474,14 +465,10 @@ const Groups: React.FC = () => {
                     )}
                   </div>
                 </div>
-              </motion.article>
+              </article>
             ))}
-          </motion.div>
+          </div>
         )}
-        {/* Ad Banner */}
-        <div className="mt-8">
-          <AdBanner adSlot="GROUPS_BOTTOM" adFormat="horizontal" />
-        </div>
       </main>
     </div>
   );

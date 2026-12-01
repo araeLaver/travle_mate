@@ -36,10 +36,10 @@ RUN chown travelmate:travelmate app.jar
 USER travelmate
 
 # Production JVM settings:
-# - MaxRAMPercentage: 컨테이너 메모리 제한의 75%를 힙으로 사용 (k8s limits에 자동 적응)
+# - 512MB 무료 인스턴스에서는 힙을 128MB로 제한해 JVM 네이티브 메모리와 Redis 여유 확보
 # - UseSerialGC: 소형 컨테이너 (< 2 CPU / 1 GB RAM) 에 적합
-# 512MB 인스턴스에 JVM+내장 Redis 동거: 힙 40% + 메타스페이스/코드캐시/스택 축소로 cgroup 메모리 압박(수 분짜리 스톨) 방지
-ENV JAVA_OPTS="-XX:MaxRAMPercentage=40.0 -XX:InitialRAMPercentage=30.0 -XX:+UseSerialGC -XX:MaxMetaspaceSize=160m -XX:ReservedCodeCacheSize=48m -Xss512k -XX:+ExitOnOutOfMemoryError -Dspring.jpa.open-in-view=false -Dfile.encoding=UTF-8 -Dserver.tomcat.threads.max=8"
+# 낮은 CPU 할당에서는 1단계 JIT만 사용하고 CPU/스레드 수를 제한한다.
+ENV JAVA_OPTS="-Xms96m -Xmx128m -XX:+UseSerialGC -XX:MaxMetaspaceSize=160m -XX:ReservedCodeCacheSize=32m -XX:MaxDirectMemorySize=24m -XX:TieredStopAtLevel=1 -XX:ActiveProcessorCount=1 -Xss512k -XX:+ExitOnOutOfMemoryError -Dspring.jpa.open-in-view=false -Dfile.encoding=UTF-8 -Dserver.tomcat.threads.max=4"
 
 ENV SPRING_PROFILES_ACTIVE=prod
 

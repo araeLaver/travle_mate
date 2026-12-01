@@ -36,6 +36,16 @@ public class EmailService {
     @Value("${app.mail.enabled:false}")
     private boolean mailEnabled;
 
+    /** 가입 응답과 DB 트랜잭션을 메일/토큰 저장소의 지연으로 붙잡지 않는다. */
+    @Async("emailExecutor")
+    public void queueVerificationEmail(String email, String fullName) {
+        try {
+            sendVerificationEmail(email, fullName);
+        } catch (Exception e) {
+            log.warn("가입 인증 메일 준비 실패: {}", e.getClass().getSimpleName());
+        }
+    }
+
     public String sendVerificationEmail(String email, String fullName) {
         String token = UUID.randomUUID().toString();
 

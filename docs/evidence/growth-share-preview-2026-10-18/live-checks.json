@@ -1,0 +1,24 @@
+{
+  "domain": "https://doorimate.co.kr/groups/5",
+  "facebookexternalhit": {
+    "status": 200,
+    "ogTitle": "제주 서핑 주말 · 제주 동행 모집 | 두리메이트",
+    "ogDescription": "중문색달해변에서 서핑. 보드 렌탈 같이 하면 저렴합니다."
+  },
+  "kakaoTalkScrap": {
+    "status": 200,
+    "ogTitlePresent": true,
+    "ogDescriptionPresent": true
+  },
+  "browser": {
+    "status": 200,
+    "spaShell": "received"
+  },
+  "sitemap": {
+    "status": 200,
+    "containsBusinessPage": true,
+    "legacyDoorimateComCanonical": false
+  },
+  "backendDeployment": "06bfa184-c15b-4095-8a09-742fdd65655a",
+  "webDeployment": "dpl_5wvxePYCcWZp52uaN4KLc21K5G2M"
+}

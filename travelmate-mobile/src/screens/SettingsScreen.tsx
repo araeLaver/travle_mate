@@ -122,15 +122,15 @@ const SettingsScreen: React.FC<Props> = ({ navigation }) => {
   };
 
   const handleContactSupport = () => {
-    Linking.openURL('mailto:support@doorimate.com?subject=두리메이트 앱 문의');
+    Linking.openURL('mailto:kdowndan@gmail.com?subject=두리메이트 앱 문의');
   };
 
   const handleOpenPrivacyPolicy = () => {
-    Linking.openURL(buildWebUrl('/privacy'));
+    Linking.openURL(buildWebUrl('/legal'));
   };
 
   const handleOpenTerms = () => {
-    Linking.openURL(buildWebUrl('/terms'));
+    Linking.openURL(buildWebUrl('/legal'));
   };
 
   return (
@@ -282,7 +282,7 @@ const SettingsScreen: React.FC<Props> = ({ navigation }) => {
             <View style={styles.settingInfo}>
               <Text style={styles.settingTitle}>위치 서비스</Text>
               <Text style={styles.settingDescription}>
-                백그라운드 위치 추적 활성화
+                주변 장소 및 동행 탐색에 위치 정보 사용
               </Text>
             </View>
             <Switch

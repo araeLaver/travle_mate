@@ -15,6 +15,17 @@ class GlobalExceptionHandlerTest {
     private final GlobalExceptionHandler handler = new GlobalExceptionHandler();
 
     @Test
+    void malformedEnumIsAnInputErrorWithoutInternalDetails() {
+        var request = new MockHttpServletRequest("PUT", "/users/profile");
+        var response = handler.handleInvalidRequestBody(
+                new org.springframework.http.converter.HttpMessageNotReadableException(
+                        "Cannot deserialize internal class", new org.springframework.mock.http.MockHttpInputMessage(new byte[0])),
+                new ServletWebRequest(request));
+        assertThat(response.getStatusCode().value()).isEqualTo(400);
+        assertThat(response.getBody().getMessage()).isEqualTo("입력 형식이나 선택값을 확인해주세요.");
+    }
+
+    @Test
     @DisplayName("BusinessException 문자열 에러 코드를 응답에 보존한다")
     void handleBusinessException_PreservesStringErrorCode() {
         MockHttpServletRequest request = new MockHttpServletRequest("POST", "/matching/requests");

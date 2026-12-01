@@ -55,6 +55,27 @@ const developmentApiUrl =
 const API_BASE_URL = normalizeApiBaseUrl(
   configuredApiUrl || (__DEV__ ? developmentApiUrl : 'https://api.doorimate.com')
 );
+
+/**
+ * 백엔드 업로드 파일(`/uploads/...`) 같은 상대 경로를 React Native `<Image>`가
+ * 로드할 수 있는 절대 URL(`${API_BASE_URL}/uploads/...`)로 변환한다.
+ */
+export const resolveImageUrl = (url?: string | null): string | undefined => {
+  if (typeof url !== 'string') {
+    return undefined;
+  }
+  const trimmed = url.trim();
+  if (!trimmed) {
+    return undefined;
+  }
+  if (/^(?:https?:|file:|content:|data:)/i.test(trimmed)) {
+    return trimmed;
+  }
+  if (trimmed.startsWith('/')) {
+    return `${API_BASE_URL}${trimmed}`;
+  }
+  return `${API_BASE_URL}/${trimmed}`;
+};
 const MOBILE_CLIENT_HEADERS = {
   'X-Client-Type': 'mobile',
 };

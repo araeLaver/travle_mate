@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
+import { createOAuthState } from '../services/oauthState';
 
 const KAKAO_APP_KEY = process.env.REACT_APP_KAKAO_APP_KEY || '';
 
@@ -6,7 +7,7 @@ interface UseKakaoSDKReturn {
   isLoaded: boolean;
   isInitialized: boolean;
   error: string | null;
-  login: () => Promise<string>;
+  login: () => Promise<void>;
 }
 
 export const useKakaoSDK = (): UseKakaoSDKReturn => {
@@ -15,6 +16,10 @@ export const useKakaoSDK = (): UseKakaoSDKReturn => {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    if (!KAKAO_APP_KEY) {
+      setError('카카오 로그인이 설정되지 않았습니다.');
+      return;
+    }
     // 이미 로드된 경우 처리
     if (window.Kakao) {
       setIsLoaded(true);
@@ -59,21 +64,22 @@ export const useKakaoSDK = (): UseKakaoSDKReturn => {
     };
   }, []);
 
-  const login = useCallback((): Promise<string> => {
+  const login = useCallback((): Promise<void> => {
     return new Promise((resolve, reject) => {
       if (!isInitialized || !window.Kakao) {
         reject(new Error('카카오 SDK가 초기화되지 않았습니다.'));
         return;
       }
 
-      window.Kakao.Auth.login({
-        success: (authObj: { access_token: string }) => {
-          resolve(authObj.access_token);
-        },
-        fail: (err: { error: string; error_description: string }) => {
-          reject(new Error(err.error_description || err.error));
-        },
-      });
+      try {
+        window.Kakao.Auth.authorize({
+          redirectUri: `${window.location.origin}/auth/callback`,
+          state: createOAuthState('kakao'),
+        });
+        resolve();
+      } catch (err) {
+        reject(err);
+      }
     });
   }, [isInitialized]);
 

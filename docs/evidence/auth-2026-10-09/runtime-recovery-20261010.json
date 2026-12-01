@@ -1,0 +1,157 @@
+{
+  "path": "/dashboard",
+  "requests": [
+    {
+      "path": "/api/health/live",
+      "status": "network-or-abort",
+      "ms": 15002
+    },
+    {
+      "path": "/api/health/live",
+      "status": "network-or-abort",
+      "ms": 15001
+    },
+    {
+      "path": "/api/health/live",
+      "status": "network-or-abort",
+      "ms": 15001
+    },
+    {
+      "path": "/api/health/live",
+      "status": "network-or-abort",
+      "ms": 15001
+    },
+    {
+      "path": "/api/health/live",
+      "status": "network-or-abort",
+      "ms": 15001
+    },
+    {
+      "path": "/api/health/live",
+      "status": "network-or-abort",
+      "ms": 15001
+    },
+    {
+      "path": "/api/monitoring/logs",
+      "status": 401,
+      "ms": 27925
+    },
+    {
+      "path": "/api/health/live",
+      "status": 200,
+      "ms": 3358
+    },
+    {
+      "path": "/api/health/live",
+      "status": 200,
+      "ms": 3625
+    },
+    {
+      "path": "/api/users/check-email",
+      "status": 200,
+      "ms": 7781
+    },
+    {
+      "path": "/api/users/check-nickname",
+      "status": 200,
+      "ms": 7984
+    },
+    {
+      "path": "/api/health/live",
+      "status": 200,
+      "ms": 428
+    },
+    {
+      "path": "/api/users/register",
+      "status": 200,
+      "ms": 16403
+    },
+    {
+      "path": "/api/health/live",
+      "status": 200,
+      "ms": 670
+    },
+    {
+      "path": "/api/auth/login",
+      "status": 504,
+      "ms": 100864
+    },
+    {
+      "path": "/api/health/live",
+      "status": "network-or-abort",
+      "ms": 15000
+    },
+    {
+      "path": "/api/health/live",
+      "status": "network-or-abort",
+      "ms": 15000
+    },
+    {
+      "path": "/api/health/live",
+      "status": "network-or-abort",
+      "ms": 15001
+    },
+    {
+      "path": "/api/health/live",
+      "status": "network-or-abort",
+      "ms": 15002
+    },
+    {
+      "path": "/api/health/live",
+      "status": "network-or-abort",
+      "ms": 15001
+    },
+    {
+      "path": "/api/health/live",
+      "status": "network-or-abort",
+      "ms": 15001
+    },
+    {
+      "path": "/api/health/live",
+      "status": "network-or-abort",
+      "ms": 15002
+    },
+    {
+      "path": "/api/health/live",
+      "status": "network-or-abort",
+      "ms": 15001
+    },
+    {
+      "path": "/api/health/live",
+      "status": "network-or-abort",
+      "ms": 15001
+    },
+    {
+      "path": "/api/health/live",
+      "status": 200,
+      "ms": 1217
+    },
+    {
+      "path": "/api/auth/login",
+      "status": 200,
+      "ms": 16027
+    },
+    {
+      "path": "/api/notifications/unread/count",
+      "status": 200,
+      "ms": 2396
+    },
+    {
+      "path": "/api/notifications",
+      "status": 200,
+      "ms": 3681
+    },
+    {
+      "path": "/api/notifications/unread/count",
+      "status": 200,
+      "ms": 1077
+    },
+    {
+      "path": "/api/notifications/unread/count",
+      "status": 200,
+      "ms": 1079
+    }
+  ],
+  "loggedIn": true,
+  "result": "login 200 and dashboard after JVM adjustment; original cold automatic login failed 504"
+}

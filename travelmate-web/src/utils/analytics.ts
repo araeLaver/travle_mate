@@ -1,22 +1,29 @@
 declare global {
   interface Window {
     gtag?: (...args: unknown[]) => void;
+    dataLayer?: IArguments[];
   }
 }
 
-export function trackPageView(path: string): void {
-  if (window.gtag) {
-    window.gtag('config', 'G-GT2487FZ6L', { page_path: path });
+function getGtag(): NonNullable<Window['gtag']> {
+  if (!window.gtag) {
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function () {
+      window.dataLayer?.push(arguments);
+    };
   }
+  return window.gtag;
+}
+
+export function trackPageView(path: string): void {
+  getGtag()('config', 'G-GT2487FZ6L', { page_path: path });
 }
 
 export function trackEvent(
   eventName: string,
   params?: Record<string, string | number | boolean>
 ): void {
-  if (window.gtag) {
-    window.gtag('event', eventName, params);
-  }
+  getGtag()('event', eventName, params);
 }
 
 export function trackLoginSuccess(): void {

@@ -51,25 +51,33 @@ const Chat: React.FC = () => {
     }
 
     let isMounted = true;
+    let loading = false;
+    let lastReadSignature: string | null = null;
 
     const loadChat = async (showBlockingError: boolean) => {
+      if (loading || (!showBlockingError && document.visibilityState === 'hidden')) return;
+      loading = true;
       try {
         const [currentRoom, roomMessages] = await Promise.all([
-          chatRestService.getChatRoom(roomId),
+          showBlockingError ? chatRestService.getChatRoom(roomId) : Promise.resolve(undefined),
           chatRestService.getMessages(roomId),
         ]);
 
         if (!isMounted) return;
 
-        if (!currentRoom) {
+        if (showBlockingError && !currentRoom) {
           toastRef.current.error('채팅방을 찾을 수 없습니다.');
           navigate('/dashboard');
           return;
         }
 
-        setRoom(currentRoom);
+        if (currentRoom) setRoom(currentRoom);
         setMessages(roomMessages);
-        await chatRestService.markAsRead(roomId);
+        const signature = roomMessages.map(message => message.id).join(',');
+        if (signature !== lastReadSignature) {
+          await chatRestService.markAsRead(roomId);
+          lastReadSignature = signature;
+        }
       } catch (error) {
         // eslint-disable-next-line no-console
         console.error('Failed to load chat:', error);
@@ -78,6 +86,7 @@ const Chat: React.FC = () => {
           navigate('/chat');
         }
       } finally {
+        loading = false;
         if (isMounted) {
           setIsLoading(false);
         }
@@ -88,7 +97,7 @@ const Chat: React.FC = () => {
 
     const interval = setInterval(() => {
       loadChat(false);
-    }, 5000);
+    }, 10000);
 
     return () => {
       isMounted = false;

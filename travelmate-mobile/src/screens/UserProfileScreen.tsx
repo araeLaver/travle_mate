@@ -17,7 +17,7 @@ import {
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RouteProp } from '@react-navigation/native';
 import { RootStackParamList } from '../navigation/AppNavigator';
-import { apiClient } from '../services/apiClient';
+import { apiClient, resolveImageUrl } from '../services/apiClient';
 import Icon from '../components/icons/Icon';
 import { useTheme } from '../contexts/ThemeContext';
 import { ThemePalette, fonts, type, spacing, radii } from '../theme';
@@ -105,6 +105,7 @@ const UserProfileScreen: React.FC<Props> = ({ navigation, route }) => {
   const [user, setUser] = useState<UserDetail | null>(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [isBlocked, setIsBlocked] = useState(false);
 
   const loadUser = useCallback(async () => {
     try {
@@ -113,6 +114,10 @@ const UserProfileScreen: React.FC<Props> = ({ navigation, route }) => {
         apiClient.get<BackendReview[]>(`/users/reviews/${userId}`),
       ]);
       setUser(toUserDetail(profile, reviews));
+      apiClient
+        .get<{ isBlocked?: boolean; blocked?: boolean }>(`/users/block/${userId}/status`)
+        .then((status) => setIsBlocked(Boolean(status.isBlocked ?? status.blocked)))
+        .catch(() => {});
     } catch (error) {
       console.log('Failed to load user profile:', error);
       Alert.alert('오류', '프로필을 불러올 수 없습니다.');
@@ -167,6 +172,55 @@ const UserProfileScreen: React.FC<Props> = ({ navigation, route }) => {
     );
   };
 
+  const handleToggleBlock = () => {
+    if (isBlocked) {
+      Alert.alert(
+        '차단 해제',
+        '이 사용자의 차단을 해제하시겠습니까?',
+        [
+          { text: '취소', style: 'cancel' },
+          {
+            text: '차단 해제',
+            onPress: async () => {
+              try {
+                await apiClient.delete(`/users/block/${userId}`);
+                setIsBlocked(false);
+                Alert.alert('완료', '차단이 해제되었습니다.');
+              } catch {
+                Alert.alert('오류', '차단 해제에 실패했습니다.');
+              }
+            },
+          },
+        ]
+      );
+      return;
+    }
+
+    Alert.alert(
+      '차단하기',
+      '이 사용자를 차단하시겠습니까? 차단하면 서로의 활동과 매칭 추천에서 제외됩니다.',
+      [
+        { text: '취소', style: 'cancel' },
+        {
+          text: '차단',
+          style: 'destructive',
+          onPress: async () => {
+            try {
+              await apiClient.post('/users/block', {
+                userId,
+                reason: '모바일 앱에서 사용자 차단',
+              });
+              setIsBlocked(true);
+              Alert.alert('완료', '사용자를 차단했습니다.');
+            } catch {
+              Alert.alert('오류', '사용자 차단에 실패했습니다.');
+            }
+          },
+        },
+      ]
+    );
+  };
+
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);
     return date.toLocaleDateString('ko-KR', {
@@ -190,7 +244,7 @@ const UserProfileScreen: React.FC<Props> = ({ navigation, route }) => {
     id: profile.id,
     nickname: profile.nickname,
     email: profile.email,
-    profileImageUrl: profile.profileImageUrl,
+    profileImageUrl: resolveImageUrl(profile.profileImageUrl),
     bio: profile.bio,
     travelStyle: profile.travelStyle,
     languages: profile.languages || [],
@@ -353,15 +407,24 @@ const UserProfileScreen: React.FC<Props> = ({ navigation, route }) => {
 
       {/* Action Buttons */}
       <View style={styles.actionSection}>
-        <TouchableOpacity
-          style={styles.matchButton}
-          onPress={handleSendMatchRequest}
-        >
-          <Text style={styles.matchButtonText}>동행 요청 보내기</Text>
-        </TouchableOpacity>
-        <TouchableOpacity style={styles.reportButton} onPress={handleReport}>
-          <Text style={styles.reportButtonText}>신고하기</Text>
-        </TouchableOpacity>
+        {!isBlocked && (
+          <TouchableOpacity
+            style={styles.matchButton}
+            onPress={handleSendMatchRequest}
+          >
+            <Text style={styles.matchButtonText}>동행 요청 보내기</Text>
+          </TouchableOpacity>
+        )}
+        <View style={styles.secondaryActionRow}>
+          <TouchableOpacity style={styles.reportButton} onPress={handleReport}>
+            <Text style={styles.reportButtonText}>신고하기</Text>
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.reportButton} onPress={handleToggleBlock}>
+            <Text style={styles.reportButtonText}>
+              {isBlocked ? '차단 해제' : '차단하기'}
+            </Text>
+          </TouchableOpacity>
+        </View>
       </View>
 
       <View style={styles.bottomPadding} />
@@ -592,8 +655,14 @@ const createStyles = (palette: ThemePalette) =>
     ...type.button,
     color: palette.onPrimary,
   },
+  secondaryActionRow: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    gap: spacing.xxl,
+  },
   reportButton: {
     paddingVertical: 14,
+    paddingHorizontal: spacing.md,
     borderRadius: radii.button,
     alignItems: 'center',
   },

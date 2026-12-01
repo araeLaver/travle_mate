@@ -30,6 +30,11 @@ public class PaymentController {
 
     private final PaymentService paymentService;
 
+    @GetMapping("/availability")
+    public java.util.Map<String, Boolean> availability() {
+        return java.util.Map.of("enabled", paymentService.isPaymentEnabled());
+    }
+
     /**
      * 포인트 상품 목록 조회
      */

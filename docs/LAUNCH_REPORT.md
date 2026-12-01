@@ -35,7 +35,7 @@
 
 1. 로그인 세부정보 안내란에 **"첫 시도가 실패하면 30초 뒤 재시도"**라고 적는다 (⑤-②)
 2. 심사 기간에만 무료 핑 서비스(UptimeRobot·cron-job.org)로
-   `https://fryndo-untab-f93a6aa7.koyeb.app/api/health`를 5분마다 호출해 잠들지 않게 한다
+   `https://fryndo-untab-f93a6aa7.koyeb.app/api/health/live`를 5분마다 호출해 잠들지 않게 한다
 
 ---
 
@@ -262,7 +262,7 @@ travelmate-mobile/store/screenshots/android/phone_play/
 ### ⑥ (선택, 무료, 권장) 심사 기간 절전 방지
 
 UptimeRobot이나 cron-job.org에 가입해서
-`https://fryndo-untab-f93a6aa7.koyeb.app/api/health`를 5분마다 호출하도록 등록.
+`https://fryndo-untab-f93a6aa7.koyeb.app/api/health/live`를 5분마다 호출하도록 등록.
 가입이 필요해서 내가 못 했다. 504 반려 위험이 사라진다.
 
 ---

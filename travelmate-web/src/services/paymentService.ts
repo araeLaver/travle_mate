@@ -144,6 +144,9 @@ export const PAYMENT_STATUS: Record<string, { label: string; color: string }> = 
 };
 
 class PaymentService {
+  async getAvailability(): Promise<{ enabled: boolean }> {
+    return apiClient.get('/payment/availability', false);
+  }
   /**
    * Get point products
    */

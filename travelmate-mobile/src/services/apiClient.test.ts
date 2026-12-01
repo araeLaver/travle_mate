@@ -373,6 +373,24 @@ describe('mobile apiClient refresh queue', () => {
       })
     );
   });
+
+  it('resolves relative backend upload paths against API_BASE_URL while preserving absolute URLs', () => {
+    jest.resetModules();
+    resetMocks();
+    (globalThis as { __DEV__?: boolean }).__DEV__ = false;
+    process.env.EXPO_PUBLIC_API_URL = 'https://fryndo-untab-f93a6aa7.koyeb.app';
+
+    const { resolveImageUrl } = require('./apiClient') as typeof import('./apiClient');
+
+    expect(resolveImageUrl('/uploads/profiles/profile_1_test.jpg')).toBe(
+      'https://fryndo-untab-f93a6aa7.koyeb.app/api/uploads/profiles/profile_1_test.jpg'
+    );
+    expect(resolveImageUrl('https://cdn.example.com/avatar.png')).toBe(
+      'https://cdn.example.com/avatar.png'
+    );
+    expect(resolveImageUrl('   ')).toBeUndefined();
+    expect(resolveImageUrl(null)).toBeUndefined();
+  });
 });
 
 afterAll(() => {

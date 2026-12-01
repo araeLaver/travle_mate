@@ -91,6 +91,7 @@ public class FileUploadService {
         return saveFileWithOwner(file, "documents", userId, "document");
     }
 
+    @org.springframework.cache.annotation.CacheEvict(value = com.travelmate.config.CacheConfig.USER_PROFILES, key = "#userId")
     public String uploadProfileImage(MultipartFile file, Long userId) {
         validateFile(file, ALLOWED_IMAGE_EXTENSIONS);
         String fileName = "profile_" + userId + "_" + UUID.randomUUID() + getFileExtension(file.getOriginalFilename());
@@ -181,11 +182,27 @@ public class FileUploadService {
     }
 
     private String saveFileWithOwner(MultipartFile file, String subfolder, String fileName, Long userId, String fileType) {
+        boolean image = "image".equals(fileType) || "profile".equals(fileType);
+        if (image && file.getSize() > 2 * 1024 * 1024) {
+            throw new IllegalArgumentException("이미지는 2MB 이하로 업로드해주세요.");
+        }
+        byte[] content = null;
+        if (image) {
+            try {
+                content = file.getBytes();
+            } catch (IOException e) {
+                throw new com.travelmate.exception.BusinessException(com.travelmate.exception.ErrorCode.FILE_UPLOAD_FAILED);
+            }
+        }
         String fileUrl = saveFile(file, subfolder, fileName);
 
         // 파일 소유자 정보 저장
         User user = userRepository.findById(userId)
             .orElseThrow(() -> com.travelmate.exception.BusinessException.userNotFound(userId));
+
+        if ("profile".equals(fileType)) {
+            user.setProfileImageUrl(fileUrl);
+        }
 
         UploadedFile uploadedFile = UploadedFile.builder()
             .user(user)
@@ -194,12 +211,49 @@ public class FileUploadService {
             .fileType(fileType)
             .fileSize(file.getSize())
             .contentType(file.getContentType())
+            .content(content)
             .build();
 
         uploadedFileRepository.save(uploadedFile);
         log.info("파일 소유자 정보 저장: userId={}, fileUrl={}", userId, fileUrl);
 
         return fileUrl;
+    }
+
+    public record PublicImage(byte[] bytes, String contentType) {}
+
+    @Transactional(readOnly = true)
+    public java.util.Optional<PublicImage> getPublicImage(String folder, String name) {
+        if (!("images".equals(folder) || "profiles".equals(folder)) ||
+                !name.matches("[A-Za-z0-9_-]+\\.(jpg|jpeg|png|gif|webp|bmp)")) {
+            return java.util.Optional.empty();
+        }
+        String url = "/uploads/" + folder + "/" + name;
+        return uploadedFileRepository.findByFileUrl(url).flatMap(file -> {
+            if (!("image".equals(file.getFileType()) || "profile".equals(file.getFileType()))) {
+                return java.util.Optional.empty();
+            }
+            byte[] bytes = file.getContent();
+            if (bytes == null) {
+                Path path = uploadDir.resolve(folder).resolve(name).normalize();
+                if (!path.startsWith(uploadDir) || !Files.isRegularFile(path)) {
+                    return java.util.Optional.empty();
+                }
+                try {
+                    bytes = Files.readAllBytes(path);
+                } catch (IOException e) {
+                    return java.util.Optional.empty();
+                }
+            }
+            String type = switch (getFileExtension(name)) {
+                case ".jpg", ".jpeg" -> "image/jpeg";
+                case ".png" -> "image/png";
+                case ".gif" -> "image/gif";
+                case ".webp" -> "image/webp";
+                default -> "image/bmp";
+            };
+            return java.util.Optional.of(new PublicImage(bytes, type));
+        });
     }
 
     /**
@@ -217,6 +271,7 @@ public class FileUploadService {
      * @param userId 요청한 사용자 ID
      * @throws SecurityException 권한이 없는 경우
      */
+    @org.springframework.cache.annotation.CacheEvict(value = com.travelmate.config.CacheConfig.USER_PROFILES, key = "#userId")
     public void deleteFileWithAuth(String fileUrl, Long userId) {
         if (fileUrl == null || fileUrl.isEmpty()) {
             return;
@@ -231,6 +286,9 @@ public class FileUploadService {
                 log.warn("파일 삭제 권한 없음: userId={}, fileUrl={}, ownerId={}",
                     userId, fileUrl, uploadedFile.getUser().getId());
                 throw new SecurityException("파일 삭제 권한이 없습니다.");
+            }
+            if (fileUrl.equals(uploadedFile.getUser().getProfileImageUrl())) {
+                uploadedFile.getUser().setProfileImageUrl(null);
             }
             uploadedFileRepository.delete(uploadedFile);
         } else {

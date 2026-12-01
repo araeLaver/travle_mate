@@ -346,6 +346,21 @@ describe('GroupService', () => {
   });
 
   describe('getGroup', () => {
+    it('reads nested creator and member users returned by the detail API', async () => {
+      groupService.setMockMode(false);
+      mockApiClient.get.mockResolvedValueOnce({
+        id: 6,
+        title: 'QA group',
+        startDate: '2026-11-01',
+        endDate: '2026-11-02',
+        createdAt: '2026-10-09',
+        creator: { id: 33, nickname: 'QA leader' },
+        members: [{ id: 90, user: { id: 34, nickname: 'QA member' }, status: 'ACCEPTED' }],
+      });
+      const group = await groupService.getGroup('6');
+      expect(group?.createdBy).toBe('33');
+      expect(group?.members[0]).toMatchObject({ id: '34', name: 'QA member', status: 'active' });
+    });
     it('should return group by id', async () => {
       const groups = await groupService.getAllGroups();
 

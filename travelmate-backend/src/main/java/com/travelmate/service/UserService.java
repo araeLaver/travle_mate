@@ -87,7 +87,7 @@ public class UserService {
         }
 
         // 이메일 인증 발송
-        emailService.sendVerificationEmail(savedUser.getEmail(), savedUser.getFullName());
+        emailService.queueVerificationEmail(savedUser.getEmail(), savedUser.getFullName());
 
         return convertToDto(savedUser);
     }
@@ -234,6 +234,7 @@ public class UserService {
     }
 
     private UserDto.Response convertToDto(User user) {
+        var trustScore = trustScoreRepository.findByUserId(user.getId());
         return UserDto.Response.builder()
             .id(user.getId())
             .email(user.getEmail())
@@ -252,8 +253,8 @@ public class UserService {
             .reviewCount(user.getReviewCount())
             .isEmailVerified(user.getIsEmailVerified())
             .phoneVerified(user.getPhoneVerified())
-            .trustBadge(getTrustBadgeForUser(user.getId()))
-            .trustScore(getTrustScoreForUser(user.getId()))
+            .trustBadge(trustScore.map(ts -> ts.getTrustBadge().name()).orElse(UserTrustScore.TrustBadge.NEW.name()))
+            .trustScore(trustScore.map(UserTrustScore::getTotalScore).orElse(50))
             .lastActivityAt(user.getLastActivityAt())
             .createdAt(user.getCreatedAt())
             .isMatchingEnabled(Boolean.TRUE.equals(user.getIsMatchingEnabled()))

@@ -21,6 +21,12 @@ import java.util.List;
 @RestControllerAdvice
 @Slf4j
 public class GlobalExceptionHandler {
+    @ExceptionHandler(org.springframework.http.converter.HttpMessageNotReadableException.class)
+    public ResponseEntity<ErrorResponse> handleInvalidRequestBody(
+            org.springframework.http.converter.HttpMessageNotReadableException ex, WebRequest request) {
+        return ResponseEntity.badRequest().body(ErrorResponse.of(
+                ErrorCode.VALIDATION_FAILED, getPath(request), "입력 형식이나 선택값을 확인해주세요."));
+    }
 
     private String getPath(WebRequest request) {
         return request.getDescription(false).replace("uri=", "");

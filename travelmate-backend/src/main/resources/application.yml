@@ -301,10 +301,10 @@ spring:
     driver-class-name: org.postgresql.Driver
     hikari:
       maximum-pool-size: 3
-      minimum-idle: 1
+      minimum-idle: 0
       idle-timeout: 120000
       connection-timeout: 30000
-      # 무료 DB가 유휴 커넥션을 끊으므로: 주기적 keepalive + 짧은 수명 + 소켓 타임아웃으로 죽은 커넥션에 매달리지 않게 함
+      # 무료 DB가 유휴 커넥션을 끊고 컴퓨트 쿼터를 아끼도록 minimum-idle: 0 유지
       max-lifetime: 240000
       keepalive-time: 60000
       validation-timeout: 5000
@@ -490,8 +490,8 @@ cdn:
 # Toss Payments 설정 (운영)
 payment:
   toss:
-    secret-key: ${TOSS_SECRET_KEY}
-    client-key: ${TOSS_CLIENT_KEY}
+    secret-key: ${TOSS_SECRET_KEY:}
+    client-key: ${TOSS_CLIENT_KEY:}
     api-url: https://api.tosspayments.com/v1
 
 # Sentry 설정 (운영) - 선택적 설정

@@ -61,9 +61,22 @@ public class PaymentService {
     @Value("${spring.profiles.active:}")
     private String activeProfiles;
 
+    @Value("${payment.enabled:true}")
+    private boolean paymentEnabled = true;
+
+    public boolean isPaymentEnabled() {
+        return paymentEnabled;
+    }
+
+    private void requirePaymentsEnabled() {
+        if (!paymentEnabled) {
+            throw new BusinessException(ErrorCode.PAYMENT_UNAVAILABLE);
+        }
+    }
+
     @PostConstruct
     void validateProductionConfiguration() {
-        if (!isProdProfile()) {
+        if (!paymentEnabled || !isProdProfile()) {
             return;
         }
 
@@ -199,6 +212,7 @@ public class PaymentService {
      */
     @Transactional
     public PaymentPrepareResponse preparePayment(Long userId, PaymentRequest request) {
+        requirePaymentsEnabled();
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> BusinessException.userNotFound(userId));
 
@@ -281,6 +295,7 @@ public class PaymentService {
      */
     @Transactional
     public PaymentResult confirmPayment(Long userId, PaymentConfirmRequest request) {
+        requirePaymentsEnabled();
         Payment payment = paymentRepository.findByOrderId(request.getOrderId())
                 .orElseThrow(() -> new BusinessException(ErrorCode.RESOURCE_NOT_FOUND, "결제 정보를 찾을 수 없습니다."));
 

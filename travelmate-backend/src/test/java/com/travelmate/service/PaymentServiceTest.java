@@ -40,6 +40,19 @@ import static org.mockito.Mockito.*;
 @DisplayName("PaymentService 테스트")
 class PaymentServiceTest {
 
+    @Test
+    void disabledSalesRejectOrdersBeforeAnyDatabaseOrGatewayCall() {
+        ReflectionTestUtils.setField(paymentService, "paymentEnabled", false);
+        ReflectionTestUtils.setField(paymentService, "activeProfiles", "prod");
+        assertThatCode(() -> paymentService.validateProductionConfiguration()).doesNotThrowAnyException();
+        assertThat(paymentService.isPaymentEnabled()).isFalse();
+        assertThatThrownBy(() -> paymentService.preparePayment(1L, new PaymentRequest()))
+            .isInstanceOf(BusinessException.class).hasMessageContaining("판매 준비");
+        assertThatThrownBy(() -> paymentService.confirmPayment(1L, new PaymentConfirmRequest()))
+            .isInstanceOf(BusinessException.class).hasMessageContaining("판매 준비");
+        verifyNoInteractions(paymentRepository, userRepository, restTemplate);
+    }
+
     @Mock
     private PaymentRepository paymentRepository;
 

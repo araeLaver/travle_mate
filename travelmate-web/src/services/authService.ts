@@ -1,5 +1,22 @@
 import { logger } from '../lib/utils';
 import { API_BASE_URL } from './apiConfig';
+import { waitForAuthServer } from './authReadiness';
+
+async function authErrorMessage(response: Response, action: string): Promise<string> {
+  if (response.status >= 500) return '서버 응답이 지연되고 있습니다. 잠시 후 다시 시도해주세요.';
+  if (response.status === 429) return '요청이 많습니다. 잠시 후 다시 시도해주세요.';
+  const text = await response.text();
+  try {
+    const data = JSON.parse(text);
+    if (typeof data.message === 'string' && !/[<>]/.test(data.message)) return data.message;
+  } catch {
+    // 프록시 HTML이나 서버 내부 응답을 사용자에게 표시하지 않는다.
+  }
+  if (response.status === 401 || response.status === 404)
+    return '이메일 또는 비밀번호를 확인해주세요.';
+  if (text.length < 200 && !/[<>]/.test(text) && /[가-힣]/.test(text)) return text;
+  return `${action}에 실패했습니다. 입력 내용을 확인하고 다시 시도해주세요.`;
+}
 
 export interface LoginRequest {
   email: string;
@@ -42,6 +59,7 @@ export interface OAuthCodeLoginRequest {
   provider: 'naver' | 'kakao';
   code: string;
   redirectUri: string;
+  state?: string;
   deviceId?: string;
   deviceName?: string;
 }
@@ -103,6 +121,7 @@ class AuthService {
 
   async login(request: LoginRequest): Promise<LoginResponse> {
     try {
+      await waitForAuthServer();
       const response = await fetch(`${API_BASE_URL}/auth/login`, {
         method: 'POST',
         headers: {
@@ -115,8 +134,7 @@ class AuthService {
       });
 
       if (!response.ok) {
-        const errorData = await response.text();
-        throw new Error(`로그인 실패: ${response.status} - ${errorData}`);
+        throw new Error(await authErrorMessage(response, '로그인'));
       }
 
       const data: LoginResponse = await response.json();
@@ -204,6 +222,7 @@ class AuthService {
 
   private async doRefreshToken(): Promise<TokenResponse> {
     try {
+      await waitForAuthServer();
       // Refresh token은 httpOnly 쿠키로 자동 전송됨
       const response = await fetch(`${API_BASE_URL}/auth/refresh`, {
         method: 'POST',
@@ -296,6 +315,7 @@ class AuthService {
 
   async register(request: RegisterRequest): Promise<RegisterResponse> {
     try {
+      await waitForAuthServer();
       const response = await fetch(`${API_BASE_URL}/users/register`, {
         method: 'POST',
         headers: {
@@ -305,8 +325,7 @@ class AuthService {
       });
 
       if (!response.ok) {
-        const errorData = await response.text();
-        throw new Error(`회원가입 실패: ${response.status} - ${errorData}`);
+        throw new Error(await authErrorMessage(response, '회원가입'));
       }
 
       const data: RegisterResponse = await response.json();
@@ -386,17 +405,25 @@ class AuthService {
 
     try {
       await this.refreshAccessToken();
+      const response = await fetch(`${API_BASE_URL}/users/me`, {
+        headers: this.getAuthHeaders(),
+      });
+      if (!response.ok) throw new Error('사용자 정보를 복원하지 못했습니다.');
+      this.currentUser = await response.json();
       return true;
     } catch {
       // 세션 복원 실패 시 저장된 사용자 ID 제거
       localStorage.removeItem('currentUserId');
       this.currentUser = null;
+      this.accessToken = null;
+      this.tokenExpiresAt = null;
       return false;
     }
   }
 
   async checkEmailDuplicate(email: string): Promise<boolean> {
     try {
+      await waitForAuthServer();
       const response = await fetch(
         `${API_BASE_URL}/users/check-email?email=${encodeURIComponent(email)}`,
         {
@@ -421,6 +448,7 @@ class AuthService {
 
   async checkNicknameDuplicate(nickname: string): Promise<boolean> {
     try {
+      await waitForAuthServer();
       const response = await fetch(
         `${API_BASE_URL}/users/check-nickname?nickname=${encodeURIComponent(nickname)}`,
         {

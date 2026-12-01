@@ -17,6 +17,7 @@ import { CompositeNavigationProp } from '@react-navigation/native';
 import { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
 import { RootStackParamList, MainTabParamList } from '../navigation/AppNavigator';
 import { useAuth } from '../contexts/AuthContext';
+import { resolveImageUrl } from '../services/apiClient';
 import { useNotifications } from '../contexts/NotificationContext';
 import { nftService, NearbyLocation } from '../services/nftService';
 import * as Location from 'expo-location';
@@ -172,8 +173,8 @@ const HomeScreen: React.FC<Props> = ({ navigation }) => {
                 </View>
               )}
             </TouchableOpacity>
-            {user?.profileImageUrl ? (
-              <Image source={{ uri: user.profileImageUrl }} style={styles.avatar} />
+            {resolveImageUrl(user?.profileImageUrl) ? (
+              <Image source={{ uri: resolveImageUrl(user?.profileImageUrl) }} style={styles.avatar} />
             ) : (
               <View style={[styles.avatar, styles.avatarPlaceholder]}>
                 <Icon name="user" size={18} color={palette.textMuted} />

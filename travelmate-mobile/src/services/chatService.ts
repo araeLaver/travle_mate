@@ -3,7 +3,7 @@
  * Handles group chat and messaging functionality
  */
 
-import { apiClient } from './apiClient';
+import { apiClient, resolveImageUrl } from './apiClient';
 
 // Types
 export interface TravelGroup {
@@ -225,7 +225,7 @@ class ChatService {
       id: member.id,
       userId: member.user?.id || 0,
       nickname: member.user?.nickname || '알 수 없음',
-      profileImageUrl: member.user?.profileImageUrl || null,
+      profileImageUrl: resolveImageUrl(member.user?.profileImageUrl) || null,
       role: this.toGroupMemberRole(member),
       joinedAt: member.joinedAt,
       isOnline: false,
@@ -348,7 +348,7 @@ class ChatService {
       id: group.id,
       name: group.title,
       description: group.description || group.destination || '',
-      imageUrl: group.groupImageUrl || null,
+      imageUrl: resolveImageUrl(group.groupImageUrl) || null,
       memberCount: group.currentMembers || group.currentMemberCount || 0,
       maxMembers: group.maxMembers || 0,
       isPublic: true,
@@ -366,10 +366,10 @@ class ChatService {
       groupId: message.chatRoomId,
       senderId: message.sender?.id || 0,
       senderNickname: message.sender?.nickname || '시스템',
-      senderProfileImageUrl: message.sender?.profileImageUrl || null,
+      senderProfileImageUrl: resolveImageUrl(message.sender?.profileImageUrl) || null,
       content: message.content,
       messageType: message.messageType,
-      imageUrl: message.imageUrl,
+      imageUrl: resolveImageUrl(message.imageUrl),
       latitude: message.locationLatitude,
       longitude: message.locationLongitude,
       locationName: message.locationName,

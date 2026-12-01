@@ -119,7 +119,7 @@ class UserServiceTest {
             assertThat(savedUser.getIsActive()).isTrue();
             assertThat(savedUser.getPasswordChangedAt()).isNotNull();
 
-            verify(emailService).sendVerificationEmail(eq("new@example.com"), any());
+            verify(emailService).queueVerificationEmail(eq("new@example.com"), any());
         }
 
         @Test

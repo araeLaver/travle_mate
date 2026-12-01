@@ -166,14 +166,14 @@ const CreateGroup: React.FC = () => {
     setIsLoading(true);
 
     try {
-      await groupService.createGroup({
+      const group = await groupService.createGroup({
         ...formData,
         description: formData.description || '함께 여행할 메이트를 찾습니다!',
       });
 
       trackEvent('group_created');
-      toast.success('그룹이 성공적으로 생성되었습니다!');
-      navigate(`/groups`);
+      toast.success('동행 모집글을 만들었어요. 링크를 공유해 함께할 사람을 초대하세요!');
+      navigate(`/groups/${group.id}`);
     } catch (error) {
       logError('CreateGroup.handleSubmit', error);
       toast.error(getErrorMessage(error));

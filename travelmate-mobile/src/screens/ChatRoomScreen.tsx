@@ -194,13 +194,18 @@ const ChatRoomScreen: React.FC<Props> = ({ navigation, route }) => {
         {!isMyMessage && (
           <View style={styles.avatarContainer}>
             {showAvatar ? (
-              item.senderProfileImageUrl ? (
-                <Image source={{ uri: item.senderProfileImageUrl }} style={styles.avatar} />
-              ) : (
-                <View style={[styles.avatar, styles.avatarPlaceholder]}>
-                  <Text style={styles.avatarText}>{item.senderNickname.charAt(0)}</Text>
-                </View>
-              )
+              <TouchableOpacity
+                onPress={() => item.senderId && navigation.navigate('UserProfile', { userId: item.senderId })}
+                disabled={!item.senderId}
+              >
+                {item.senderProfileImageUrl ? (
+                  <Image source={{ uri: item.senderProfileImageUrl }} style={styles.avatar} />
+                ) : (
+                  <View style={[styles.avatar, styles.avatarPlaceholder]}>
+                    <Text style={styles.avatarText}>{item.senderNickname.charAt(0)}</Text>
+                  </View>
+                )}
+              </TouchableOpacity>
             ) : (
               <View style={styles.avatarSpacer} />
             )}
@@ -253,7 +258,15 @@ const ChatRoomScreen: React.FC<Props> = ({ navigation, route }) => {
   };
 
   const renderMemberItem = ({ item }: { item: GroupMember }) => (
-    <View style={styles.memberItem}>
+    <TouchableOpacity
+      style={styles.memberItem}
+      onPress={() =>
+        item.userId && item.userId !== user?.id
+          ? navigation.navigate('UserProfile', { userId: item.userId })
+          : undefined
+      }
+      disabled={!item.userId || item.userId === user?.id}
+    >
       {item.profileImageUrl ? (
         <Image source={{ uri: item.profileImageUrl }} style={styles.memberAvatar} />
       ) : (
@@ -268,7 +281,7 @@ const ChatRoomScreen: React.FC<Props> = ({ navigation, route }) => {
         </Text>
       </View>
       {item.isOnline && <View style={styles.onlineIndicator} />}
-    </View>
+    </TouchableOpacity>
   );
 
   if (isLoading) {

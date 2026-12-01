@@ -74,6 +74,8 @@ public class AuthDto {
         @NotBlank(message = "Redirect URI는 필수입니다")
         private String redirectUri;
 
+        private String state;
+
         private String deviceId;
         private String deviceName;
     }

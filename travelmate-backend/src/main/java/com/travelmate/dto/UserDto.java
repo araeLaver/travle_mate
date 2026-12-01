@@ -143,7 +143,7 @@ public class UserDto {
         @Length(max = 500, message = "자기소개는 500자를 초과할 수 없습니다")
         private String bio;
 
-        @Pattern(regexp = "^(https?://).*\\.(jpg|jpeg|png|gif|webp)$", message = "올바른 이미지 URL 형식이 아닙니다")
+        @Pattern(regexp = "^(?:(https?://).*\\.(jpg|jpeg|png|gif|webp)|/uploads/(profiles|images)/[A-Za-z0-9_-]+\\.(jpg|jpeg|png|gif|webp|bmp))$", message = "올바른 이미지 URL 형식이 아닙니다")
         private String profileImageUrl;
 
         @Pattern(regexp = "^01[0-9]-\\d{4}-\\d{4}$", message = "휴대폰번호는 010-1234-5678 형식으로 입력해주세요")

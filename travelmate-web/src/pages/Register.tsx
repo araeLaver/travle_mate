@@ -1,95 +1,13 @@
-import React, { Component, useState, useMemo, useCallback } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import React, { useState, useMemo, useEffect } from 'react';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
+import { authLink, getAuthDestination } from '../services/authDestination';
 import { motion } from 'framer-motion';
-import { useGoogleLogin } from '@react-oauth/google';
 import { authService } from '../services/authService';
-import { createOAuthState } from '../services/oauthState';
-import { useKakaoSDK } from '../hooks/useKakaoSDK';
 import { useToast } from '../components/Toast';
 import { getErrorMessage, logError } from '../utils/errorHandler';
 import Logo from '../components/Logo';
 import ThemeToggle from '../components/ThemeToggle';
 import { trackEvent, trackSignUpComplete } from '../utils/analytics';
-
-const GOOGLE_CLIENT_ID = process.env.REACT_APP_GOOGLE_CLIENT_ID || '';
-const NAVER_CLIENT_ID = process.env.REACT_APP_NAVER_CLIENT_ID || '';
-const REDIRECT_URI = `${window.location.origin}/auth/callback`;
-
-class GoogleButtonErrorBoundary extends Component<
-  { children: React.ReactNode },
-  { hasError: boolean }
-> {
-  state = { hasError: false };
-  static getDerivedStateFromError() {
-    return { hasError: true };
-  }
-  render() {
-    return this.state.hasError ? null : this.props.children;
-  }
-}
-
-const GoogleSignupButtonInner: React.FC<{
-  disabled: boolean;
-  loading: boolean;
-  onLoginStart: () => void;
-  onSuccess: (accessToken: string) => void;
-  onError: (msg: string) => void;
-}> = ({ disabled, loading, onLoginStart, onSuccess, onError }) => {
-  const handleLogin = useGoogleLogin({
-    onSuccess: tokenResponse => {
-      onLoginStart();
-      onSuccess(tokenResponse.access_token);
-    },
-    onError: () => onError('Google 가입이 취소되었습니다.'),
-  });
-
-  return (
-    <button
-      type="button"
-      onClick={() => handleLogin()}
-      disabled={disabled}
-      className="w-full h-14 flex items-center justify-center gap-3 bg-white dark:bg-gray-800 border-[1.5px] border-sand-400 dark:border-gray-700 rounded-[15px] text-ink dark:text-gray-200 font-bold hover:bg-sand-50 dark:hover:bg-gray-750 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
-    >
-      {loading ? (
-        <svg className="animate-spin h-5 w-5" fill="none" viewBox="0 0 24 24">
-          <circle
-            className="opacity-25"
-            cx="12"
-            cy="12"
-            r="10"
-            stroke="currentColor"
-            strokeWidth="4"
-          />
-          <path
-            className="opacity-75"
-            fill="currentColor"
-            d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-          />
-        </svg>
-      ) : (
-        <svg className="w-5 h-5" viewBox="0 0 24 24">
-          <path
-            fill="#4285F4"
-            d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
-          />
-          <path
-            fill="#34A853"
-            d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
-          />
-          <path
-            fill="#FBBC05"
-            d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"
-          />
-          <path
-            fill="#EA4335"
-            d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
-          />
-        </svg>
-      )}
-      Google로 시작하기
-    </button>
-  );
-};
 
 const inputBaseClass =
   'w-full h-12 px-4 bg-sand-100 dark:bg-gray-800 border-[1.5px] rounded-[13px] text-ink dark:text-white placeholder-[#9A9AA4] focus:outline-none focus:bg-white dark:focus:bg-gray-900 focus:border-primary-500 transition-all';
@@ -98,7 +16,11 @@ const labelClass = 'block text-xs font-extrabold text-[#8A8A95] tracking-wider m
 
 const Register: React.FC = () => {
   const navigate = useNavigate();
+  const destination = getAuthDestination(useLocation().search);
   const toast = useToast();
+  useEffect(() => {
+    trackEvent('signup_started', { method: 'email' });
+  }, []);
   const [formData, setFormData] = useState({
     username: '',
     email: '',
@@ -113,67 +35,12 @@ const Register: React.FC = () => {
     email: { checked: false, available: false, loading: false },
     username: { checked: false, available: false, loading: false },
   });
-  const [oauthLoading, setOauthLoading] = useState<'google' | 'kakao' | 'naver' | null>(null);
   const [touched, setTouched] = useState({
     username: false,
     email: false,
     password: false,
     confirmPassword: false,
   });
-
-  const { login: kakaoLogin, isInitialized: isKakaoReady } = useKakaoSDK();
-
-  // OAuth 공통 핸들러 (백엔드가 자동 가입 처리)
-  const handleOAuthSuccess = useCallback(
-    async (provider: 'google' | 'kakao' | 'naver', accessToken: string) => {
-      setError('');
-      try {
-        await authService.oauthLogin({ provider, accessToken });
-        trackEvent('sign_up', { method: provider });
-        toast.success('가입이 완료되었습니다!');
-        navigate('/dashboard');
-      } catch (err) {
-        logError(`Register.oauth.${provider}`, err);
-        const errorMsg = getErrorMessage(err);
-        toast.error(errorMsg);
-        setError(errorMsg);
-      } finally {
-        setOauthLoading(null);
-      }
-    },
-    [navigate, toast]
-  );
-
-  const handleKakaoSignup = useCallback(async () => {
-    if (!isKakaoReady) {
-      setError('카카오 로그인을 준비 중입니다. 잠시 후 다시 시도해주세요.');
-      return;
-    }
-    setOauthLoading('kakao');
-    try {
-      const accessToken = await kakaoLogin();
-      await handleOAuthSuccess('kakao', accessToken);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : '카카오 가입에 실패했습니다.');
-      setOauthLoading(null);
-    }
-  }, [isKakaoReady, kakaoLogin, handleOAuthSuccess]);
-
-  const handleNaverSignup = useCallback(() => {
-    if (!NAVER_CLIENT_ID) {
-      setError('네이버 로그인이 설정되지 않았습니다.');
-      return;
-    }
-    setOauthLoading('naver');
-    try {
-      const state = createOAuthState('naver');
-      const naverAuthUrl = `https://nid.naver.com/oauth2.0/authorize?response_type=code&client_id=${NAVER_CLIENT_ID}&redirect_uri=${encodeURIComponent(REDIRECT_URI)}&state=${encodeURIComponent(state)}`;
-      window.location.href = naverAuthUrl;
-    } catch {
-      setOauthLoading(null);
-      setError('네이버 가입을 시작할 수 없습니다. 브라우저 저장소 설정을 확인해주세요.');
-    }
-  }, []);
 
   const validation = useMemo(() => {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -329,11 +196,11 @@ const Register: React.FC = () => {
       try {
         await authService.login({ email: formData.email, password: formData.password });
         toast.success('회원가입이 완료되었습니다!');
-        navigate('/dashboard');
+        navigate(destination);
       } catch (loginErr) {
         logError('Register.autoLogin', loginErr);
         toast.success('회원가입이 완료되었습니다! 로그인해주세요.');
-        navigate('/login');
+        navigate(authLink('/login', destination));
       }
     } catch (err) {
       logError('Register.handleSubmit', err);
@@ -417,7 +284,7 @@ const Register: React.FC = () => {
           <div className="flex items-center gap-3">
             <ThemeToggle />
             <Link
-              to="/login"
+              to={authLink('/login', destination)}
               className="h-[42px] px-5 inline-flex items-center text-sm font-bold text-ink dark:text-gray-900 bg-sand-200 dark:bg-white rounded-xl hover:bg-sand-300 dark:hover:bg-gray-100 transition-all"
             >
               Login
@@ -737,105 +604,13 @@ const Register: React.FC = () => {
                           d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
                         />
                       </svg>
-                      <span>가입 중...</span>
+                      <span>서버 연결 및 가입 중...</span>
                     </>
                   ) : (
                     <span>회원가입</span>
                   )}
                 </motion.button>
               </form>
-
-              <motion.div {...fadeInUp} transition={{ delay: 0.4 }} className="mt-6">
-                <div className="relative">
-                  <div className="absolute inset-0 flex items-center">
-                    <div className="w-full border-t border-[#F2F1ED] dark:border-gray-700" />
-                  </div>
-                  <div className="relative flex justify-center text-xs font-bold tracking-wider">
-                    <span className="px-4 bg-white dark:bg-gray-900 text-[#9A9AA4]">또는</span>
-                  </div>
-                </div>
-
-                <div className="mt-4 space-y-3">
-                  {GOOGLE_CLIENT_ID && (
-                    <GoogleButtonErrorBoundary>
-                      <GoogleSignupButtonInner
-                        disabled={oauthLoading !== null}
-                        loading={oauthLoading === 'google'}
-                        onLoginStart={() => setOauthLoading('google')}
-                        onSuccess={accessToken => handleOAuthSuccess('google', accessToken)}
-                        onError={setError}
-                      />
-                    </GoogleButtonErrorBoundary>
-                  )}
-                  <button
-                    type="button"
-                    onClick={handleKakaoSignup}
-                    disabled={oauthLoading !== null}
-                    className="w-full h-14 flex items-center justify-center gap-3 bg-[#FEE500] rounded-[15px] text-[#191600] font-bold hover:bg-[#FDD835] disabled:opacity-50 disabled:cursor-not-allowed transition-all"
-                  >
-                    {oauthLoading === 'kakao' ? (
-                      <svg className="animate-spin h-5 w-5" fill="none" viewBox="0 0 24 24">
-                        <circle
-                          className="opacity-25"
-                          cx="12"
-                          cy="12"
-                          r="10"
-                          stroke="currentColor"
-                          strokeWidth="4"
-                        />
-                        <path
-                          className="opacity-75"
-                          fill="currentColor"
-                          d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                        />
-                      </svg>
-                    ) : (
-                      <svg className="w-5 h-5" viewBox="0 0 24 24">
-                        <path
-                          fill="#191600"
-                          d="M12 3c-5.52 0-10 3.59-10 8 0 2.87 1.89 5.39 4.74 6.82-.21.78-.77 2.83-.88 3.27-.14.54.2.53.42.39.17-.11 2.74-1.86 3.85-2.62.62.09 1.25.14 1.87.14 5.52 0 10-3.59 10-8s-4.48-8-10-8z"
-                        />
-                      </svg>
-                    )}
-                    카카오로 시작하기
-                  </button>
-                  {NAVER_CLIENT_ID && (
-                    <button
-                      type="button"
-                      onClick={handleNaverSignup}
-                      disabled={oauthLoading !== null}
-                      className="w-full h-14 flex items-center justify-center gap-3 bg-[#03C75A] rounded-[15px] text-white font-bold hover:bg-[#02b351] disabled:opacity-50 disabled:cursor-not-allowed transition-all"
-                    >
-                      {oauthLoading === 'naver' ? (
-                        <svg className="animate-spin h-5 w-5" fill="none" viewBox="0 0 24 24">
-                          <circle
-                            className="opacity-25"
-                            cx="12"
-                            cy="12"
-                            r="10"
-                            stroke="currentColor"
-                            strokeWidth="4"
-                          />
-                          <path
-                            className="opacity-75"
-                            fill="currentColor"
-                            d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                          />
-                        </svg>
-                      ) : (
-                        <svg className="w-5 h-5" viewBox="0 0 24 24">
-                          <path
-                            fill="white"
-                            d="M16.273 12.845L7.376 0H0v24h7.727V11.155L16.624 24H24V0h-7.727z"
-                            transform="scale(0.8) translate(3, 3)"
-                          />
-                        </svg>
-                      )}
-                      네이버로 시작하기
-                    </button>
-                  )}
-                </div>
-              </motion.div>
 
               <motion.p
                 {...fadeInUp}
@@ -844,7 +619,7 @@ const Register: React.FC = () => {
               >
                 이미 계정이 있으신가요?{' '}
                 <Link
-                  to="/login"
+                  to={authLink('/login', destination)}
                   className="font-bold text-primary-500 dark:text-primary-400 hover:text-primary-700 dark:hover:text-primary-300 transition-colors"
                 >
                   로그인

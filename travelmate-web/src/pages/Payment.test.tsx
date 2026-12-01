@@ -40,6 +40,7 @@ jest.mock('framer-motion', () => {
 
 jest.mock('../services/paymentService', () => ({
   paymentService: {
+    getAvailability: jest.fn(),
     getPointProducts: jest.fn(),
     getSubscriptionProducts: jest.fn(),
     getSubscriptionInfo: jest.fn(),
@@ -110,6 +111,7 @@ const renderPayment = () =>
 describe('Payment', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    (paymentService.getAvailability as jest.Mock).mockResolvedValue({ enabled: true });
     (paymentService.getPointProducts as jest.Mock).mockResolvedValue(mockPointProducts);
     (paymentService.getSubscriptionProducts as jest.Mock).mockResolvedValue([]);
     (paymentService.getSubscriptionInfo as jest.Mock).mockResolvedValue({
