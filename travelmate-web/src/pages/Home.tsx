@@ -64,14 +64,17 @@ const Home: React.FC = () => {
           </Link>
           <div className="flex items-center gap-4 text-sm">
             <ThemeToggle />
+            <Link to="/quests" className="font-semibold text-primary-600">
+              주말 퀘스트
+            </Link>
             <Link to="/login" className="font-medium">
               로그인
             </Link>
             <Link
-              to="/groups/create"
+              to="/quests"
               className="hidden rounded-md bg-ink px-4 py-2 font-semibold text-white sm:inline-block"
             >
-              동행 구하기
+              놀거리 퀘스트 받기
             </Link>
           </div>
         </nav>
@@ -79,27 +82,67 @@ const Home: React.FC = () => {
 
       <main id="main-content" className="mx-auto max-w-5xl px-5 sm:px-8">
         <section className="border-b border-black/10 py-12 sm:py-16">
-          <p className="mb-4 text-sm font-medium text-[#686863]">여행 동행 게시판</p>
-          <h1 className="max-w-2xl text-[34px] font-bold leading-[1.3] tracking-tight sm:text-[46px]">
-            같이 밥 먹을 사람,
+          <p className="mb-4 text-sm font-semibold text-primary-600">
+            직접 가서 노는 AI 퀘스트 플랫폼
+          </p>
+          <h1 className="max-w-2xl text-[34px] font-bold leading-[1.28] tracking-tight sm:text-[46px]">
+            이번 주말 뭐 하고 놀지?
             <br />
-            여기서 구해보세요.
+            AI가 퀘스트로 짜드려요.
           </h1>
           <p className="mt-5 max-w-xl text-base leading-7 text-[#686863]">
-            여행지에서 저녁 한 끼, 카페 한 곳, 반나절 산책.
-            <br className="hidden sm:block" /> 일정 전체를 같이하지 않아도 괜찮습니다.
+            화면 속 콘텐츠는 넘치지만, 진짜 재미는 직접 나가야 시작됩니다.
+            <br className="hidden sm:block" /> AI가 검증된 실제 장소로 동선과 미션을 짜주고, 직접
+            가야만 깨지는 배지와 진짜 방문자 기록이 쌓입니다.
           </p>
-          <div className="mt-7 flex flex-wrap items-center gap-5">
+          <div className="mt-7 flex flex-wrap items-center gap-4">
+            <Link
+              to="/quests"
+              onClick={() => trackEvent('quest_cta_clicked', { placement: 'home_hero' })}
+              className="rounded-md bg-ink px-5 py-3 text-sm font-semibold text-white hover:bg-[#303032]"
+            >
+              이번 주말 퀘스트 받기
+            </Link>
+            <Link
+              to="/nft/map"
+              className="rounded-md border border-black/20 bg-white px-5 py-3 text-sm font-semibold text-ink hover:bg-sand-100"
+            >
+              플레이 지도 보기
+            </Link>
             <Link
               to="/groups/create"
               onClick={() => trackEvent('recruitment_cta_clicked', { placement: 'home_hero' })}
-              className="rounded-md bg-ink px-5 py-3 text-sm font-semibold text-white hover:bg-[#303032]"
+              className="text-sm font-medium underline underline-offset-4"
             >
               동행 모집글 쓰기
             </Link>
-            <a href="#recruitments" className="text-sm font-medium underline underline-offset-4">
-              올라온 글 보기
-            </a>
+          </div>
+
+          <div className="mt-10 grid gap-4 sm:grid-cols-3">
+            <div className="rounded-xl border border-black/10 bg-white p-4">
+              <p className="text-xs font-bold text-primary-600">01 · AI 퀘스트</p>
+              <h2 className="mt-1 text-sm font-bold">고민 없이 10초 주말 계획</h2>
+              <p className="mt-1.5 text-xs leading-5 text-[#686863]">
+                혼자·연인·아이와 이동수단과 시간만 고르면 검증된 실제 스팟 2~4곳을 퀘스트로
+                묶어드립니다.
+              </p>
+            </div>
+            <div className="rounded-xl border border-black/10 bg-white p-4">
+              <p className="text-xs font-bold text-primary-600">02 · 다층 GPS 진위 판정</p>
+              <p className="mt-1 text-sm font-bold">직접 가야만 얻는 배지 도감</p>
+              <p className="mt-1.5 text-xs leading-5 text-[#686863]">
+                모의 위치·순간이동을 차단하는 다층 위치 검증을 통과해야 희귀도 배지와 포인트가
+                지급됩니다.
+              </p>
+            </div>
+            <div className="rounded-xl border border-black/10 bg-white p-4">
+              <p className="text-xs font-bold text-primary-600">03 · 진짜 방문자 리뷰</p>
+              <p className="mt-1 text-sm font-bold">가짜 후기 없는 플레이 기록</p>
+              <p className="mt-1.5 text-xs leading-5 text-[#686863]">
+                실제 방문 인증을 마친 사람만 리뷰를 남길 수 있어, 이벤트가 끝나도 나만의 놀이 도감이
+                남습니다.
+              </p>
+            </div>
           </div>
         </section>
 

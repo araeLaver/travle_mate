@@ -33,17 +33,19 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
     navigate('/login', { replace: true });
   };
 
-  // 메인 메뉴 (대시보드 → 동반자 매칭 → 그룹 → 채팅 → 여행 일정 → 수집 지도 → 내 컬렉션)
+  // 메인 메뉴 (직접 가서 노는 AI 퀘스트 → 플레이 지도 → 배지 도감 → 랭킹 → 내 활동)
   const mainNavItems: NavItem[] = [
-    { path: '/groups', label: '동행 모집', icon: 'users' },
-    { path: '/groups/create', label: '모집글 쓰기', icon: 'compass' },
-    { path: '/chat', label: '채팅', icon: 'chat' },
+    { path: '/quests', label: '주말 퀘스트', icon: 'compass' },
+    { path: '/nft/map', label: '플레이 지도', icon: 'pin' },
+    { path: '/nft/collection', label: '배지 도감', icon: 'stamp' },
+    { path: '/leaderboard', label: '지역 랭킹', icon: 'crown' },
     { path: '/dashboard', label: '내 활동', icon: 'grid' },
-    { path: '/itineraries', label: '여행 일정', icon: 'cal' },
   ];
 
-  // 보조 메뉴 (디바이더 아래: 프로필/설정 성격의 항목)
+  // 보조 메뉴 (디바이더 아래: 동행/프로필/설정)
   const secondaryNavItems: NavItem[] = [
+    { path: '/groups', label: '동행 모집', icon: 'users' },
+    { path: '/chat', label: '채팅', icon: 'chat' },
     { path: '/profile', label: '내 프로필', icon: 'user' },
     { path: '/settings/notifications', label: '알림 설정', icon: 'bell' },
     { path: '/', label: '홈으로', icon: 'home' },
@@ -155,15 +157,15 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
 
           <div className="sidebar-footer">
             {authService.isAuthenticated() ? (
-              <div className="promo-card" role="complementary" aria-label="동반자 매칭 안내">
+              <div className="promo-card" role="complementary" aria-label="주말 퀘스트 안내">
                 <div className="promo-icon" aria-hidden="true">
                   <Icon name="compass" size={20} color="#4A3AFF" />
                 </div>
                 <div className="promo-text">
-                  <p className="promo-title">동반자 매칭</p>
-                  <p className="promo-desc">여행 스타일과 일정이 맞는 동행자를 찾아보세요</p>
-                  <Link to="/matching" className="promo-cta">
-                    매칭 둘러보기
+                  <p className="promo-title">이번 주말 뭐 하고 놀지?</p>
+                  <p className="promo-desc">AI가 검증된 장소로 배지 퀘스트를 짜드려요</p>
+                  <Link to="/quests" className="promo-cta">
+                    주말 퀘스트 받기
                   </Link>
                 </div>
               </div>

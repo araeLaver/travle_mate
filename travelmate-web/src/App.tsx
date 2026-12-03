@@ -48,6 +48,7 @@ const PointShop = lazy(() => import('./pages/PointShop'));
 const WalletConnect = lazy(() => import('./pages/WalletConnect'));
 const Itineraries = lazy(() => import('./pages/Itineraries'));
 const ItineraryDetail = lazy(() => import('./pages/ItineraryDetail'));
+const Quests = lazy(() => import('./pages/Quests'));
 
 // Loading fallback component
 const PageLoader: React.FC = () => (
@@ -110,6 +111,14 @@ function App() {
                 <Routes>
                   {/* 인증이 필요 없는 페이지 */}
                   <Route path="/" element={<Home />} />
+                  <Route
+                    path="/quests"
+                    element={
+                      <Layout>
+                        <Quests />
+                      </Layout>
+                    }
+                  />
                   <Route path="/about" element={<About />} />
                   <Route path="/business" element={<Business />} />
                   <Route path="/legal" element={<Legal />} />

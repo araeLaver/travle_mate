@@ -99,7 +99,7 @@ const LoginScreen: React.FC<Props> = ({ navigation }) => {
         {/* Logo */}
         <View style={styles.logoContainer}>
           <Text style={styles.logo}>Doorimate</Text>
-          <Text style={styles.tagline}>AI 여행 동반자</Text>
+          <Text style={styles.tagline}>직접 가서 노는 AI 퀘스트</Text>
         </View>
 
         {/* Social Login */}

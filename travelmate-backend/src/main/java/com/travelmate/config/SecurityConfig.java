@@ -65,6 +65,7 @@ public class SecurityConfig {
                     .requestMatchers("/health", "/health/**").permitAll() // Health Check
                     .requestMatchers(HttpMethod.GET, "/payment/availability").permitAll()
                     .requestMatchers(HttpMethod.GET, "/groups/*/share").permitAll()
+                    .requestMatchers("/quests/weekend").permitAll()
                     .requestMatchers("/actuator/health", "/actuator/health/**").permitAll() // Health only
                     .requestMatchers("/users/register", "/users/login").permitAll()
                     .requestMatchers("/users/check-email", "/users/check-nickname").permitAll() // 중복체크 공개

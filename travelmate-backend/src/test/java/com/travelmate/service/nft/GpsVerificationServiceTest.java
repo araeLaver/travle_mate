@@ -510,4 +510,58 @@ class GpsVerificationServiceTest {
             assertThat(result.isValid()).isTrue();
         }
     }
+
+    @Nested
+    @DisplayName("보상 가치 연동 동적 임계값 및 감사 로그 테스트")
+    class RewardValueAndAuditTests {
+
+        @Test
+        @DisplayName("누락된 GPS 정확도·모의 위치 신호는 위험 점수를 가산한다")
+        void verify_NullSignalsAddRiskPenalty() {
+            GpsVerificationService.GpsVerificationRequest request =
+                    new GpsVerificationService.GpsVerificationRequest(
+                            101L,
+                            SEOUL_TOWER_LAT,
+                            SEOUL_TOWER_LNG,
+                            SEOUL_TOWER_LAT,
+                            SEOUL_TOWER_LNG,
+                            50,
+                            null,
+                            null,
+                            "device-null-test"
+                    );
+
+            GpsVerificationService.GpsVerificationResult result = gpsVerificationService.verify(request);
+
+            assertThat(result.isValid()).isTrue();
+            assertThat(result.getRiskScore()).isEqualTo(30);
+        }
+
+        @Test
+        @DisplayName("LEGENDARY 고보상 장소는 더 엄격한 정확도(40m)와 임계값(40점)으로 차단된다")
+        void verify_LegendaryAppliesStricterThreshold() {
+            GpsVerificationService.GpsVerificationRequest legendaryRequest =
+                    new GpsVerificationService.GpsVerificationRequest(
+                            102L,
+                            SEOUL_TOWER_LAT,
+                            SEOUL_TOWER_LNG,
+                            SEOUL_TOWER_LAT,
+                            SEOUL_TOWER_LNG,
+                            50,
+                            55.0f, // > 40m (LEGENDARY 기준 초과 -> +30)
+                            null,  // 누락 -> +15 => 총 45점 >= 40점
+                            "device-legendary",
+                            1L,
+                            com.travelmate.entity.nft.Rarity.LEGENDARY,
+                            null,
+                            null,
+                            "gps"
+                    );
+
+            GpsVerificationService.GpsVerificationResult result = gpsVerificationService.verify(legendaryRequest);
+
+            assertThat(result.isValid()).isFalse();
+            assertThat(result.getRiskScore()).isEqualTo(45);
+        }
+    }
 }

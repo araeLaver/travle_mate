@@ -158,7 +158,7 @@ public class NftCollectionService {
             throw BusinessException.conflict("이미 수집한 장소입니다");
         }
 
-        // 4. GPS 검증 (GpsVerificationService 사용)
+        // 4. GPS 검증 (보상 가치 연동 동적 임계값 및 감사 로그 포함)
         GpsVerificationService.GpsVerificationRequest gpsRequest = new GpsVerificationService.GpsVerificationRequest(
                 userId,
                 request.getLatitude(),
@@ -168,7 +168,12 @@ public class NftCollectionService {
                 location.getCollectRadius().intValue(),
                 request.getGpsAccuracy(),
                 request.getIsMockLocation(),
-                request.getDeviceId()
+                request.getDeviceId(),
+                location.getId(),
+                location.getRarity(),
+                null,
+                null,
+                null
         );
 
         GpsVerificationService.GpsVerificationResult verificationResult = gpsVerificationService.verify(gpsRequest);

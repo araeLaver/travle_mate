@@ -140,12 +140,12 @@ const MainTabNavigator = () => {
       <Tab.Screen
         name="Map"
         component={MapScreen}
-        options={{ tabBarLabel: '지도' }}
+        options={{ tabBarLabel: '플레이 지도' }}
       />
       <Tab.Screen
         name="Collection"
         component={CollectionScreen}
-        options={{ tabBarLabel: '컬렉션' }}
+        options={{ tabBarLabel: '배지 도감' }}
       />
       <Tab.Screen
         name="Groups"
