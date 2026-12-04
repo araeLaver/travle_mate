@@ -219,10 +219,18 @@ const HomeScreen: React.FC<Props> = ({ navigation }) => {
         <View style={styles.quickActions}>
           <TouchableOpacity
             style={styles.actionButton}
+            onPress={() => navigation.navigate('WeekendQuest')}
+          >
+            <QuickActionIcon name="compass" palette={palette} styles={styles} />
+            <Text style={styles.actionText}>주말 퀘스트</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={styles.actionButton}
             onPress={() => navigation.navigate('Map' as any)}
           >
             <QuickActionIcon name="pin" palette={palette} styles={styles} />
-            <Text style={styles.actionText}>지도 보기</Text>
+            <Text style={styles.actionText}>플레이 지도</Text>
           </TouchableOpacity>
 
           <TouchableOpacity
@@ -230,15 +238,7 @@ const HomeScreen: React.FC<Props> = ({ navigation }) => {
             onPress={() => navigation.navigate('Collection' as any)}
           >
             <QuickActionIcon name="grid" palette={palette} styles={styles} />
-            <Text style={styles.actionText}>내 컬렉션</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={styles.actionButton}
-            onPress={() => navigation.navigate('UserSearch')}
-          >
-            <QuickActionIcon name="search" palette={palette} styles={styles} />
-            <Text style={styles.actionText}>동행자 찾기</Text>
+            <Text style={styles.actionText}>배지 도감</Text>
           </TouchableOpacity>
 
           <TouchableOpacity
@@ -246,7 +246,7 @@ const HomeScreen: React.FC<Props> = ({ navigation }) => {
             onPress={() => navigation.navigate('Matching')}
           >
             <QuickActionIcon name="users" palette={palette} styles={styles} />
-            <Text style={styles.actionText}>매칭 관리</Text>
+            <Text style={styles.actionText}>동행 매칭</Text>
           </TouchableOpacity>
 
           <TouchableOpacity

@@ -37,6 +37,7 @@ import UserProfileScreen from '../screens/UserProfileScreen';
 import EditProfileScreen from '../screens/EditProfileScreen';
 import ReviewScreen from '../screens/ReviewScreen';
 import MatchingScreen from '../screens/MatchingScreen';
+import WeekendQuestScreen from '../screens/WeekendQuestScreen';
 
 // Contexts
 import { useNotifications } from '../contexts/NotificationContext';
@@ -57,6 +58,7 @@ export type RootStackParamList = {
   EditProfile: undefined;
   Review: { matchId: number | string; targetUserId?: number | string; targetUserNickname?: string };
   Matching: undefined;
+  WeekendQuest: undefined;
 };
 
 export type AuthStackParamList = {
@@ -208,6 +210,15 @@ const AppNavigator = () => {
         {isAuthenticated ? (
           <>
             <Stack.Screen name="Main" component={MainTabNavigator} />
+            <Stack.Screen
+              name="WeekendQuest"
+              component={WeekendQuestScreen}
+              options={{
+                headerShown: true,
+                headerTitle: '주말 AI 퀘스트',
+                headerBackTitle: '뒤로',
+              }}
+            />
             <Stack.Screen
               name="LocationDetail"
               component={LocationDetailScreen}
