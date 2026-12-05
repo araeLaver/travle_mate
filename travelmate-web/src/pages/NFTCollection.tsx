@@ -9,7 +9,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useToast } from '../components/Toast';
 import { nftService } from '../services/nftService';
 import { achievementService } from '../services/achievementService';
-import { mintingService, getMintStatusLabel, getMintStatusColor } from '../services/mintingService';
+import { getMintStatusLabel, getMintStatusColor } from '../services/mintingService';
 import { useWallet } from '../hooks/useWallet';
 import MintingModal from '../components/nft/MintingModal';
 import Logo from '../components/Logo';
@@ -19,7 +19,6 @@ import {
   CollectionBookResponse,
   AchievementResponse,
   Rarity,
-  MintStatus,
 } from '../types';
 import PageBackground from '../components/PageBackground';
 
@@ -139,12 +138,6 @@ const NFTCollection: React.FC = () => {
     loadCollections();
   };
 
-  // Minting handlers
-  const handleOpenMintingModal = (nft: UserNftCollectionResponse) => {
-    setMintingNft(nft);
-    setShowMintingModal(true);
-  };
-
   const handleCloseMintingModal = () => {
     setShowMintingModal(false);
     setMintingNft(null);
@@ -152,24 +145,7 @@ const NFTCollection: React.FC = () => {
 
   const handleMintingComplete = () => {
     loadCollections(true);
-    toast.success('NFT 민팅이 완료되었습니다!');
-  };
-
-  // Get mint button content
-  const getMintButtonContent = (status: MintStatus) => {
-    switch (status) {
-      case 'PENDING':
-        return { text: '민팅하기', emoji: '⛏️', disabled: false };
-      case 'MINTING':
-      case 'CONFIRMING':
-        return { text: '민팅 중...', emoji: '⏳', disabled: true };
-      case 'MINTED':
-        return { text: '민팅 완료', emoji: '🔗', disabled: true };
-      case 'FAILED':
-        return { text: '재시도', emoji: '🔄', disabled: false };
-      default:
-        return { text: '민팅하기', emoji: '⛏️', disabled: false };
-    }
+    toast.success('배지 인증이 완료되었습니다!');
   };
 
   return (
@@ -192,7 +168,7 @@ const NFTCollection: React.FC = () => {
             </button>
             <Logo size="sm" />
           </div>
-          <h1 className="text-lg font-bold text-gray-800 dark:text-white">내 NFT</h1>
+          <h1 className="text-lg font-bold text-gray-800 dark:text-white">배지 도감</h1>
           <ThemeToggle />
         </div>
       </motion.nav>
@@ -266,16 +242,16 @@ const NFTCollection: React.FC = () => {
                 >
                   <span className="text-6xl mb-4 block">🎨</span>
                   <h3 className="text-xl font-bold text-gray-800 dark:text-white mb-2">
-                    수집한 NFT가 없습니다
+                    수집한 배지가 없습니다
                   </h3>
                   <p className="text-gray-500 dark:text-gray-400 mb-6">
-                    주변 장소를 방문하여 NFT를 수집해보세요!
+                    주말 퀘스트를 따라 직접 방문하고 나만의 배지 도감을 채워보세요!
                   </p>
                   <button
-                    onClick={() => navigate('/nft')}
+                    onClick={() => navigate('/quests')}
                     className="px-6 py-3 bg-primary-500 hover:bg-primary-700 text-white font-bold rounded-xl transition-colors"
                   >
-                    NFT 수집하러 가기
+                    주말 퀘스트 시작하기
                   </button>
                 </motion.div>
               ) : (
@@ -286,7 +262,6 @@ const NFTCollection: React.FC = () => {
                   className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"
                 >
                   {filteredCollections.map((nft, index) => {
-                    const mintButton = getMintButtonContent(nft.mintStatus);
                     return (
                       <motion.article
                         key={nft.id}
@@ -356,29 +331,9 @@ const NFTCollection: React.FC = () => {
                             </p>
                           )}
 
-                          {/* Action Button */}
-                          {nft.mintStatus === 'MINTED' ? (
-                            <a
-                              href={mintingService.getPolygonscanTxUrl(nft.tokenId || '')}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="w-full flex items-center justify-center gap-2 py-2.5 bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 font-medium rounded-xl hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors text-sm"
-                            >
-                              🔗 Polygonscan
-                            </a>
-                          ) : (
-                            <button
-                              onClick={() => handleOpenMintingModal(nft)}
-                              disabled={mintButton.disabled}
-                              className={`w-full flex items-center justify-center gap-2 py-2.5 font-bold rounded-xl text-sm transition-all ${
-                                mintButton.disabled
-                                  ? 'bg-sand-200 dark:bg-gray-800 text-gray-400 cursor-not-allowed'
-                                  : 'bg-primary-500 hover:bg-primary-700 text-white'
-                              }`}
-                            >
-                              {mintButton.emoji} {mintButton.text}
-                            </button>
-                          )}
+                          <div className="w-full flex items-center justify-center gap-2 py-2.5 bg-primary-50 dark:bg-primary-900/30 text-primary-600 dark:text-primary-300 font-bold rounded-xl text-sm">
+                            ✓ GPS 방문 인증 완료
+                          </div>
                         </div>
                       </motion.article>
                     );
@@ -541,7 +496,7 @@ const NFTCollection: React.FC = () => {
                     아직 업적이 없습니다
                   </h3>
                   <p className="text-gray-500 dark:text-gray-400">
-                    NFT를 수집하여 업적을 달성해보세요!
+                    플레이 스팟 배지를 모아 업적을 달성해보세요!
                   </p>
                 </div>
               ) : (

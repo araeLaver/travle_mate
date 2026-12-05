@@ -13,6 +13,7 @@ import {
   Alert,
   ActivityIndicator,
   Linking,
+  Platform,
   Share,
 } from 'react-native';
 import { RouteProp } from '@react-navigation/native';
@@ -46,6 +47,10 @@ const LocationDetailScreen: React.FC<Props> = ({ route, navigation }) => {
   const [userLocation, setUserLocation] = useState<{
     latitude: number;
     longitude: number;
+    accuracy?: number | null;
+    speed?: number | null;
+    altitude?: number | null;
+    mocked?: boolean;
   } | null>(null);
   const [distance, setDistance] = useState<number | null>(null);
   const [isCollected, setIsCollected] = useState(false);
@@ -78,8 +83,15 @@ const LocationDetailScreen: React.FC<Props> = ({ route, navigation }) => {
         if (status === 'granted') {
           const currentLocation = await getDeviceLocation();
           if (currentLocation) {
-            const { latitude, longitude } = currentLocation.coords;
-            setUserLocation({ latitude, longitude });
+            const { latitude, longitude, accuracy, speed, altitude } = currentLocation.coords;
+            setUserLocation({
+              latitude,
+              longitude,
+              accuracy,
+              speed,
+              altitude,
+              mocked: Boolean(currentLocation.mocked),
+            });
 
             const dist = calculateDistance(
               latitude,
@@ -106,10 +118,23 @@ const LocationDetailScreen: React.FC<Props> = ({ route, navigation }) => {
 
     setIsCollecting(true);
     try {
+      const freshLocation = await getDeviceLocation().catch(() => null);
+      const lat = freshLocation?.coords.latitude ?? userLocation.latitude;
+      const lng = freshLocation?.coords.longitude ?? userLocation.longitude;
+      const accuracy = freshLocation?.coords.accuracy ?? userLocation.accuracy;
+      const speed = freshLocation?.coords.speed ?? userLocation.speed;
+      const altitude = freshLocation?.coords.altitude ?? userLocation.altitude;
+      const mocked = freshLocation ? Boolean(freshLocation.mocked) : Boolean(userLocation.mocked);
+
       const response = await nftService.collectNft({
         locationId: location.id,
-        latitude: userLocation.latitude,
-        longitude: userLocation.longitude,
+        latitude: lat,
+        longitude: lng,
+        gpsAccuracy: typeof accuracy === 'number' ? accuracy : undefined,
+        isMockLocation: mocked,
+        speedMps: typeof speed === 'number' && speed >= 0 ? speed : undefined,
+        altitude: typeof altitude === 'number' ? altitude : undefined,
+        provider: Platform.OS === 'android' ? 'fused' : 'corelocation',
       });
 
       if (response.success) {

@@ -110,6 +110,9 @@ public class NftDto {
         private Float gpsAccuracy;
         private String deviceId;
         private Boolean isMockLocation;
+        private Double speedMps;
+        private Double altitude;
+        private String provider;
     }
 
     @Data

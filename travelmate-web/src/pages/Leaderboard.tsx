@@ -318,7 +318,7 @@ const Leaderboard: React.FC = () => {
                           {entry.nickname}
                         </h3>
                         <p className="text-sm text-gray-500 dark:text-gray-400">
-                          {entry.totalNftsCollected} NFTs
+                          배지 {entry.totalNftsCollected}개
                         </p>
                       </div>
                       <div className="flex items-center gap-2 text-rarity-legendary">
@@ -346,7 +346,7 @@ const Leaderboard: React.FC = () => {
                     거래 내역이 없습니다
                   </h3>
                   <p className="text-gray-500 dark:text-gray-400">
-                    NFT를 수집하여 포인트를 획득해보세요!
+                    플레이 스팟을 방문해 배지와 포인트를 모아보세요!
                   </p>
                 </div>
               ) : (

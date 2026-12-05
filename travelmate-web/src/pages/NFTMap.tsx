@@ -148,7 +148,7 @@ const NFTMap: React.FC = () => {
         toast.error(response.message);
       }
     } catch {
-      toast.error('NFT 수집에 실패했습니다.');
+      toast.error('방문 인증에 실패했습니다.');
     } finally {
       setIsCollecting(null);
     }
@@ -218,7 +218,7 @@ const NFTMap: React.FC = () => {
       >
         <div className="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between">
           <Logo size="sm" onClick={() => navigate('/')} />
-          <h1 className="text-lg font-bold text-gray-800 dark:text-white">NFT 수집</h1>
+          <h1 className="text-lg font-bold text-gray-800 dark:text-white">플레이 지도</h1>
           <div className="flex items-center gap-2">
             <button
               onClick={() => navigate('/nft/collection')}
@@ -442,7 +442,7 @@ const NFTMap: React.FC = () => {
                           수집 중...
                         </>
                       ) : (
-                        <>⭐ NFT 수집하기</>
+                        <>⭐ 방문 인증 &amp; 배지 획득</>
                       )}
                     </button>
                   ) : (

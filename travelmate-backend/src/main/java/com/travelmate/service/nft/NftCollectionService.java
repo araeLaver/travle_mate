@@ -171,9 +171,9 @@ public class NftCollectionService {
                 request.getDeviceId(),
                 location.getId(),
                 location.getRarity(),
-                null,
-                null,
-                null
+                request.getSpeedMps(),
+                request.getAltitude(),
+                request.getProvider()
         );
 
         GpsVerificationService.GpsVerificationResult verificationResult = gpsVerificationService.verify(gpsRequest);

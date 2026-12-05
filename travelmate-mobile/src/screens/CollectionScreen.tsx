@@ -122,7 +122,6 @@ const CollectionScreen: React.FC<Props> = ({ navigation }) => {
 
   const renderItem = ({ item }: { item: NftCollection }) => {
     const itemRarityColor = rarityColorFor(palette, item.rarity);
-    const mintChip = mintStatusChip(palette, item.mintStatus);
 
     return (
       <TouchableOpacity
@@ -150,9 +149,9 @@ const CollectionScreen: React.FC<Props> = ({ navigation }) => {
           </Text>
 
           <View style={styles.badgeRow}>
-            <View style={[styles.mintBadge, { backgroundColor: mintChip.backgroundColor }]}>
-              <Text style={[styles.mintBadgeText, { color: mintChip.color }]}>
-                {nftService.getMintStatusLabel(item.mintStatus)}
+            <View style={[styles.mintBadge, { backgroundColor: palette.primarySoft }]}>
+              <Text style={[styles.mintBadgeText, { color: palette.primary }]}>
+                방문 인증됨
               </Text>
             </View>
           </View>
@@ -167,9 +166,9 @@ const CollectionScreen: React.FC<Props> = ({ navigation }) => {
 
   const renderHeader = () => (
     <View style={styles.header}>
-      <Text style={styles.headerTitle}>내 컬렉션</Text>
+      <Text style={styles.headerTitle}>배지 도감</Text>
       <Text style={styles.headerSubtitle}>
-        총 {totalElements}곳을 수집했어요
+        총 {totalElements}개의 방문 배지를 모았어요
       </Text>
 
       {/* Stats */}

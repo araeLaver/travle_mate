@@ -39,6 +39,8 @@ const RARITY_STYLES: Record<string, { label: string; badgeClass: string }> = {
   COMMON: { label: '일반', badgeClass: 'bg-gray-600 text-white' },
 };
 
+const ACTIVE_QUEST_STORAGE_KEY = 'doorimate_active_quest_id';
+
 const Quests: React.FC = () => {
   const [region, setRegion] = useState('경기광주·남한산성');
   const [companion, setCompanion] = useState<QuestCompanion>('SOLO');
@@ -46,8 +48,29 @@ const Quests: React.FC = () => {
   const [availableHours, setAvailableHours] = useState<number>(4);
   const [theme, setTheme] = useState<QuestTheme>('ANY');
   const [quests, setQuests] = useState<QuestOption[]>([]);
+  const [activeQuestId, setActiveQuestId] = useState<string | null>(() => {
+    try {
+      return localStorage.getItem(ACTIVE_QUEST_STORAGE_KEY);
+    } catch {
+      return null;
+    }
+  });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+
+  const toggleChallenge = (questId: string) => {
+    const next = activeQuestId === questId ? null : questId;
+    setActiveQuestId(next);
+    try {
+      if (next) {
+        localStorage.setItem(ACTIVE_QUEST_STORAGE_KEY, next);
+      } else {
+        localStorage.removeItem(ACTIVE_QUEST_STORAGE_KEY);
+      }
+    } catch {
+      // ignore storage errors
+    }
+  };
 
   const fetchQuests = useCallback(async () => {
     setLoading(true);
@@ -243,99 +266,147 @@ const Quests: React.FC = () => {
           </div>
         ) : (
           <div className="space-y-6">
-            {quests.map((quest, qIdx) => (
-              <article
-                key={quest.id}
-                className="rounded-2xl bg-white dark:bg-gray-900 border border-sand-300 dark:border-gray-800 p-6 shadow-sm"
-              >
-                <div className="flex flex-wrap items-start justify-between gap-4 border-b border-sand-200 dark:border-gray-800 pb-4">
-                  <div>
-                    <div className="flex flex-wrap items-center gap-2 mb-1.5">
-                      <span className="px-2.5 py-0.5 rounded-md bg-primary-100 dark:bg-primary-900/40 text-primary-600 dark:text-primary-300 text-xs font-extrabold">
-                        퀘스트 {qIdx + 1}
-                      </span>
-                      {quest.constraintChecksPassed && (
-                        <span className="px-2.5 py-0.5 rounded-md bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 text-xs font-bold">
-                          실제 DB 검증 · 동선 최적화
+            {quests.map((quest, qIdx) => {
+              const isActive = activeQuestId === quest.id;
+              const completedCount = quest.stops.filter(s => s.alreadyCollected).length;
+              const totalStops = quest.stops.length;
+              const progressPct =
+                totalStops > 0 ? Math.round((completedCount / totalStops) * 100) : 0;
+              return (
+                <article
+                  key={quest.id}
+                  className="rounded-2xl bg-white dark:bg-gray-900 border border-sand-300 dark:border-gray-800 p-6 shadow-sm"
+                >
+                  <div className="flex flex-wrap items-start justify-between gap-4 border-b border-sand-200 dark:border-gray-800 pb-4">
+                    <div>
+                      <div className="flex flex-wrap items-center gap-2 mb-1.5">
+                        <span className="px-2.5 py-0.5 rounded-md bg-primary-100 dark:bg-primary-900/40 text-primary-600 dark:text-primary-300 text-xs font-extrabold">
+                          퀘스트 {qIdx + 1}
                         </span>
-                      )}
-                      {quest.replacedStopCount > 0 && (
-                        <span className="px-2.5 py-0.5 rounded-md bg-amber-100 dark:bg-amber-900/30 text-amber-800 dark:text-amber-300 text-xs font-bold">
-                          이동 거리 자동 보정 {quest.replacedStopCount}건
-                        </span>
-                      )}
+                        {quest.constraintChecksPassed && (
+                          <span className="px-2.5 py-0.5 rounded-md bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 text-xs font-bold">
+                            실제 DB 검증 · 동선 최적화
+                          </span>
+                        )}
+                        {quest.replacedStopCount > 0 && (
+                          <span className="px-2.5 py-0.5 rounded-md bg-amber-100 dark:bg-amber-900/30 text-amber-800 dark:text-amber-300 text-xs font-bold">
+                            이동 거리 자동 보정 {quest.replacedStopCount}건
+                          </span>
+                        )}
+                      </div>
+                      <h2 className="text-xl font-extrabold text-ink dark:text-white">
+                        {quest.title}
+                      </h2>
+                      <p className="mt-1 text-sm text-[#74747F] dark:text-gray-400">
+                        {quest.subtitle}
+                      </p>
                     </div>
-                    <h2 className="text-xl font-extrabold text-ink dark:text-white">
-                      {quest.title}
-                    </h2>
-                    <p className="mt-1 text-sm text-[#74747F] dark:text-gray-400">
-                      {quest.subtitle}
-                    </p>
-                  </div>
 
-                  <div className="flex items-center gap-2">
-                    <Link
-                      to="/nft/map"
-                      className="px-4 py-2.5 rounded-xl bg-primary-500 hover:bg-primary-700 text-white text-sm font-bold transition-colors"
-                    >
-                      플레이 지도에서 도전
-                    </Link>
-                  </div>
-                </div>
-
-                {/* Ordered Stops */}
-                <ol className="mt-5 space-y-4">
-                  {quest.stops.map(stop => {
-                    const rarity = RARITY_STYLES[stop.rarity] || RARITY_STYLES.COMMON;
-                    return (
-                      <li
-                        key={`${quest.id}-${stop.locationId}`}
-                        className="flex flex-col sm:flex-row sm:items-start gap-4 rounded-xl bg-sand-100/70 dark:bg-gray-800/60 p-4"
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => toggleChallenge(quest.id)}
+                        className={`px-4 py-2.5 rounded-xl text-sm font-bold transition-colors ${
+                          isActive
+                            ? 'bg-sand-200 dark:bg-gray-800 text-ink dark:text-white'
+                            : 'bg-ink dark:bg-white text-white dark:text-ink'
+                        }`}
                       >
-                        <div className="flex items-center justify-center w-8 h-8 rounded-full bg-ink dark:bg-primary-500 text-white font-extrabold text-sm shrink-0">
-                          {stop.order}
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <div className="flex flex-wrap items-center gap-2">
-                            <h3 className="text-base font-bold text-ink dark:text-white">
-                              {stop.name}
-                            </h3>
-                            <span
-                              className={`px-2 py-0.5 rounded text-[11px] font-extrabold ${rarity.badgeClass}`}
-                            >
-                              {rarity.label} 배지
-                            </span>
-                            <span className="text-xs font-bold text-primary-600 dark:text-primary-400">
-                              +{stop.pointReward}P
-                            </span>
-                            {stop.alreadyCollected && (
-                              <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400">
-                                이미 획득함
-                              </span>
-                            )}
+                        {isActive
+                          ? `도전 중 (${completedCount}/${totalStops})`
+                          : '이 퀘스트 도전하기'}
+                      </button>
+                      <Link
+                        to="/nft/map"
+                        className="px-4 py-2.5 rounded-xl bg-primary-500 hover:bg-primary-700 text-white text-sm font-bold transition-colors"
+                      >
+                        플레이 지도에서 인증
+                      </Link>
+                    </div>
+                  </div>
+
+                  {isActive && (
+                    <div className="mt-4">
+                      <div className="h-2 w-full rounded-full bg-sand-200 dark:bg-gray-800 overflow-hidden">
+                        <div
+                          className="h-full bg-primary-500 transition-all"
+                          style={{ width: `${progressPct}%` }}
+                        />
+                      </div>
+                      <p className="mt-1.5 text-xs font-bold text-primary-600 dark:text-primary-400">
+                        진행률 {completedCount}/{totalStops} ({progressPct}%) — 각 스팟에 도착해 GPS
+                        인증을 완료해보세요!
+                      </p>
+                    </div>
+                  )}
+
+                  {/* Ordered Stops */}
+                  <ol className="mt-5 space-y-4">
+                    {quest.stops.map(stop => {
+                      const rarity = RARITY_STYLES[stop.rarity] || RARITY_STYLES.COMMON;
+                      const kakaoDirectionsUrl = `https://map.kakao.com/link/to/${encodeURIComponent(
+                        stop.name
+                      )},${stop.latitude},${stop.longitude}`;
+                      return (
+                        <li
+                          key={`${quest.id}-${stop.locationId}`}
+                          className="flex flex-col sm:flex-row sm:items-start gap-4 rounded-xl bg-sand-100/70 dark:bg-gray-800/60 p-4"
+                        >
+                          <div className="flex items-center justify-center w-8 h-8 rounded-full bg-ink dark:bg-primary-500 text-white font-extrabold text-sm shrink-0">
+                            {stop.alreadyCollected ? '✓' : stop.order}
                           </div>
-                          {stop.description && (
-                            <p className="mt-1 text-sm text-[#4A4A55] dark:text-gray-300">
-                              {stop.description}
+                          <div className="flex-1 min-w-0">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <h3 className="text-base font-bold text-ink dark:text-white">
+                                {stop.name}
+                              </h3>
+                              <span
+                                className={`px-2 py-0.5 rounded text-[11px] font-extrabold ${rarity.badgeClass}`}
+                              >
+                                {rarity.label} 배지
+                              </span>
+                              <span className="text-xs font-bold text-primary-600 dark:text-primary-400">
+                                +{stop.pointReward}P
+                              </span>
+                              {stop.alreadyCollected && (
+                                <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400">
+                                  이미 획득함
+                                </span>
+                              )}
+                            </div>
+                            {stop.description && (
+                              <p className="mt-1 text-sm text-[#4A4A55] dark:text-gray-300">
+                                {stop.description}
+                              </p>
+                            )}
+                            <p className="mt-2 text-xs font-semibold text-primary-700 dark:text-primary-300 bg-primary-50 dark:bg-primary-900/20 rounded-lg px-3 py-2">
+                              현장 미션: {stop.missionPrompt}
                             </p>
-                          )}
-                          <p className="mt-2 text-xs font-semibold text-primary-700 dark:text-primary-300 bg-primary-50 dark:bg-primary-900/20 rounded-lg px-3 py-2">
-                            현장 미션: {stop.missionPrompt}
-                          </p>
-                          <p className="mt-2 text-xs text-[#74747F] dark:text-gray-400">
-                            {stop.travelMinutesFromPrevious > 0
-                              ? `이전 스팟에서 이동 약 ${stop.travelMinutesFromPrevious}분 · `
-                              : ''}
-                            추천 체류 {stop.estimatedStayMinutes}분 · GPS 인증 반경{' '}
-                            {Math.round(stop.collectRadius)}m
-                          </p>
-                        </div>
-                      </li>
-                    );
-                  })}
-                </ol>
-              </article>
-            ))}
+                            <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+                              <p className="text-xs text-[#74747F] dark:text-gray-400">
+                                {stop.travelMinutesFromPrevious > 0
+                                  ? `이전 스팟에서 이동 약 ${stop.travelMinutesFromPrevious}분 · `
+                                  : ''}
+                                추천 체류 {stop.estimatedStayMinutes}분 · GPS 인증 반경{' '}
+                                {Math.round(stop.collectRadius)}m
+                              </p>
+                              <a
+                                href={kakaoDirectionsUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="px-3 py-1.5 rounded-lg bg-primary-50 dark:bg-primary-900/30 text-primary-600 dark:text-primary-300 text-xs font-bold hover:bg-primary-100"
+                              >
+                                카카오맵 길찾기 →
+                              </a>
+                            </div>
+                          </div>
+                        </li>
+                      );
+                    })}
+                  </ol>
+                </article>
+              );
+            })}
           </div>
         )}
       </section>

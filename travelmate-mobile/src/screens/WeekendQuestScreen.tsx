@@ -5,6 +5,8 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
+  Alert,
+  Linking,
   RefreshControl,
   ScrollView,
   StyleSheet,
@@ -12,6 +14,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../navigation/AppNavigator';
 import {
@@ -66,6 +69,8 @@ const RARITY_LABELS: Record<string, string> = {
   COMMON: '일반',
 };
 
+const ACTIVE_QUEST_KEY = '@doorimate:activeQuestId';
+
 const WeekendQuestScreen: React.FC<Props> = ({ navigation }) => {
   const { palette } = useTheme();
   const styles = useMemo(() => createStyles(palette), [palette]);
@@ -76,9 +81,41 @@ const WeekendQuestScreen: React.FC<Props> = ({ navigation }) => {
   const [availableHours, setAvailableHours] = useState<number>(4);
   const [theme, setTheme] = useState<QuestTheme>('ANY');
   const [quests, setQuests] = useState<QuestOption[]>([]);
+  const [activeQuestId, setActiveQuestId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState('');
+
+  useEffect(() => {
+    AsyncStorage.getItem(ACTIVE_QUEST_KEY)
+      .then(saved => {
+        if (saved) setActiveQuestId(saved);
+      })
+      .catch(() => {});
+  }, []);
+
+  const handleToggleChallenge = async (questId: string) => {
+    const next = activeQuestId === questId ? null : questId;
+    setActiveQuestId(next);
+    try {
+      if (next) {
+        await AsyncStorage.setItem(ACTIVE_QUEST_KEY, next);
+      } else {
+        await AsyncStorage.removeItem(ACTIVE_QUEST_KEY);
+      }
+    } catch {
+      // ignore storage errors
+    }
+  };
+
+  const handleOpenDirections = async (name: string, latitude: number, longitude: number) => {
+    const kakaoWebUrl = `https://map.kakao.com/link/to/${encodeURIComponent(name)},${latitude},${longitude}`;
+    try {
+      await Linking.openURL(kakaoWebUrl);
+    } catch {
+      Alert.alert('안내', '지도 앱을 열 수 없습니다.');
+    }
+  };
 
   const loadQuests = useCallback(async () => {
     setError('');
@@ -217,7 +254,13 @@ const WeekendQuestScreen: React.FC<Props> = ({ navigation }) => {
           <Text style={styles.centerText}>조건에 맞는 플레이 스팟을 준비 중입니다.</Text>
         </View>
       ) : (
-        quests.map((quest, idx) => (
+        quests.map((quest, idx) => {
+          const isActive = activeQuestId === quest.id;
+          const completedCount = quest.stops.filter(s => s.alreadyCollected).length;
+          const totalStops = quest.stops.length;
+          const progressPct = totalStops > 0 ? Math.round((completedCount / totalStops) * 100) : 0;
+          const isCompleted = totalStops > 0 && completedCount === totalStops;
+          return (
           <View key={quest.id} style={styles.questCard}>
             <View style={styles.questHeader}>
               <View style={styles.questBadgesRow}>
@@ -229,9 +272,43 @@ const WeekendQuestScreen: React.FC<Props> = ({ navigation }) => {
                     <Text style={styles.verifiedBadgeText}>실제 DB 검증</Text>
                   </View>
                 )}
+                {isActive && (
+                  <View style={styles.verifiedBadge}>
+                    <Text style={styles.verifiedBadgeText}>
+                      {isCompleted ? '완주!' : `도전 중 ${completedCount}/${totalStops}`}
+                    </Text>
+                  </View>
+                )}
               </View>
               <Text style={styles.questTitle}>{quest.title}</Text>
               <Text style={styles.questSubtitle}>{quest.subtitle}</Text>
+
+              {isActive && (
+                <View style={styles.progressWrap}>
+                  <View style={styles.progressTrack}>
+                    <View style={[styles.progressFill, { width: `${progressPct}%` }]} />
+                  </View>
+                  <Text style={styles.progressLabel}>
+                    {isCompleted
+                      ? '모든 스팟 방문 인증을 완료했어요!'
+                      : `진행률 ${completedCount}/${totalStops} (${progressPct}%)`}
+                  </Text>
+                </View>
+              )}
+
+              <TouchableOpacity
+                style={[styles.challengeButton, isActive && styles.challengeButtonActive]}
+                onPress={() => void handleToggleChallenge(quest.id)}
+              >
+                <Text
+                  style={[
+                    styles.challengeButtonText,
+                    isActive && styles.challengeButtonTextActive,
+                  ]}
+                >
+                  {isActive ? '도전 중 (취소하려면 탭)' : '이 퀘스트 도전하기'}
+                </Text>
+              </TouchableOpacity>
             </View>
 
             {quest.stops.map(stop => {
@@ -246,7 +323,9 @@ const WeekendQuestScreen: React.FC<Props> = ({ navigation }) => {
                   activeOpacity={0.75}
                 >
                   <View style={styles.stopOrderBadge}>
-                    <Text style={styles.stopOrderText}>{stop.order}</Text>
+                    <Text style={styles.stopOrderText}>
+                      {stop.alreadyCollected ? '✓' : stop.order}
+                    </Text>
                   </View>
                   <View style={styles.stopBody}>
                     <View style={styles.stopTopRow}>
@@ -260,19 +339,30 @@ const WeekendQuestScreen: React.FC<Props> = ({ navigation }) => {
                       </View>
                     </View>
                     <Text style={styles.missionText}>미션: {stop.missionPrompt}</Text>
-                    <Text style={styles.stopMeta}>
-                      {stop.travelMinutesFromPrevious > 0
-                        ? `이동 약 ${stop.travelMinutesFromPrevious}분 · `
-                        : ''}
-                      체류 {stop.estimatedStayMinutes}분 · +{stop.pointReward}P
-                    </Text>
+                    <View style={styles.stopFooterRow}>
+                      <Text style={styles.stopMeta}>
+                        {stop.travelMinutesFromPrevious > 0
+                          ? `이동 약 ${stop.travelMinutesFromPrevious}분 · `
+                          : ''}
+                        체류 {stop.estimatedStayMinutes}분 · +{stop.pointReward}P
+                      </Text>
+                      <TouchableOpacity
+                        style={styles.directionsPill}
+                        onPress={() =>
+                          void handleOpenDirections(stop.name, stop.latitude, stop.longitude)
+                        }
+                      >
+                        <Text style={styles.directionsPillText}>길찾기</Text>
+                      </TouchableOpacity>
+                    </View>
                   </View>
                   <Icon name="right" size={16} color={palette.textMuted} />
                 </TouchableOpacity>
               );
             })}
           </View>
-        ))
+          );
+        })
       )}
     </ScrollView>
   );
@@ -469,6 +559,63 @@ const createStyles = (palette: ThemePalette) =>
     stopMeta: {
       ...type.caption,
       color: palette.textMuted,
+      flexShrink: 1,
+    },
+    stopFooterRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      gap: 8,
+      marginTop: 2,
+    },
+    directionsPill: {
+      paddingHorizontal: 10,
+      paddingVertical: 4,
+      borderRadius: radii.chip,
+      backgroundColor: palette.primarySoft,
+    },
+    directionsPillText: {
+      ...type.caption,
+      fontFamily: fonts.bold,
+      color: palette.primary,
+    },
+    progressWrap: {
+      marginTop: 8,
+      gap: 4,
+    },
+    progressTrack: {
+      height: 8,
+      borderRadius: 4,
+      backgroundColor: palette.surfaceAlt,
+      overflow: 'hidden',
+    },
+    progressFill: {
+      height: '100%',
+      backgroundColor: palette.primary,
+      borderRadius: 4,
+    },
+    progressLabel: {
+      ...type.caption,
+      fontFamily: fonts.bold,
+      color: palette.primary,
+    },
+    challengeButton: {
+      marginTop: 10,
+      paddingVertical: 10,
+      borderRadius: radii.button,
+      backgroundColor: palette.primary,
+      alignItems: 'center',
+    },
+    challengeButtonActive: {
+      backgroundColor: palette.surfaceAlt,
+    },
+    challengeButtonText: {
+      ...type.bodySmall,
+      fontFamily: fonts.bold,
+      color: palette.onPrimary,
+    },
+    challengeButtonTextActive: {
+      color: palette.ink,
     },
   });
 

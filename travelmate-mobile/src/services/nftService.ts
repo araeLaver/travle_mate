@@ -37,6 +37,12 @@ export interface CollectNftRequest {
   locationId: number;
   latitude: number;
   longitude: number;
+  gpsAccuracy?: number;
+  isMockLocation?: boolean;
+  deviceId?: string;
+  speedMps?: number;
+  altitude?: number;
+  provider?: string;
 }
 
 export interface CollectNftResponse {
@@ -113,7 +119,20 @@ class NftService {
   }
 
   async collectNft(request: CollectNftRequest): Promise<CollectNftResponse> {
-    const response = await apiClient.post<BackendCollectNftResponse>('/nft/collect', request);
+    let deviceId = request.deviceId;
+    if (!deviceId) {
+      try {
+        const ctx = await apiClient.getDeviceContext();
+        deviceId = ctx.deviceId;
+      } catch {
+        // ignore if device context unavailable
+      }
+    }
+    const payload: CollectNftRequest = {
+      ...request,
+      deviceId,
+    };
+    const response = await apiClient.post<BackendCollectNftResponse>('/nft/collect', payload);
     return {
       success: response.success,
       message: response.message,
