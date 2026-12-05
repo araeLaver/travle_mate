@@ -1,0 +1,42 @@
+[
+  {
+    "path": "/files/delete",
+    "method": "DELETE",
+    "status": 200
+  },
+  {
+    "path": "/notifications",
+    "method": "GET",
+    "status": 200
+  },
+  {
+    "path": "/notifications/4",
+    "method": "DELETE",
+    "status": 200
+  },
+  {
+    "path": "/notifications",
+    "method": "GET",
+    "status": 200
+  },
+  {
+    "path": "/notifications/3",
+    "method": "DELETE",
+    "status": 200
+  },
+  {
+    "path": "/matching/requests/2",
+    "method": "DELETE",
+    "status": 204
+  },
+  {
+    "path": "/users/account",
+    "method": "DELETE",
+    "status": 204
+  },
+  {
+    "path": "/users/account",
+    "method": "DELETE",
+    "status": 204
+  }
+]

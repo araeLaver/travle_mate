@@ -1,0 +1,80 @@
+[
+  {
+    "path": "/users/profile",
+    "method": "PUT",
+    "status": 200,
+    "ms": 4695
+  },
+  {
+    "path": "/users/profile",
+    "method": "PUT",
+    "status": 200,
+    "ms": 1980
+  },
+  {
+    "path": "/users/location",
+    "method": "PUT",
+    "status": 200,
+    "ms": 696
+  },
+  {
+    "path": "/users/location",
+    "method": "PUT",
+    "status": 200,
+    "ms": 1110
+  },
+  {
+    "path": "/users/nearby",
+    "method": "GET",
+    "status": 200,
+    "ms": 1682
+  },
+  {
+    "path": "/files/upload/profile",
+    "method": "POST",
+    "status": 200,
+    "ms": 1781
+  },
+  {
+    "path": "/users/profile",
+    "method": "PUT",
+    "status": 400,
+    "ms": 765
+  },
+  {
+    "path": "/users/me",
+    "method": "GET",
+    "status": 200,
+    "ms": 1691
+  },
+  {
+    "path": "/matching/requests",
+    "method": "POST",
+    "status": 200,
+    "ms": 6369
+  },
+  {
+    "path": "/notifications",
+    "method": "GET",
+    "status": 200,
+    "ms": 1197
+  },
+  {
+    "path": "/notifications/unread/count",
+    "method": "GET",
+    "status": 200,
+    "ms": 1348
+  },
+  {
+    "path": "/notifications/read",
+    "method": "POST",
+    "status": 200,
+    "ms": 968
+  },
+  {
+    "path": "/notifications/unread/count",
+    "method": "GET",
+    "status": 200,
+    "ms": 683
+  }
+]

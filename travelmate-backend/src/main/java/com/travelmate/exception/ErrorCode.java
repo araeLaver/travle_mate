@@ -66,6 +66,7 @@ public enum ErrorCode {
     PUSH_NOTIFICATION_FAILED("E6006", "푸시 알림 전송에 실패했습니다", HttpStatus.SERVICE_UNAVAILABLE),
     AI_RESPONSE_PARSE_FAILED("E6007", "AI 응답 파싱에 실패했습니다", HttpStatus.INTERNAL_SERVER_ERROR),
     AI_RESPONSE_FAILED("E6008", "AI 응답을 받지 못했습니다", HttpStatus.SERVICE_UNAVAILABLE),
+    PAYMENT_UNAVAILABLE("E6011", "유료 상품 판매 준비 중입니다", HttpStatus.SERVICE_UNAVAILABLE),
     PAYMENT_APPROVAL_FAILED("E6009", "결제 승인에 실패했습니다", HttpStatus.BAD_GATEWAY),
     PAYMENT_REFUND_FAILED("E6010", "환불 처리에 실패했습니다", HttpStatus.INTERNAL_SERVER_ERROR),
 

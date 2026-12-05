@@ -10,13 +10,23 @@ interface SEOHeadProps {
 
 const SEOHead: React.FC<SEOHeadProps> = ({ title, description, canonical, noIndex, jsonLd }) => {
   React.useEffect(() => {
-    document.title = title ? `${title} | Fryndo` : 'Fryndo';
+    document.title = title ? `${title} | Doorimate` : 'Doorimate';
 
     const setMeta = (name: string, content: string) => {
       let el = document.querySelector(`meta[name="${name}"]`) as HTMLMetaElement | null;
       if (!el) {
         el = document.createElement('meta');
         el.name = name;
+        document.head.appendChild(el);
+      }
+      el.content = content;
+    };
+
+    const setProperty = (property: string, content: string) => {
+      let el = document.querySelector(`meta[property="${property}"]`) as HTMLMetaElement | null;
+      if (!el) {
+        el = document.createElement('meta');
+        el.setAttribute('property', property);
         document.head.appendChild(el);
       }
       el.content = content;
@@ -34,7 +44,12 @@ const SEOHead: React.FC<SEOHeadProps> = ({ title, description, canonical, noInde
 
     if (description) {
       setMeta('description', description);
+      setProperty('og:description', description);
+      setMeta('twitter:description', description);
     }
+
+    setProperty('og:title', title ? `${title} | 두리메이트` : '두리메이트');
+    setMeta('twitter:title', title ? `${title} | 두리메이트` : '두리메이트');
 
     if (noIndex) {
       setMeta('robots', 'noindex,nofollow');
@@ -42,6 +57,7 @@ const SEOHead: React.FC<SEOHeadProps> = ({ title, description, canonical, noInde
 
     if (canonical) {
       setLinkRel('canonical', canonical);
+      setProperty('og:url', canonical);
     }
 
     if (jsonLd) {

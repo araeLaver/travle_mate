@@ -41,6 +41,10 @@ public class UploadedFile {
     @Column(name = "content_type")
     private String contentType;
 
+    @org.hibernate.annotations.JdbcTypeCode(org.hibernate.type.SqlTypes.VARBINARY)
+    @Column(name = "content")
+    private byte[] content;
+
     @CreationTimestamp
     @Column(name = "created_at", updatable = false)
     private LocalDateTime createdAt;
