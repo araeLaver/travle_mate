@@ -18,6 +18,19 @@ export interface CollectibleLocation {
   imageUrl?: string;
   pointReward: number;
   isActive: boolean;
+  isCollected?: boolean;
+}
+
+export interface LocationReviewItem {
+  id: number;
+  reviewer: {
+    id: number;
+    nickname: string;
+    profileImageUrl?: string;
+  };
+  rating: number;
+  comment: string;
+  createdAt: string;
 }
 
 export interface NftCollection {
@@ -230,6 +243,24 @@ class NftService {
     };
   }
 
+  async getLocationReviews(locationId: number): Promise<LocationReviewItem[]> {
+    const page = await apiClient.get<{ content?: LocationReviewItem[] }>(
+      `/locations/${locationId}/reviews?size=10&sort=recent`
+    );
+    return page?.content || [];
+  }
+
+  async createLocationReview(
+    locationId: number,
+    rating: number,
+    comment: string
+  ): Promise<LocationReviewItem> {
+    return apiClient.post<LocationReviewItem>(`/locations/${locationId}/reviews`, {
+      rating,
+      comment,
+    });
+  }
+
   private toCollectibleLocation(location: BackendCollectibleLocation): CollectibleLocation {
     return {
       id: location.id,
@@ -245,6 +276,7 @@ class NftService {
       imageUrl: location.imageUrl || location.nftImageUrl,
       pointReward: location.pointReward,
       isActive: location.isActive ?? true,
+      isCollected: Boolean(location.isCollected),
     };
   }
 

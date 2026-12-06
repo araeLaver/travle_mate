@@ -9,6 +9,10 @@ import java.util.List;
 @Repository
 public interface GpsVerificationLogRepository extends JpaRepository<GpsVerificationLog, Long> {
     List<GpsVerificationLog> findTop50ByUserIdOrderByCreatedAtDesc(Long userId);
+    long countByValidTrue();
+    long countByValidFalse();
     long countByLocationIdAndValidTrue(Long locationId);
     long countByLocationIdAndValidFalse(Long locationId);
+    List<GpsVerificationLog> findTop20ByValidFalseOrderByCreatedAtDesc();
+    List<GpsVerificationLog> findTop20ByLocationIdAndValidFalseOrderByCreatedAtDesc(Long locationId);
 }

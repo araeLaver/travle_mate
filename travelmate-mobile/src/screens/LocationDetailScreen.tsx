@@ -15,11 +15,12 @@ import {
   Linking,
   Platform,
   Share,
+  TextInput,
 } from 'react-native';
 import { RouteProp } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../navigation/AppNavigator';
-import { nftService, CollectibleLocation } from '../services/nftService';
+import { nftService, CollectibleLocation, LocationReviewItem } from '../services/nftService';
 import * as Location from 'expo-location';
 import { getDeviceLocation } from '../lib/deviceLocation';
 import { useTheme } from '../contexts/ThemeContext';
@@ -54,6 +55,10 @@ const LocationDetailScreen: React.FC<Props> = ({ route, navigation }) => {
   } | null>(null);
   const [distance, setDistance] = useState<number | null>(null);
   const [isCollected, setIsCollected] = useState(false);
+  const [reviews, setReviews] = useState<LocationReviewItem[]>([]);
+  const [reviewRating, setReviewRating] = useState(5);
+  const [reviewComment, setReviewComment] = useState('');
+  const [isSubmittingReview, setIsSubmittingReview] = useState(false);
 
   const calculateDistance = useCallback(
     (lat1: number, lon1: number, lat2: number, lon2: number): number => {
@@ -77,6 +82,13 @@ const LocationDetailScreen: React.FC<Props> = ({ route, navigation }) => {
       try {
         const locationData = await nftService.getLocationDetails(locationId);
         setLocation(locationData);
+        if (locationData.isCollected) {
+          setIsCollected(true);
+        }
+        nftService
+          .getLocationReviews(locationId)
+          .then(setReviews)
+          .catch(() => {});
 
         // Get user location for distance calculation
         const { status } = await Location.requestForegroundPermissionsAsync();
@@ -170,6 +182,26 @@ const LocationDetailScreen: React.FC<Props> = ({ route, navigation }) => {
       });
     } catch (error) {
       console.log('Share error:', error);
+    }
+  };
+
+  const handleSubmitReview = async () => {
+    if (!location || isSubmittingReview) return;
+    const trimmed = reviewComment.trim();
+    if (!trimmed) {
+      Alert.alert('안내', '방문 후기 내용을 입력해주세요.');
+      return;
+    }
+    setIsSubmittingReview(true);
+    try {
+      const created = await nftService.createLocationReview(location.id, reviewRating, trimmed);
+      setReviews(prev => [created, ...prev]);
+      setReviewComment('');
+      Alert.alert('등록 완료', '인증 방문자 리뷰가 등록되었습니다!');
+    } catch (error: any) {
+      Alert.alert('등록 실패', error?.message || '방문 인증을 완료한 장소에만 리뷰를 남길 수 있습니다.');
+    } finally {
+      setIsSubmittingReview(false);
     }
   };
 
@@ -302,10 +334,74 @@ const LocationDetailScreen: React.FC<Props> = ({ route, navigation }) => {
             {isCollecting ? (
               <ActivityIndicator color={palette.onPrimary} />
             ) : (
-              <Text style={styles.collectButtonText}>방문 인증하고 수집</Text>
+              <Text style={styles.collectButtonText}>방문 인증하고 배지 받기</Text>
             )}
           </TouchableOpacity>
         )}
+
+        {/* Verified Visitor Reviews Section */}
+        <View style={styles.reviewSection}>
+          <Text style={styles.reviewSectionTitle}>인증 방문자 리뷰 ({reviews.length})</Text>
+          <Text style={styles.reviewSectionSub}>
+            실제 GPS 방문 인증을 마친 사용자만 후기를 남길 수 있어요.
+          </Text>
+
+          {isCollected && (
+            <View style={styles.reviewForm}>
+              <View style={styles.starRow}>
+                {[1, 2, 3, 4, 5].map(star => (
+                  <TouchableOpacity key={star} onPress={() => setReviewRating(star)}>
+                    <Text
+                      style={[
+                        styles.starText,
+                        star <= reviewRating ? styles.starActive : styles.starInactive,
+                      ]}
+                    >
+                      ★
+                    </Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+              <TextInput
+                style={styles.reviewInput}
+                placeholder="직접 다녀온 솔직한 한 줄 후기를 남겨보세요"
+                placeholderTextColor={palette.placeholder}
+                value={reviewComment}
+                onChangeText={setReviewComment}
+                multiline
+                maxLength={500}
+              />
+              <TouchableOpacity
+                style={[styles.reviewSubmitBtn, isSubmittingReview && styles.collectButtonDisabled]}
+                onPress={handleSubmitReview}
+                disabled={isSubmittingReview}
+              >
+                <Text style={styles.reviewSubmitText}>
+                  {isSubmittingReview ? '등록 중...' : '인증 리뷰 남기기'}
+                </Text>
+              </TouchableOpacity>
+            </View>
+          )}
+
+          {reviews.length === 0 ? (
+            <Text style={styles.emptyReviewText}>
+              아직 등록된 방문 리뷰가 없습니다. 첫 번째 인증 방문자가 되어보세요!
+            </Text>
+          ) : (
+            reviews.map(review => (
+              <View key={review.id} style={styles.reviewCard}>
+                <View style={styles.reviewHeader}>
+                  <Text style={styles.reviewerName}>{review.reviewer?.nickname || '방문자'}</Text>
+                  <Text style={styles.reviewStars}>
+                    {'★'.repeat(review.rating)}
+                    {'☆'.repeat(Math.max(0, 5 - review.rating))}
+                  </Text>
+                </View>
+                <Text style={styles.reviewComment}>{review.comment}</Text>
+              </View>
+            ))
+          )}
+        </View>
       </View>
     </ScrollView>
   );
@@ -480,6 +576,94 @@ const createStyles = (palette: ThemePalette) =>
     ...type.bodySmall,
     color: palette.warningText,
     textAlign: 'center',
+    lineHeight: 20,
+  },
+  reviewSection: {
+    marginTop: spacing.xxl,
+    paddingTop: spacing.xl,
+    borderTopWidth: 1,
+    borderTopColor: palette.hairline,
+    gap: spacing.sm,
+  },
+  reviewSectionTitle: {
+    ...type.heading,
+    color: palette.ink,
+  },
+  reviewSectionSub: {
+    ...type.caption,
+    color: palette.textSecondary,
+    marginBottom: spacing.xs,
+  },
+  reviewForm: {
+    backgroundColor: palette.surface,
+    borderRadius: radii.card,
+    padding: spacing.md,
+    gap: spacing.sm,
+    marginBottom: spacing.sm,
+  },
+  starRow: {
+    flexDirection: 'row',
+    gap: 6,
+  },
+  starText: {
+    fontSize: 24,
+  },
+  starActive: {
+    color: palette.rarityLegendary,
+  },
+  starInactive: {
+    color: palette.disabled,
+  },
+  reviewInput: {
+    backgroundColor: palette.background,
+    borderRadius: radii.input,
+    borderWidth: 1,
+    borderColor: palette.hairline,
+    padding: spacing.md,
+    minHeight: 72,
+    textAlignVertical: 'top',
+    ...type.bodySmall,
+    color: palette.ink,
+  },
+  reviewSubmitBtn: {
+    backgroundColor: palette.primary,
+    borderRadius: radii.button,
+    paddingVertical: 11,
+    alignItems: 'center',
+  },
+  reviewSubmitText: {
+    ...type.bodySmall,
+    fontFamily: fonts.bold,
+    color: palette.onPrimary,
+  },
+  emptyReviewText: {
+    ...type.bodySmall,
+    color: palette.textMuted,
+    paddingVertical: spacing.md,
+  },
+  reviewCard: {
+    backgroundColor: palette.surface,
+    borderRadius: radii.card,
+    padding: spacing.md,
+    gap: 4,
+  },
+  reviewHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  reviewerName: {
+    ...type.bodySmall,
+    fontFamily: fonts.bold,
+    color: palette.ink,
+  },
+  reviewStars: {
+    ...type.caption,
+    color: palette.rarityLegendary,
+  },
+  reviewComment: {
+    ...type.bodySmall,
+    color: palette.textSecondary,
     lineHeight: 20,
   },
 });
