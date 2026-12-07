@@ -35,6 +35,7 @@ const CreateGroup = lazy(() => import('./pages/CreateGroup'));
 const Profile = lazy(() => import('./pages/Profile'));
 const Leaderboard = lazy(() => import('./pages/Leaderboard'));
 const AdminDashboard = lazy(() => import('./pages/AdminDashboard'));
+const GpsVerificationReport = lazy(() => import('./pages/GpsVerificationReport'));
 const NotificationSettings = lazy(() => import('./pages/NotificationSettings'));
 const AIRecommendation = lazy(() => import('./pages/AIRecommendation'));
 const Matching = lazy(() => import('./pages/Matching'));
@@ -235,6 +236,14 @@ function App() {
                     element={
                       <AdminRoute>
                         <AdminDashboard />
+                      </AdminRoute>
+                    }
+                  />
+                  <Route
+                    path="/admin/gps-report"
+                    element={
+                      <AdminRoute>
+                        <GpsVerificationReport />
                       </AdminRoute>
                     }
                   />
