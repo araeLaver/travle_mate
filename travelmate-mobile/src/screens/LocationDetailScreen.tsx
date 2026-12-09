@@ -45,6 +45,7 @@ const LocationDetailScreen: React.FC<Props> = ({ route, navigation }) => {
   const [location, setLocation] = useState<CollectibleLocation | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isCollecting, setIsCollecting] = useState(false);
+  const [isRefreshingLocation, setIsRefreshingLocation] = useState(false);
   const [userLocation, setUserLocation] = useState<{
     latitude: number;
     longitude: number;
@@ -77,6 +78,44 @@ const LocationDetailScreen: React.FC<Props> = ({ route, navigation }) => {
     []
   );
 
+  const refreshUserLocation = useCallback(
+    async (target?: { latitude: number; longitude: number }) => {
+      const targetCoords = target ?? location;
+      setIsRefreshingLocation(true);
+      try {
+        const { status } = await Location.requestForegroundPermissionsAsync();
+        if (status !== 'granted') {
+          return;
+        }
+        const currentLocation = await getDeviceLocation();
+        if (currentLocation) {
+          const { latitude, longitude, accuracy, speed, altitude } = currentLocation.coords;
+          setUserLocation({
+            latitude,
+            longitude,
+            accuracy,
+            speed,
+            altitude,
+            mocked: Boolean(currentLocation.mocked),
+          });
+
+          if (targetCoords) {
+            const dist = calculateDistance(
+              latitude,
+              longitude,
+              targetCoords.latitude,
+              targetCoords.longitude
+            );
+            setDistance(dist);
+          }
+        }
+      } finally {
+        setIsRefreshingLocation(false);
+      }
+    },
+    [calculateDistance, location]
+  );
+
   useEffect(() => {
     const fetchData = async () => {
       try {
@@ -90,30 +129,10 @@ const LocationDetailScreen: React.FC<Props> = ({ route, navigation }) => {
           .then(setReviews)
           .catch(() => {});
 
-        // Get user location for distance calculation
-        const { status } = await Location.requestForegroundPermissionsAsync();
-        if (status === 'granted') {
-          const currentLocation = await getDeviceLocation();
-          if (currentLocation) {
-            const { latitude, longitude, accuracy, speed, altitude } = currentLocation.coords;
-            setUserLocation({
-              latitude,
-              longitude,
-              accuracy,
-              speed,
-              altitude,
-              mocked: Boolean(currentLocation.mocked),
-            });
-
-            const dist = calculateDistance(
-              latitude,
-              longitude,
-              locationData.latitude,
-              locationData.longitude
-            );
-            setDistance(dist);
-          }
-        }
+        await refreshUserLocation({
+          latitude: locationData.latitude,
+          longitude: locationData.longitude,
+        });
       } catch (error: any) {
         Alert.alert('오류', error.message || '장소 정보를 불러오는데 실패했습니다.');
         navigation.goBack();
@@ -152,14 +171,29 @@ const LocationDetailScreen: React.FC<Props> = ({ route, navigation }) => {
       if (response.success) {
         setIsCollected(true);
         Alert.alert(
-          '수집 성공!',
-          `${location.name}을(를) 수집했습니다!\n+${response.pointsEarned} 포인트`
+          '방문 인증 완료!',
+          `${location.name} 배지를 획득했습니다!\n+${response.pointsEarned} 포인트가 적립되었어요. 아래에서 첫 방문 후기도 남겨보세요.`
         );
       } else {
-        Alert.alert('수집 실패', response.message);
+        Alert.alert(
+          '방문 인증 안내',
+          `${response.message}\n\n실외로 이동한 뒤 '내 위치 새로고침'을 누르고 다시 시도해보세요.`,
+          [
+            { text: '내 위치 새로고침', onPress: () => void refreshUserLocation() },
+            { text: '카카오맵 길찾기', onPress: handleOpenMaps },
+            { text: '확인', style: 'cancel' },
+          ]
+        );
       }
     } catch (error: any) {
-      Alert.alert('오류', error.message || '수집에 실패했습니다.');
+      Alert.alert(
+        '방문 인증 실패',
+        `${error.message || '위치 인증에 실패했습니다.'}\n\n잠시 후 내 위치를 새로고침하고 다시 시도해주세요.`,
+        [
+          { text: '내 위치 새로고침', onPress: () => void refreshUserLocation() },
+          { text: '확인', style: 'cancel' },
+        ]
+      );
     } finally {
       setIsCollecting(false);
     }
@@ -168,8 +202,10 @@ const LocationDetailScreen: React.FC<Props> = ({ route, navigation }) => {
   const handleOpenMaps = () => {
     if (!location) return;
 
-    const url = `https://www.google.com/maps/search/?api=1&query=${location.latitude},${location.longitude}`;
-    Linking.openURL(url);
+    const kakaoUrl = `https://map.kakao.com/link/to/${encodeURIComponent(location.name)},${location.latitude},${location.longitude}`;
+    Linking.openURL(kakaoUrl).catch(() => {
+      Alert.alert('안내', '지도 앱을 열 수 없습니다.');
+    });
   };
 
   const handleShare = async () => {
@@ -292,7 +328,7 @@ const LocationDetailScreen: React.FC<Props> = ({ route, navigation }) => {
             onPress={handleOpenMaps}
           >
             <Icon name="nav" size={16} color={palette.ink} />
-            <Text style={styles.secondaryButtonText}>지도에서 보기</Text>
+            <Text style={styles.secondaryButtonText}>카카오맵 길찾기</Text>
           </TouchableOpacity>
 
           <TouchableOpacity style={styles.secondaryButton} onPress={handleShare}>
@@ -300,6 +336,26 @@ const LocationDetailScreen: React.FC<Props> = ({ route, navigation }) => {
             <Text style={styles.secondaryButtonText}>공유하기</Text>
           </TouchableOpacity>
         </View>
+
+        {/* Live GPS accuracy & refresh bar */}
+        {!isCollected && (
+          <View style={styles.gpsStatusBar}>
+            <Text style={styles.gpsStatusText}>
+              {userLocation?.accuracy != null
+                ? `현재 GPS 정확도: 약 ±${Math.round(userLocation.accuracy)}m`
+                : 'GPS 위치 신호를 확인 중입니다'}
+            </Text>
+            <TouchableOpacity
+              style={styles.gpsRefreshBtn}
+              onPress={() => void refreshUserLocation()}
+              disabled={isRefreshingLocation}
+            >
+              <Text style={styles.gpsRefreshText}>
+                {isRefreshingLocation ? '갱신 중...' : '내 위치 새로고침'}
+              </Text>
+            </TouchableOpacity>
+          </View>
+        )}
 
         {/* Collect Section */}
         {isCollected ? (
@@ -577,6 +633,31 @@ const createStyles = (palette: ThemePalette) =>
     color: palette.warningText,
     textAlign: 'center',
     lineHeight: 20,
+  },
+  gpsStatusBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    backgroundColor: palette.surface,
+    borderRadius: radii.input,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+    marginBottom: spacing.md,
+  },
+  gpsStatusText: {
+    ...type.caption,
+    color: palette.textSecondary,
+  },
+  gpsRefreshBtn: {
+    paddingHorizontal: spacing.sm,
+    paddingVertical: 5,
+    borderRadius: radii.chip,
+    backgroundColor: palette.primarySoft,
+  },
+  gpsRefreshText: {
+    ...type.caption,
+    fontFamily: fonts.bold,
+    color: palette.primary,
   },
   reviewSection: {
     marginTop: spacing.xxl,
