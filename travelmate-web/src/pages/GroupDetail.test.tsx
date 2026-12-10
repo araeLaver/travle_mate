@@ -75,13 +75,11 @@ it('joins the recruitment then starts a conversation with another member', async
   (authService.isAuthenticated as jest.Mock).mockReturnValue(true);
   (authService.getUser as jest.Mock).mockReturnValue({ id: 2 });
   (groupService.joinGroup as jest.Mock).mockResolvedValue(true);
-  (groupService.getGroup as jest.Mock)
-    .mockResolvedValueOnce(group)
-    .mockResolvedValue({
-      ...group,
-      currentMembers: 2,
-      members: [...group.members, { id: '2', name: '참여자' }],
-    });
+  (groupService.getGroup as jest.Mock).mockResolvedValueOnce(group).mockResolvedValue({
+    ...group,
+    currentMembers: 2,
+    members: [...group.members, { id: '2', name: '참여자' }],
+  });
   (chatRestService.createChatRoom as jest.Mock).mockResolvedValue({ id: '99' });
   renderPage();
   fireEvent.click(await screen.findByRole('button', { name: '이 동행에 참여하기' }));

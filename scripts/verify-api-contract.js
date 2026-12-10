@@ -378,9 +378,15 @@ function resolvePathConstantExpression(expression, pathConstants) {
 }
 
 function normalizeResolvedPath(rawPath) {
-  return rawPath.replace(/\$\{([^}]+)\}/g, (match, expression, offset) => {
-    const pathPrefix = rawPath.slice(0, offset);
-    if (expression.includes('?') && !pathPrefix.includes('?')) {
+  const source = String(rawPath);
+  return source.replace(/\$\{([^}]+)\}/g, (match, expression, offset) => {
+    const pathPrefix = source.slice(0, offset);
+    // A template expression right after '/' is a path variable: /users/${id} -> /users/{value}
+    if (pathPrefix.endsWith('/')) return '{value}';
+    // Inside an existing query string, substitute the value only: ?email=${email} -> ?email={value}
+    if (pathPrefix.includes('?')) return '{value}';
+    // Otherwise a template expression at the very end is a query suffix: /report${query} -> /report?{value}
+    if (expression.includes('?') || offset + match.length === source.length) {
       return '?{value}';
     }
     return '{value}';
@@ -797,7 +803,7 @@ function extractFrontendCalls() {
         const optionsSource = args[1]?.trim() || '';
         calls.push({
           method: extractOptionsMethod(optionsSource),
-          path: rawPath.replace(/\$\{[^}]+\}/g, '{value}'),
+          path: normalizeResolvedPath(rawPath),
           file: path.relative(root, file),
           hasBody: hasFetchBody(optionsSource),
           bodyShape: extractJsonStringifyBodyShape(
