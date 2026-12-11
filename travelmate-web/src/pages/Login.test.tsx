@@ -97,13 +97,11 @@ describe('Login', () => {
     expect(screen.getByRole('button', { name: '로그인' })).toBeInTheDocument();
   });
 
-  test('renders social login buttons', () => {
+  test('offers email login without unavailable social login buttons', () => {
     renderLogin();
 
-    // Kakao button is always rendered
-    expect(screen.getByText('카카오로 계속하기')).toBeInTheDocument();
-    // Google and Naver buttons are conditionally rendered based on env vars;
-    // they may not appear in test environments — verified via snapshot/separate env test
+    expect(screen.queryByRole('button', { name: /Google|카카오|네이버/ })).not.toBeInTheDocument();
+    expect(screen.getByLabelText('이메일')).toBeInTheDocument();
   });
 
   test('renders register link', () => {
@@ -153,7 +151,7 @@ describe('Login', () => {
     fireEvent.change(screen.getByLabelText('비밀번호'), { target: { value: 'password123' } });
     fireEvent.click(screen.getByRole('button', { name: '로그인' }));
 
-    expect(await screen.findByText('로그인 중...')).toBeInTheDocument();
+    expect(await screen.findByText('서버 연결 및 로그인 중...')).toBeInTheDocument();
   });
 
   test('remembers email when rememberMe is checked', async () => {

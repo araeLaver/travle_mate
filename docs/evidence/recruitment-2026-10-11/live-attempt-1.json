@@ -1,0 +1,31 @@
+[
+  {
+    "name": "mobile landing and guest recruitment CTA",
+    "status": "PASS"
+  },
+  {
+    "name": "host login returns to create, recruitment created, invite copied",
+    "status": "PASS",
+    "groupId": "7"
+  },
+  {
+    "name": "shared recruitment readable without login",
+    "status": "PASS"
+  },
+  {
+    "name": "failure",
+    "message": "page.waitForURL: Timeout 150000ms exceeded.\n=========================== logs ===========================\nwaiting for navigation to \"https://doorimate.co.kr/groups/7\" until \"load\"\n============================================================"
+  },
+  {
+    "name": "cleanup QA recruitment",
+    "status": 204
+  },
+  {
+    "name": "cleanup QA account",
+    "status": 204
+  },
+  {
+    "name": "cleanup QA account",
+    "status": 204
+  }
+]

@@ -1,6 +1,6 @@
 {
   "cli": {
-    "version": ">= 5.9.0",
+    "version": ">= 23.0.0",
     "appVersionSource": "local"
   },
   "build": {
@@ -15,7 +15,10 @@
       },
       "env": {
         "APP_ENV": "development",
-        "API_URL": "http://localhost:8080/api"
+        "EXPO_PUBLIC_API_URL": "http://localhost:8080/api",
+        "EXPO_PUBLIC_WEB_URL": "https://fryndo-web.vercel.app",
+        "API_URL": "http://localhost:8080/api",
+        "SENTRY_DISABLE_AUTO_UPLOAD": "true"
       }
     },
     "preview": {
@@ -28,30 +31,40 @@
       },
       "env": {
         "APP_ENV": "preview",
-        "API_URL": "https://staging-api.travelmate.app/api"
+        "EXPO_PUBLIC_API_URL": "https://fryndo-untab-f93a6aa7.koyeb.app/api",
+        "EXPO_PUBLIC_WEB_URL": "https://doorimate.co.kr",
+        "API_URL": "https://fryndo-untab-f93a6aa7.koyeb.app/api",
+        "SENTRY_DISABLE_AUTO_UPLOAD": "true"
       }
     },
     "production": {
       "distribution": "store",
       "autoIncrement": true,
       "ios": {
-        "resourceClass": "m-medium"
+        "resourceClass": "m-medium",
+        "credentialsSource": "local"
       },
       "android": {
         "buildType": "app-bundle"
       },
       "env": {
         "APP_ENV": "production",
-        "API_URL": "https://api.travelmate.app/api"
+        "EXPO_PUBLIC_API_URL": "https://fryndo-untab-f93a6aa7.koyeb.app/api",
+        "EXPO_PUBLIC_WEB_URL": "https://doorimate.co.kr",
+        "API_URL": "https://fryndo-untab-f93a6aa7.koyeb.app/api",
+        "SENTRY_DISABLE_AUTO_UPLOAD": "true"
       }
     }
   },
   "submit": {
     "production": {
       "ios": {
-        "appleId": "your-apple-id@example.com",
-        "ascAppId": "your-app-store-connect-app-id",
-        "appleTeamId": "YOUR_TEAM_ID"
+        "appleId": "kdowndan@gmail.com",
+        "ascAppId": "6845551739",
+        "appleTeamId": "4WDYTV39Z9",
+        "ascApiKeyPath": "./AuthKey_8MBZ3T7M3V.p8",
+        "ascApiKeyIssuerId": "01cfdfe0-1bb8-4ba8-a319-0aadaf10068c",
+        "ascApiKeyId": "8MBZ3T7M3V"
       },
       "android": {
         "serviceAccountKeyPath": "./google-play-service-account.json",
@@ -68,6 +81,13 @@
       "android": {
         "serviceAccountKeyPath": "./google-play-service-account.json",
         "track": "internal"
+      }
+    },
+    "closed": {
+      "android": {
+        "serviceAccountKeyPath": "./google-play-service-account.json",
+        "track": "alpha",
+        "releaseStatus": "completed"
       }
     }
   }

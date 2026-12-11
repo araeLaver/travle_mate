@@ -377,6 +377,14 @@ const AdminDashboard: React.FC = () => {
                 {tab.label}
               </button>
             ))}
+            <button
+              type="button"
+              onClick={() => navigate('/admin/gps-report')}
+              className="flex items-center gap-2 px-6 py-4 text-sm font-medium whitespace-nowrap border-b-2 border-transparent text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-300 transition-colors ml-auto"
+            >
+              <span>🛡️</span>
+              GPS 부정방지 리포트
+            </button>
           </div>
         </div>
       </div>

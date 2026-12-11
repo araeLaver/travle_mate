@@ -4,10 +4,10 @@
  * Provides offline support and caching for PWA functionality.
  */
 
-const CACHE_NAME = 'travelmate-v1';
-const STATIC_CACHE = 'travelmate-static-v1';
-const DYNAMIC_CACHE = 'travelmate-dynamic-v1';
-const IMAGE_CACHE = 'travelmate-images-v1';
+const CACHE_NAME = 'travelmate-email-auth-20261007';
+const STATIC_CACHE = 'travelmate-static-email-auth-20261007';
+const DYNAMIC_CACHE = 'travelmate-dynamic-email-auth-20261007';
+const IMAGE_CACHE = 'travelmate-images-email-auth-20261007';
 
 // Static assets to cache on install
 const STATIC_ASSETS = [
@@ -175,6 +175,12 @@ self.addEventListener('fetch', event => {
 
   // Skip non-GET requests
   if (event.request.method !== 'GET') {
+    return;
+  }
+
+  // Fetch the current application on navigation so fixes reach existing PWA users.
+  if (event.request.mode === 'navigate') {
+    event.respondWith(networkFirst(event.request));
     return;
   }
 

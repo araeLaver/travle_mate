@@ -182,7 +182,7 @@ describe('Groups', () => {
     renderGroups();
     await waitFor(
       () => {
-        expect(screen.getByText('검색 결과가 없습니다')).toBeInTheDocument();
+        expect(screen.getByText('아직 조건에 맞는 동행 모집글이 없어요')).toBeInTheDocument();
       },
       { timeout: 3000 }
     );

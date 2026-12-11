@@ -1,0 +1,51 @@
+[
+  {
+    "path": "/health/live",
+    "method": "GET",
+    "status": 200,
+    "contentType": "text/plain;charset=UTF-8",
+    "ms": 1074
+  },
+  {
+    "path": "/users/register",
+    "method": "POST",
+    "status": 200,
+    "contentType": "application/json",
+    "ms": 22004
+  },
+  {
+    "path": "/auth/login",
+    "method": "POST",
+    "status": 200,
+    "contentType": "application/json",
+    "ms": 11222
+  },
+  {
+    "path": "/files/upload/profile",
+    "method": "POST",
+    "status": 200,
+    "contentType": "application/json",
+    "ms": 2477
+  },
+  {
+    "path": "/users/profile",
+    "method": "PUT",
+    "status": 200,
+    "contentType": "application/json",
+    "ms": 5170
+  },
+  {
+    "path": "/users/me",
+    "method": "GET",
+    "status": 200,
+    "contentType": "application/json",
+    "ms": 2488
+  },
+  {
+    "path": "/uploads/profiles/profile_40_548f0b6c-ad7d-48c3-a398-cbeb1df7c510.png",
+    "method": "GET",
+    "status": 200,
+    "contentType": "image/png",
+    "ms": 996
+  }
+]

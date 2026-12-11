@@ -1,537 +1,285 @@
-import React from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
-import {
-  UserGroupIcon,
-  ChatBubbleLeftRightIcon,
-  MapPinIcon,
-  ShieldCheckIcon,
-  SparklesIcon,
-  ArrowRightIcon,
-  GlobeAltIcon,
-  UserPlusIcon,
-  ClockIcon,
-} from '@heroicons/react/24/outline';
 import Logo from '../components/Logo';
 import ThemeToggle from '../components/ThemeToggle';
-import { useTutorial } from '../contexts/TutorialContext';
-import { cn } from '../lib/utils';
-import AdBanner from '../components/ads/AdBanner';
+import { groupService, TravelGroup } from '../services/groupService';
+import { trackEvent } from '../utils/analytics';
+import { authLink } from '../services/authDestination';
 
-const navItems = [
-  { label: '소개', path: '/about' },
-  { label: '기능', path: '/features' },
-  { label: '그룹', path: '/groups' },
-];
-
-const footerItems = [
-  { label: '소개', path: '/about' },
-  { label: '로그인', path: '/login' },
-  { label: '회원가입', path: '/register' },
-  { label: '그룹', path: '/groups' },
-];
-
-const HERO_BG =
-  'https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?auto=format&fit=crop&w=1920&q=80';
-const CTA_BG =
-  'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1920&q=80';
-const STATS_BG =
-  'https://images.unsplash.com/photo-1488085061387-422e29b40080?auto=format&fit=crop&w=1920&q=80';
+const dateLabel = (date: Date) =>
+  Number.isNaN(date.getTime())
+    ? '일정 확인 필요'
+    : date.toLocaleDateString('ko-KR', { month: 'long', day: 'numeric' });
 
 const Home: React.FC = () => {
-  const { startTutorial } = useTutorial();
-
-  const fadeInUp = {
-    initial: { opacity: 0, y: 30 },
-    animate: { opacity: 1, y: 0 },
-    transition: { duration: 0.6, ease: 'easeOut' as const },
-  };
+  const [groups, setGroups] = useState<TravelGroup[]>([]);
+  const [query, setQuery] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<'login' | 'fetch' | null>(null);
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      setGroups(await groupService.getAllGroups());
+    } catch (failure) {
+      const status =
+        typeof failure === 'object' && failure !== null && 'status' in failure
+          ? Number(failure.status)
+          : 0;
+      setError(status === 401 || status === 403 ? 'login' : 'fetch');
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+  useEffect(() => {
+    void load();
+  }, [load]);
+  const recruitments = useMemo(() => {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const keyword = query.trim().toLocaleLowerCase();
+    return groups
+      .filter(group => group.status === 'recruiting' && group.endDate >= today)
+      .filter(
+        group =>
+          !keyword ||
+          `${group.destination} ${group.name} ${group.description}`
+            .toLocaleLowerCase()
+            .includes(keyword)
+      )
+      .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
+      .slice(0, 6);
+  }, [groups, query]);
 
   return (
-    <div className="min-h-screen bg-[#fafafa] dark:bg-[#0a0a0b] overflow-hidden">
-      {/* Navigation */}
-      <nav className="fixed top-0 w-full z-50">
-        <div className="mx-4 mt-4">
-          <div className="max-w-6xl mx-auto bg-white/70 dark:bg-gray-900/70 backdrop-blur-xl rounded-2xl border border-gray-200/50 dark:border-gray-800/50 shadow-lg shadow-gray-200/20 dark:shadow-black/20">
-            <div className="flex items-center justify-between h-16 px-6">
-              <Link to="/" className="flex items-center gap-3 group">
-                <Logo
-                  variant="gradient"
-                  size="md"
-                  className="group-hover:scale-110 transition-transform duration-300"
-                />
-                <span className="text-xl font-bold bg-gradient-to-r from-gray-900 to-gray-600 dark:from-white dark:to-gray-400 bg-clip-text text-transparent">
-                  Fryndo
-                </span>
-              </Link>
+    <div className="light-surface min-h-screen bg-[#faf9f6] text-ink">
+      <header className="border-b border-black/10 bg-white">
+        <nav
+          aria-label="주요 메뉴"
+          className="mx-auto flex h-16 max-w-5xl items-center justify-between px-5 sm:px-8"
+        >
+          <Link to="/" className="flex items-center gap-2 text-lg font-bold tracking-tight">
+            <Logo size="sm" />
+            <span>두리메이트</span>
+          </Link>
+          <div className="flex items-center gap-4 text-sm">
+            <ThemeToggle />
+            <Link to="/quests" className="font-semibold text-primary-600">
+              주말 퀘스트
+            </Link>
+            <Link to="/login" className="font-medium">
+              로그인
+            </Link>
+            <Link
+              to="/quests"
+              className="hidden rounded-md bg-ink px-4 py-2 font-semibold text-white sm:inline-block"
+            >
+              놀거리 퀘스트 받기
+            </Link>
+          </div>
+        </nav>
+      </header>
 
-              <div className="hidden md:flex items-center gap-1">
-                {navItems.map(item => (
-                  <Link
-                    key={item.path}
-                    to={item.path}
-                    className="px-4 py-2 text-sm font-medium text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-gray-800 rounded-xl transition-all duration-200"
-                  >
-                    {item.label}
-                  </Link>
-                ))}
-              </div>
+      <main id="main-content" className="mx-auto max-w-5xl px-5 sm:px-8">
+        <section className="border-b border-black/10 py-12 sm:py-16">
+          <p className="mb-4 text-sm font-semibold text-primary-600">
+            직접 가서 노는 AI 퀘스트 플랫폼
+          </p>
+          <h1 className="max-w-2xl text-[34px] font-bold leading-[1.28] tracking-tight sm:text-[46px]">
+            이번 주말 뭐 하고 놀지?
+            <br />
+            AI가 퀘스트로 짜드려요.
+          </h1>
+          <p className="mt-5 max-w-xl text-base leading-7 text-[#686863]">
+            화면 속 콘텐츠는 넘치지만, 진짜 재미는 직접 나가야 시작됩니다.
+            <br className="hidden sm:block" /> AI가 검증된 실제 장소로 동선과 미션을 짜주고, 직접
+            가야만 깨지는 배지와 진짜 방문자 기록이 쌓입니다.
+          </p>
+          <div className="mt-7 flex flex-wrap items-center gap-4">
+            <Link
+              to="/quests"
+              onClick={() => trackEvent('quest_cta_clicked', { placement: 'home_hero' })}
+              className="rounded-md bg-ink px-5 py-3 text-sm font-semibold text-white hover:bg-[#303032]"
+            >
+              이번 주말 퀘스트 받기
+            </Link>
+            <Link
+              to="/nft/map"
+              className="rounded-md border border-black/20 bg-white px-5 py-3 text-sm font-semibold text-ink hover:bg-sand-100"
+            >
+              플레이 지도 보기
+            </Link>
+            <Link
+              to="/groups/create"
+              onClick={() => trackEvent('recruitment_cta_clicked', { placement: 'home_hero' })}
+              className="text-sm font-medium underline underline-offset-4"
+            >
+              동행 모집글 쓰기
+            </Link>
+          </div>
 
-              <div className="flex items-center gap-3">
-                <ThemeToggle />
-                <Link
-                  to="/login"
-                  className="hidden md:inline-flex px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white transition-colors"
-                >
-                  로그인
-                </Link>
-                <Link
-                  to="/register"
-                  className="px-5 py-2.5 text-sm font-semibold text-white bg-gray-900 dark:bg-white dark:text-gray-900 rounded-xl hover:bg-gray-800 dark:hover:bg-gray-100 transition-all duration-200 hover:shadow-lg hover:-translate-y-0.5"
-                >
-                  시작하기
-                </Link>
-              </div>
+          <div className="mt-10 grid gap-4 sm:grid-cols-3">
+            <div className="rounded-xl border border-black/10 bg-white p-4">
+              <p className="text-xs font-bold text-primary-600">01 · AI 퀘스트</p>
+              <h2 className="mt-1 text-sm font-bold">고민 없이 10초 주말 계획</h2>
+              <p className="mt-1.5 text-xs leading-5 text-[#686863]">
+                혼자·연인·아이와 이동수단과 시간만 고르면 검증된 실제 스팟 2~4곳을 퀘스트로
+                묶어드립니다.
+              </p>
+            </div>
+            <div className="rounded-xl border border-black/10 bg-white p-4">
+              <p className="text-xs font-bold text-primary-600">02 · 다층 GPS 진위 판정</p>
+              <p className="mt-1 text-sm font-bold">직접 가야만 얻는 배지 도감</p>
+              <p className="mt-1.5 text-xs leading-5 text-[#686863]">
+                모의 위치·순간이동을 차단하는 다층 위치 검증을 통과해야 희귀도 배지와 포인트가
+                지급됩니다.
+              </p>
+            </div>
+            <div className="rounded-xl border border-black/10 bg-white p-4">
+              <p className="text-xs font-bold text-primary-600">03 · 진짜 방문자 리뷰</p>
+              <p className="mt-1 text-sm font-bold">가짜 후기 없는 플레이 기록</p>
+              <p className="mt-1.5 text-xs leading-5 text-[#686863]">
+                실제 방문 인증을 마친 사람만 리뷰를 남길 수 있어, 이벤트가 끝나도 나만의 놀이 도감이
+                남습니다.
+              </p>
             </div>
           </div>
-        </div>
-      </nav>
+        </section>
 
-      {/* Hero Section */}
-      <section className="relative pt-40 pb-20 md:pt-48 md:pb-32 min-h-[90vh] flex items-center">
-        {/* Background Image */}
-        <div className="absolute inset-0">
-          <img src={HERO_BG} alt="" className="w-full h-full object-cover" loading="eager" />
-          <div className="absolute inset-0 bg-gradient-to-b from-white/80 via-white/60 to-white/90 dark:from-[#0a0a0b]/80 dark:via-[#0a0a0b]/60 dark:to-[#0a0a0b]/90" />
-        </div>
-
-        <div className="container-custom relative z-10">
-          <div className="max-w-4xl mx-auto text-center">
-            <motion.div
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.5 }}
-              className="inline-flex items-center gap-2 px-4 py-2 bg-white/80 dark:bg-gray-800/80 backdrop-blur rounded-full shadow-md shadow-gray-200/50 dark:shadow-black/20 border border-gray-100 dark:border-gray-700 mb-8"
-            >
-              <span className="flex h-2 w-2 relative">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75" />
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-green-500" />
-              </span>
-              <span className="text-sm font-medium text-gray-600 dark:text-gray-400">
-                지금 바로 여행 동반자를 찾아보세요
-              </span>
-            </motion.div>
-
-            <motion.h1
-              {...fadeInUp}
-              className="text-5xl md:text-7xl lg:text-8xl font-bold tracking-tight mb-8"
-            >
-              <span className="text-gray-900 dark:text-white">나만의</span>
-              <br />
-              <span className="bg-gradient-to-r from-violet-600 via-purple-600 to-pink-600 bg-clip-text text-transparent">
-                여행 동반자 찾기
-              </span>
-            </motion.h1>
-
-            <motion.p
-              {...fadeInUp}
-              transition={{ delay: 0.1 }}
-              className="text-lg md:text-xl text-gray-600 dark:text-gray-400 max-w-2xl mx-auto mb-12 leading-relaxed"
-            >
-              전 세계 취향이 맞는 여행자와 연결하세요. 함께 모험하고, 추억을 만들고, 새로운 세상을
-              탐험하세요.
-            </motion.p>
-
-            <motion.div
-              {...fadeInUp}
-              transition={{ delay: 0.2 }}
-              className="flex flex-col sm:flex-row gap-4 justify-center"
-            >
-              <Link
-                to="/register"
-                className="group inline-flex items-center justify-center gap-2 px-8 py-4 text-base font-semibold text-white bg-gradient-to-r from-violet-600 to-purple-600 rounded-2xl hover:from-violet-700 hover:to-purple-700 transition-all duration-300 hover:shadow-xl hover:shadow-violet-500/25 hover:-translate-y-1"
-              >
-                탐험 시작하기
-                <ArrowRightIcon className="h-5 w-5 group-hover:translate-x-1 transition-transform" />
-              </Link>
-              <button
-                onClick={startTutorial}
-                className="inline-flex items-center justify-center gap-2 px-8 py-4 text-base font-semibold text-gray-700 dark:text-gray-300 bg-white/80 dark:bg-gray-800/80 backdrop-blur border-2 border-gray-200 dark:border-gray-700 rounded-2xl hover:border-gray-300 dark:hover:border-gray-600 hover:shadow-lg transition-all duration-300 hover:-translate-y-1 tutorial-guest-mode-btn"
-              >
-                둘러보기
-              </button>
-            </motion.div>
-          </div>
-        </div>
-      </section>
-
-      {/* Features Bento Grid */}
-      <section className="py-24 md:py-32 relative">
-        <div className="container-custom">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="text-center mb-16"
-          >
-            <span className="inline-block px-4 py-1.5 bg-violet-100 dark:bg-violet-900/30 text-violet-700 dark:text-violet-300 rounded-full text-sm font-semibold mb-4">
-              주요 기능
-            </span>
-            <h2 className="text-4xl md:text-5xl font-bold text-gray-900 dark:text-white mb-4">
-              필요한 모든 것
-            </h2>
-            <p className="text-lg text-gray-600 dark:text-gray-400 max-w-2xl mx-auto">
-              여행 동반자를 쉽게 찾을 수 있는 강력한 도구
-            </p>
-          </motion.div>
-
-          {/* Bento Grid */}
-          <div className="bento-grid">
-            {/* Large Card - Smart Matching */}
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
-              whileInView={{ opacity: 1, scale: 1 }}
-              viewport={{ once: true }}
-              className="bento-item bento-lg bg-gradient-to-br from-violet-500 to-purple-600 text-white flex flex-col justify-between overflow-hidden group"
-            >
-              <div className="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2 group-hover:scale-150 transition-transform duration-700" />
-              <div className="relative z-10">
-                <div className="w-14 h-14 bg-white/20 backdrop-blur rounded-2xl flex items-center justify-center mb-6">
-                  <SparklesIcon className="h-7 w-7" />
-                </div>
-                <h3 className="text-2xl md:text-3xl font-bold mb-3">스마트 매칭</h3>
-                <p className="text-white/80 text-lg max-w-sm">
-                  AI 기반 알고리즘이 관심사, 여행 스타일, 일정이 맞는 여행자를 찾아드립니다
-                </p>
-              </div>
-              <div className="relative z-10 mt-6">
-                <div className="flex items-center gap-3">
-                  <div className="flex -space-x-3">
-                    {[
-                      'from-pink-400 to-rose-400',
-                      'from-blue-400 to-cyan-400',
-                      'from-green-400 to-emerald-400',
-                    ].map((g, i) => (
-                      <div
-                        key={i}
-                        className={cn(
-                          'w-10 h-10 rounded-full bg-gradient-to-br border-2 border-white',
-                          g
-                        )}
-                      />
-                    ))}
-                  </div>
-                  <span className="text-white/90 text-sm font-medium">오늘 +2,500명 매칭</span>
-                </div>
-              </div>
-            </motion.div>
-
-            {/* Chat Feature */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: 0.1 }}
-              className="bento-item bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 group hover:border-cyan-200 dark:hover:border-cyan-800"
-            >
-              <div className="w-12 h-12 bg-cyan-100 dark:bg-cyan-900/30 rounded-xl flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
-                <ChatBubbleLeftRightIcon className="h-6 w-6 text-cyan-600 dark:text-cyan-400" />
-              </div>
-              <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-2">실시간 채팅</h3>
-              <p className="text-gray-600 dark:text-gray-400 text-sm">
-                읽음 확인이 가능한 즉시 메시지
-              </p>
-            </motion.div>
-
-            {/* Location Feature */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: 0.2 }}
-              className="bento-item bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 group hover:border-rose-200 dark:hover:border-rose-800"
-            >
-              <div className="w-12 h-12 bg-rose-100 dark:bg-rose-900/30 rounded-xl flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
-                <MapPinIcon className="h-6 w-6 text-rose-600 dark:text-rose-400" />
-              </div>
-              <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-2">위치 기반</h3>
-              <p className="text-gray-600 dark:text-gray-400 text-sm">주변 여행자 찾기</p>
-            </motion.div>
-
-            {/* Wide Card - Groups */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: 0.3 }}
-              className="bento-item bento-wide bg-gradient-to-r from-amber-400 to-orange-500 text-white flex items-center justify-between overflow-hidden"
-            >
-              <div className="relative z-10">
-                <h3 className="text-xl font-bold mb-2">여행 그룹</h3>
-                <p className="text-white/80 text-sm max-w-xs">
-                  같은 목적지로 향하는 그룹에 참여하거나 만들어보세요
-                </p>
-              </div>
-              <div className="flex items-center gap-2">
-                <UserGroupIcon className="h-12 w-12 text-white/80" />
-              </div>
-            </motion.div>
-
-            {/* Verified Feature */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: 0.4 }}
-              className="bento-item bg-gradient-to-br from-emerald-500 to-teal-600 text-white"
-            >
-              <div className="w-12 h-12 bg-white/20 backdrop-blur rounded-xl flex items-center justify-center mb-4">
-                <ShieldCheckIcon className="h-6 w-6" />
-              </div>
-              <h3 className="text-xl font-bold mb-2">검증된 사용자</h3>
-              <p className="text-white/80 text-sm">안전하고 신뢰할 수 있는 커뮤니티</p>
-            </motion.div>
-
-            {/* Global Feature */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: 0.5 }}
-              className="bento-item bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 group hover:border-violet-200 dark:hover:border-violet-800"
-            >
-              <div className="w-12 h-12 bg-violet-100 dark:bg-violet-900/30 rounded-xl flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
-                <GlobeAltIcon className="h-6 w-6 text-violet-600 dark:text-violet-400" />
-              </div>
-              <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-2">50+ 국가</h3>
-              <p className="text-gray-600 dark:text-gray-400 text-sm">전 세계와 연결</p>
-            </motion.div>
-          </div>
-        </div>
-      </section>
-
-      {/* Ad Banner */}
-      <div className="container-custom py-8">
-        <AdBanner adSlot="HOME_TOP" adFormat="horizontal" className="max-w-4xl mx-auto" />
-      </div>
-
-      {/* How It Works Section */}
-      <section className="py-24 bg-gray-50 dark:bg-gray-900/50">
-        <div className="container-custom">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="text-center mb-16"
-          >
-            <span className="inline-block px-4 py-1.5 bg-pink-100 dark:bg-pink-900/30 text-pink-700 dark:text-pink-300 rounded-full text-sm font-semibold mb-4">
-              시작하기
-            </span>
-            <h2 className="text-4xl md:text-5xl font-bold text-gray-900 dark:text-white mb-4">
-              이렇게 사용하세요
-            </h2>
-            <p className="text-lg text-gray-600 dark:text-gray-400 max-w-2xl mx-auto">
-              간단한 3단계로 여행 동반자를 찾아보세요
-            </p>
-          </motion.div>
-
-          <div className="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto">
-            {[
-              {
-                step: 1,
-                icon: UserPlusIcon,
-                title: '가입하기',
-                description:
-                  '여행 스타일과 관심사를 설정하세요. 프로필이 풍부할수록 더 정확한 매칭이 가능합니다.',
-                gradient: 'from-rose-500 to-pink-500',
-                bgColor: 'bg-rose-100 dark:bg-rose-900/30',
-                textColor: 'text-rose-600 dark:text-rose-400',
-              },
-              {
-                step: 2,
-                icon: SparklesIcon,
-                title: '매칭 받기',
-                description:
-                  'AI가 딱 맞는 여행 동반자를 추천합니다. 여행지, 일정, 취향까지 분석합니다.',
-                gradient: 'from-violet-500 to-purple-500',
-                bgColor: 'bg-violet-100 dark:bg-violet-900/30',
-                textColor: 'text-violet-600 dark:text-violet-400',
-              },
-              {
-                step: 3,
-                icon: ChatBubbleLeftRightIcon,
-                title: '함께 떠나기',
-                description:
-                  '실시간 채팅으로 여행을 계획하세요. 그룹을 만들어 함께 모험을 시작하세요.',
-                gradient: 'from-cyan-500 to-blue-500',
-                bgColor: 'bg-cyan-100 dark:bg-cyan-900/30',
-                textColor: 'text-cyan-600 dark:text-cyan-400',
-              },
-            ].map((item, i) => (
-              <motion.div
-                key={i}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: i * 0.15 }}
-                className="relative"
-              >
-                <div className="bg-white dark:bg-gray-800 rounded-3xl p-8 border border-gray-100 dark:border-gray-700 hover:shadow-xl hover:shadow-gray-200/50 dark:hover:shadow-black/20 transition-all duration-300 hover:-translate-y-1 text-center h-full">
-                  {/* Step Number */}
-                  <div
-                    className={cn(
-                      'inline-flex items-center justify-center w-10 h-10 rounded-full bg-gradient-to-br text-white text-sm font-bold mb-6',
-                      item.gradient
-                    )}
-                  >
-                    {item.step}
-                  </div>
-
-                  {/* Icon */}
-                  <div
-                    className={cn(
-                      'w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-6',
-                      item.bgColor
-                    )}
-                  >
-                    <item.icon className={cn('h-8 w-8', item.textColor)} />
-                  </div>
-
-                  <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-3">
-                    {item.title}
-                  </h3>
-                  <p className="text-gray-600 dark:text-gray-400 text-sm leading-relaxed">
-                    {item.description}
-                  </p>
-                </div>
-
-                {/* Connector Line (between cards) */}
-                {i < 2 && (
-                  <div className="hidden md:block absolute top-1/2 -right-4 w-8 border-t-2 border-dashed border-gray-300 dark:border-gray-600" />
-                )}
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Stats Section */}
-      <section className="relative py-24 overflow-hidden">
-        {/* Background Image */}
-        <div className="absolute inset-0">
-          <img src={STATS_BG} alt="" className="w-full h-full object-cover" loading="lazy" />
-          <div className="absolute inset-0 bg-gray-900/75 backdrop-blur-sm" />
-        </div>
-
-        <div className="container-custom relative z-10">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="text-center mb-16"
-          >
-            <span className="inline-block px-4 py-1.5 bg-white/10 text-white/90 rounded-full text-sm font-semibold mb-4 backdrop-blur">
-              실적
-            </span>
-            <h2 className="text-4xl md:text-5xl font-bold text-white mb-4">숫자로 보는 Fryndo</h2>
-            <p className="text-lg text-white/70 max-w-2xl mx-auto">
-              전 세계 여행자들이 Fryndo와 함께하고 있습니다
-            </p>
-          </motion.div>
-
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-6 max-w-4xl mx-auto">
-            {[
-              { value: '50+', label: '국가', icon: GlobeAltIcon },
-              { value: '10,000+', label: '여행자', icon: UserGroupIcon },
-              { value: '95%', label: '매칭 만족도', icon: SparklesIcon },
-              { value: '24시간', label: '평균 응답', icon: ClockIcon },
-            ].map((stat, i) => (
-              <motion.div
-                key={i}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: i * 0.1 }}
-                className="text-center"
-              >
-                <div className="bg-white/10 backdrop-blur-md rounded-2xl p-6 border border-white/10 hover:bg-white/15 transition-colors">
-                  <stat.icon className="h-8 w-8 text-white/70 mx-auto mb-4" />
-                  <div className="text-3xl md:text-4xl font-bold text-white mb-2">{stat.value}</div>
-                  <div className="text-sm text-white/60 font-medium">{stat.label}</div>
-                </div>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* CTA Section */}
-      <section className="py-24">
-        <div className="container-custom">
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
-            whileInView={{ opacity: 1, scale: 1 }}
-            viewport={{ once: true }}
-            className="relative overflow-hidden rounded-[2.5rem] p-12 md:p-20"
-          >
-            {/* Background Image */}
-            <div className="absolute inset-0">
-              <img src={CTA_BG} alt="" className="w-full h-full object-cover" loading="lazy" />
-              <div className="absolute inset-0 bg-gradient-to-br from-violet-600/85 via-purple-600/85 to-pink-600/85" />
+        <section id="recruitments" className="py-9 sm:py-12" aria-busy={loading}>
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <h2 className="text-xl font-bold tracking-tight">동행 구해요</h2>
+              <p className="mt-2 text-sm text-[#686863]">여행지와 날짜가 맞으면 글을 열어보세요.</p>
             </div>
-
-            <div className="absolute top-0 right-0 w-96 h-96 bg-white/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2" />
-            <div className="absolute bottom-0 left-0 w-72 h-72 bg-pink-400/20 rounded-full blur-3xl translate-y-1/2 -translate-x-1/2" />
-
-            <div className="relative z-10 text-center max-w-3xl mx-auto">
-              <h2 className="text-4xl md:text-6xl font-bold text-white mb-6">
-                여행을 시작할 준비가 되셨나요?
-              </h2>
-              <p className="text-xl text-white/80 mb-10 max-w-xl mx-auto">
-                매일 수천 명의 여행자가 완벽한 동반자를 찾고 있습니다
+            <Link to="/groups" className="text-sm underline underline-offset-4">
+              전체 글 보기
+            </Link>
+          </div>
+          {error !== 'login' && (
+            <>
+              <label htmlFor="recruitment-search" className="sr-only">
+                여행지나 하고 싶은 일로 찾기
+              </label>
+              <input
+                id="recruitment-search"
+                type="search"
+                value={query}
+                onChange={event => setQuery(event.target.value)}
+                placeholder="여행지나 하고 싶은 일로 찾기"
+                className="mt-6 w-full rounded-md border border-black/15 bg-white px-4 py-3 text-sm outline-none focus:border-ink"
+              />
+            </>
+          )}
+          <div className="mt-5 border-y border-black/10">
+            {loading ? (
+              <p role="status" className="py-10 text-sm text-[#686863]">
+                모집글을 불러오고 있습니다.
               </p>
-              <div className="flex flex-col sm:flex-row gap-4 justify-center">
+            ) : error === 'login' ? (
+              <div className="py-10">
+                <h3 className="text-base font-semibold">모집글 목록은 로그인 후 볼 수 있습니다.</h3>
+                <p className="mt-2 text-sm leading-6 text-[#686863]">
+                  공유받은 모집글은 링크로 바로 열어볼 수 있어요.
+                </p>
                 <Link
-                  to="/register"
-                  className="inline-flex items-center justify-center gap-2 px-8 py-4 text-base font-semibold text-violet-600 bg-white rounded-2xl hover:bg-gray-100 transition-all duration-300 hover:shadow-xl hover:-translate-y-1"
+                  to={authLink('/login', '/groups')}
+                  className="mt-5 inline-block rounded-md bg-ink px-5 py-3 text-sm font-semibold text-white"
                 >
-                  무료로 시작하기
-                  <ArrowRightIcon className="h-5 w-5" />
+                  로그인하고 모집글 보기
                 </Link>
-                <button
-                  onClick={startTutorial}
-                  className="inline-flex items-center justify-center gap-2 px-8 py-4 text-base font-semibold text-white bg-white/20 backdrop-blur border border-white/30 rounded-2xl hover:bg-white/30 transition-all duration-300 tutorial-guest-mode-btn"
-                >
-                  둘러보기
+              </div>
+            ) : error ? (
+              <div role="alert" className="py-10">
+                <p className="text-sm text-[#686863]">모집글을 불러오지 못했습니다.</p>
+                <button onClick={load} className="mt-3 text-sm underline underline-offset-4">
+                  다시 불러오기
                 </button>
               </div>
-            </div>
-          </motion.div>
-        </div>
-      </section>
-
-      {/* Footer */}
-      <footer className="py-12 border-t border-gray-200 dark:border-gray-800">
-        <div className="container-custom">
-          <div className="flex flex-col md:flex-row items-center justify-between gap-6">
-            <div className="flex items-center gap-3">
-              <Logo variant="gradient" size="md" />
-              <span className="text-xl font-bold text-gray-900 dark:text-white">Fryndo</span>
-            </div>
-
-            <div className="flex gap-8 text-sm">
-              {footerItems.map(item => (
+            ) : recruitments.length === 0 ? (
+              <div className="py-10 sm:py-12">
+                <h3 className="text-base font-semibold">
+                  {query.trim()
+                    ? '찾는 조건의 모집글이 아직 없네요.'
+                    : '아직 올라온 모집글이 없습니다.'}
+                </h3>
+                <p className="mt-2 max-w-lg text-sm leading-6 text-[#686863]">
+                  {query.trim()
+                    ? '다른 여행지로 찾아보거나 직접 글을 남겨보세요.'
+                    : '처음 모이는 게시판입니다. 여행지와 날짜, 하고 싶은 일을 남기고 함께 갈 사람에게 링크를 보내보세요.'}
+                </p>
                 <Link
-                  key={item.path}
-                  to={item.path}
-                  className="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors"
+                  to="/groups/create"
+                  className="mt-5 inline-block text-sm font-semibold underline underline-offset-4"
                 >
-                  {item.label}
+                  첫 동행 모집글 쓰기
                 </Link>
-              ))}
-            </div>
+              </div>
+            ) : (
+              <ul>
+                {recruitments.map(group => (
+                  <li key={group.id} className="border-b border-black/10 last:border-b-0">
+                    <Link
+                      to={`/groups/${group.id}`}
+                      className="block py-5 transition-colors hover:bg-white sm:flex sm:items-center sm:justify-between sm:gap-8"
+                    >
+                      <div className="min-w-0">
+                        <p className="text-xs font-medium text-[#686863]">
+                          {group.destination} · {dateLabel(group.startDate)}
+                          {group.startDate.getTime() !== group.endDate.getTime()
+                            ? ` – ${dateLabel(group.endDate)}`
+                            : ''}
+                        </p>
+                        <h3 className="mt-2 truncate text-base font-semibold">{group.name}</h3>
+                        <p className="mt-2 truncate text-sm text-[#686863]">{group.description}</p>
+                      </div>
+                      <p className="mt-3 shrink-0 text-xs text-[#686863] sm:mt-0">
+                        {group.currentMembers}/{group.maxMembers}명 참여
+                      </p>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </section>
 
-            <div className="text-sm text-gray-500 dark:text-gray-500">&copy; 2026 Fryndo</div>
+        <section className="grid gap-6 border-t border-black/10 py-9 sm:grid-cols-2 sm:gap-12">
+          <div>
+            <h2 className="text-base font-semibold">모집글에는 이렇게 적어주세요</h2>
+            <p className="mt-3 text-sm leading-7 text-[#686863]">
+              어디서, 언제, 무엇을 함께할지 적어주세요.
+              <br />
+              만날 장소와 예상 비용도 있으면 좋습니다.
+              <br />
+              글을 올린 뒤 링크를 공유할 수 있습니다.
+            </p>
+          </div>
+          <div>
+            <h2 className="text-base font-semibold">만나기 전에</h2>
+            <p className="mt-3 text-sm leading-7 text-[#686863]">
+              처음 만나는 사람과는 공공장소에서 약속하세요.
+              <br />
+              비용은 미리 이야기하고 선입금 요청에는 주의하세요.
+              <br />만 18세 이상 이용할 수 있습니다.
+            </p>
+          </div>
+        </section>
+      </main>
+
+      <footer className="border-t border-black/10 bg-white">
+        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-5 px-5 py-7 text-xs text-[#686863] sm:px-8">
+          <p>
+            두리메이트 ·{' '}
+            <Link to="/business" className="underline">
+              제휴·광고 문의
+            </Link>
+          </p>
+          <div className="flex flex-wrap gap-5">
+            <Link to="/about">소개</Link>
+            <Link to="/legal">약관·개인정보</Link>
+            <Link to="/account-deletion">계정 삭제</Link>
+            <Link to="/tester">안드로이드 테스트 참여</Link>
           </div>
         </div>
       </footer>

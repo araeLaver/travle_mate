@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import javax.sql.DataSource;
 import java.sql.Connection;
+import java.sql.Statement;
 import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.Map;
@@ -26,7 +27,7 @@ public class HealthController {
         Map<String, Object> health = new HashMap<>();
         health.put("status", "UP");
         health.put("timestamp", LocalDateTime.now().toString());
-        health.put("service", "Fryndo API");
+        health.put("service", "Doorimate API");
         health.put("version", "1.0.0");
         
         // Check database connection
@@ -52,5 +53,22 @@ public class HealthController {
     @GetMapping("/live")
     public ResponseEntity<String> liveness() {
         return ResponseEntity.ok("OK");
+    }
+
+    /** 인증 요청 전에 연결 획득뿐 아니라 실제 DB 왕복까지 확인한다. */
+    @GetMapping("/ready")
+    public ResponseEntity<String> readiness() {
+        try (Connection connection = dataSource.getConnection();
+             Statement statement = connection.createStatement()) {
+            statement.setQueryTimeout(3);
+            try (var result = statement.executeQuery("SELECT 1")) {
+                if (result.next() && result.getInt(1) == 1) {
+                    return ResponseEntity.ok("OK");
+                }
+            }
+        } catch (Exception exception) {
+            log.warn("Authentication readiness DB check failed: {}", exception.getClass().getSimpleName());
+        }
+        return ResponseEntity.status(503).body("NOT_READY");
     }
 }
