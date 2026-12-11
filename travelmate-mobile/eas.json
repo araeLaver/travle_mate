@@ -41,7 +41,8 @@
       "distribution": "store",
       "autoIncrement": true,
       "ios": {
-        "resourceClass": "m-medium"
+        "resourceClass": "m-medium",
+        "credentialsSource": "local"
       },
       "android": {
         "buildType": "app-bundle"
@@ -60,7 +61,10 @@
       "ios": {
         "appleId": "kdowndan@gmail.com",
         "ascAppId": "6845551739",
-        "appleTeamId": "4WDYTV39Z9"
+        "appleTeamId": "4WDYTV39Z9",
+        "ascApiKeyPath": "./AuthKey_8MBZ3T7M3V.p8",
+        "ascApiKeyIssuerId": "01cfdfe0-1bb8-4ba8-a319-0aadaf10068c",
+        "ascApiKeyId": "8MBZ3T7M3V"
       },
       "android": {
         "serviceAccountKeyPath": "./google-play-service-account.json",
