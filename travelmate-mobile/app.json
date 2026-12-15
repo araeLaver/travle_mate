@@ -28,9 +28,9 @@
         "applinks:doorimate.com"
       ],
       "infoPlist": {
-        "NSLocationWhenInUseUsageDescription": "두리메이트는 주변 여행지 및 동행자를 찾기 위해 위치 정보가 필요합니다.",
-        "NSCameraUsageDescription": "두리메이트는 프로필 사진을 촬영하기 위해 카메라 접근이 필요합니다.",
-        "NSPhotoLibraryUsageDescription": "두리메이트는 프로필 사진을 선택하기 위해 사진 라이브러리 접근이 필요합니다.",
+        "NSLocationWhenInUseUsageDescription": "두리메이트는 주변 주말 퀘스트 스팟 안내 및 남한산성 등 실제 방문 장소의 GPS 도착 인증을 위해 위치 정보가 필요합니다.",
+        "NSCameraUsageDescription": "두리메이트는 프로필 사진 촬영 및 방문 장소 인증 사진 업로드를 위해 카메라 접근이 필요합니다.",
+        "NSPhotoLibraryUsageDescription": "두리메이트는 프로필 사진 변경 및 여행·방문 후기 사진 첨부를 위해 사진 라이브러리 접근이 필요합니다.",
         "UIBackgroundModes": [
           "remote-notification"
         ],
@@ -94,6 +94,9 @@
       [
         "expo-location",
         {
+          "locationWhenInUsePermission": "두리메이트는 주변 주말 퀘스트 스팟 안내 및 남한산성 등 실제 방문 장소의 GPS 도착 인증을 위해 위치 정보가 필요합니다.",
+          "locationAlwaysAndWhenInUsePermission": false,
+          "locationAlwaysPermission": false,
           "isIosBackgroundLocationEnabled": false,
           "isAndroidBackgroundLocationEnabled": false
         }
@@ -112,20 +115,23 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "두리메이트는 프로필 사진 촬영 및 장소 인증을 위해 카메라 접근이 필요합니다."
+          "cameraPermission": "두리메이트는 프로필 사진 촬영 및 방문 장소 인증 사진 업로드를 위해 카메라 접근이 필요합니다.",
+          "microphonePermission": false,
+          "recordAudioAndroid": false
         }
       ],
       [
         "expo-image-picker",
         {
-          "photosPermission": "두리메이트는 프로필 사진을 갤러리에서 선택하기 위해 사진 접근이 필요합니다.",
-          "cameraPermission": "두리메이트는 프로필 사진을 촬영하기 위해 카메라 접근이 필요합니다."
+          "photosPermission": "두리메이트는 프로필 사진 변경 및 여행·방문 후기 사진 첨부를 위해 사진 라이브러리 접근이 필요합니다.",
+          "cameraPermission": "두리메이트는 프로필 사진 촬영 및 방문 장소 인증 사진 업로드를 위해 카메라 접근이 필요합니다.",
+          "microphonePermission": false
         }
       ],
       [
         "expo-local-authentication",
         {
-          "faceIDPermission": "두리메이트는 빠른 로그인을 위해 Face ID를 사용합니다."
+          "faceIDPermission": "두리메이트는 빠른 계정 로그인을 위해 Face ID 생체 인증을 사용합니다."
         }
       ],
       [
