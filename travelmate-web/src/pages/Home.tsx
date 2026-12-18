@@ -144,6 +144,71 @@ const Home: React.FC = () => {
               </p>
             </div>
           </div>
+
+          <div
+            aria-label="모바일 앱 다운로드"
+            className="mt-8 flex flex-col justify-between gap-6 rounded-2xl border border-black/10 bg-white p-6 sm:flex-row sm:items-center"
+          >
+            <div className="max-w-lg">
+              <p className="text-xs font-bold text-primary-600">MOBILE APP · iOS &amp; ANDROID</p>
+              <h2 className="mt-1.5 text-lg font-bold tracking-tight">
+                현장 GPS 인증과 카카오맵 길찾기는 앱에서 더 편해요
+              </h2>
+              <p className="mt-2 text-xs leading-5 text-[#686863]">
+                주말 퀘스트를 고른 뒤 현장에 도착하면 원탭 GPS 방문 인증으로 배지를 모으고, 실제
+                방문자 리뷰를 바로 남길 수 있습니다.
+              </p>
+              <div className="mt-4 flex flex-wrap items-center gap-3">
+                <a
+                  href="https://apps.apple.com/kr/app/id6845551739"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => trackEvent('app_download_clicked', { platform: 'ios' })}
+                  className="inline-flex items-center gap-2 rounded-lg bg-ink px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#303032]"
+                >
+                  <svg className="h-4 w-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.96 6.32c.67-.81 1.12-1.94 1-3.07-.96.04-2.13.64-2.82 1.45-.61.71-1.15 1.86-1 2.96 1.07.08 2.15-.53 2.82-1.34" />
+                  </svg>
+                  App Store
+                </a>
+                <a
+                  href="https://play.google.com/store/apps/details?id=com.doorimate.app"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => trackEvent('app_download_clicked', { platform: 'android' })}
+                  className="inline-flex items-center gap-2 rounded-lg border border-black/20 bg-[#faf9f6] px-4 py-2.5 text-xs font-semibold text-ink transition-colors hover:bg-sand-100"
+                >
+                  <svg className="h-4 w-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M3.61 1.814L13.793 12 3.61 22.186a1.48 1.48 0 0 1-.61-1.2V3.014c0-.49.24-.926.61-1.2zm11.27 11.27l2.684 2.684-11.2 6.386 8.516-9.07zm3.835-1.98l2.065 1.178c.83.473.83 1.663 0 2.136l-2.065 1.178-2.99-2.99 2.99-2.992v1.49zm-12.35-9.26l11.2 6.386-2.684 2.684-8.516-9.07z" />
+                  </svg>
+                  Google Play
+                </a>
+                <a
+                  href="https://play.google.com/apps/testing/com.doorimate.app"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => trackEvent('app_download_clicked', { platform: 'android_beta' })}
+                  className="text-xs font-medium text-[#686863] underline underline-offset-4 hover:text-ink"
+                >
+                  Android 베타 참여
+                </a>
+              </div>
+            </div>
+
+            <div className="hidden shrink-0 flex-col items-center rounded-xl border border-black/10 bg-[#faf9f6] p-3 sm:flex">
+              <img
+                src="https://api.qrserver.com/v1/create-qr-code/?size=128x128&data=https%3A%2F%2Fdoorimate.co.kr%2Fquests"
+                alt="두리메이트 모바일 퀘스트 QR 코드"
+                width={96}
+                height={96}
+                loading="lazy"
+                className="rounded-md bg-white p-1"
+              />
+              <span className="mt-2 text-[11px] font-medium text-[#686863]">
+                폰으로 스캔해 바로 시작
+              </span>
+            </div>
+          </div>
         </section>
 
         <section id="recruitments" className="py-9 sm:py-12" aria-busy={loading}>
