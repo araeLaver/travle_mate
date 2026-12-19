@@ -301,12 +301,12 @@ spring:
     driver-class-name: org.postgresql.Driver
     hikari:
       maximum-pool-size: 3
-      minimum-idle: 0
-      idle-timeout: 120000
+      minimum-idle: 1
+      idle-timeout: 300000
       connection-timeout: 30000
-      # 무료 DB가 유휴 커넥션을 끊고 컴퓨트 쿼터를 아끼도록 minimum-idle: 0 유지
-      max-lifetime: 240000
-      keepalive-time: 60000
+      # 최소 1개 유휴 커넥션을 유지해 첫 로그인/프로필 요청 시 TLS 재연결 지연 방지
+      max-lifetime: 540000
+      keepalive-time: 120000
       validation-timeout: 5000
       data-source-properties:
         socketTimeout: 30
