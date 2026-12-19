@@ -1,0 +1,27 @@
+{
+  "path": "/dashboard",
+  "requests": [
+    {
+      "path": "/api/health/live",
+      "status": 200,
+      "ms": 538
+    },
+    {
+      "path": "/api/auth/login",
+      "status": 200,
+      "ms": 10513
+    },
+    {
+      "path": "/api/notifications/unread/count",
+      "status": 200,
+      "ms": 4524
+    },
+    {
+      "path": "/api/notifications/unread/count",
+      "status": 200,
+      "ms": 841
+    }
+  ],
+  "loggedIn": true,
+  "deployment": "68b5b850-d121-4ffd-901d-70ee01b2e799"
+}

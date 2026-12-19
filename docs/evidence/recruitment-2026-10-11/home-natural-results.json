@@ -1,0 +1,12 @@
+[
+  {
+    "viewport": "mobile",
+    "status": "PASS",
+    "recruitmentState": "populated"
+  },
+  {
+    "viewport": "desktop",
+    "status": "PASS",
+    "recruitmentState": "populated"
+  }
+]

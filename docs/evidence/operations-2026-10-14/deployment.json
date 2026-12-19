@@ -1,0 +1,12 @@
+{
+  "backendDeployment": "d087a4ca-3528-4e91-8ada-fbb8e1807253",
+  "frontendDeployment": "https://fryndo-i1d46v600-araelavers-projects.vercel.app",
+  "domain": "https://doorimate.co.kr",
+  "backendTestsPassed": 57,
+  "webTestsPassed": 628,
+  "webTestsSkipped": 1,
+  "paymentsEnabled": false,
+  "inquiryDelivery": "mailto; user sends from their email app; no inquiry stored on server",
+  "actualAcquisitionOrRevenueValidated": false,
+  "chatRegressionTestsPassed": 11
+}

@@ -2,7 +2,7 @@
  * Location Detail Screen for TravelMate Mobile
  */
 
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { useEffect, useState, useCallback, useMemo } from 'react';
 import {
   View,
   Text,
@@ -13,13 +13,19 @@ import {
   Alert,
   ActivityIndicator,
   Linking,
+  Platform,
   Share,
+  TextInput,
 } from 'react-native';
 import { RouteProp } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../navigation/AppNavigator';
-import { nftService, CollectibleLocation } from '../services/nftService';
+import { nftService, CollectibleLocation, LocationReviewItem } from '../services/nftService';
 import * as Location from 'expo-location';
+import { getDeviceLocation } from '../lib/deviceLocation';
+import { useTheme } from '../contexts/ThemeContext';
+import { ThemePalette, fonts, type, spacing, radii, rarityColorFor } from '../theme';
+import Icon from '../components/icons/Icon';
 
 type LocationDetailScreenRouteProp = RouteProp<RootStackParamList, 'LocationDetail'>;
 type LocationDetailScreenNavigationProp = NativeStackNavigationProp<
@@ -33,16 +39,27 @@ interface Props {
 }
 
 const LocationDetailScreen: React.FC<Props> = ({ route, navigation }) => {
+  const { palette } = useTheme();
+  const styles = useMemo(() => createStyles(palette), [palette]);
   const { locationId } = route.params;
   const [location, setLocation] = useState<CollectibleLocation | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isCollecting, setIsCollecting] = useState(false);
+  const [isRefreshingLocation, setIsRefreshingLocation] = useState(false);
   const [userLocation, setUserLocation] = useState<{
     latitude: number;
     longitude: number;
+    accuracy?: number | null;
+    speed?: number | null;
+    altitude?: number | null;
+    mocked?: boolean;
   } | null>(null);
   const [distance, setDistance] = useState<number | null>(null);
   const [isCollected, setIsCollected] = useState(false);
+  const [reviews, setReviews] = useState<LocationReviewItem[]>([]);
+  const [reviewRating, setReviewRating] = useState(5);
+  const [reviewComment, setReviewComment] = useState('');
+  const [isSubmittingReview, setIsSubmittingReview] = useState(false);
 
   const calculateDistance = useCallback(
     (lat1: number, lon1: number, lat2: number, lon2: number): number => {
@@ -61,27 +78,61 @@ const LocationDetailScreen: React.FC<Props> = ({ route, navigation }) => {
     []
   );
 
+  const refreshUserLocation = useCallback(
+    async (target?: { latitude: number; longitude: number }) => {
+      const targetCoords = target ?? location;
+      setIsRefreshingLocation(true);
+      try {
+        const { status } = await Location.requestForegroundPermissionsAsync();
+        if (status !== 'granted') {
+          return;
+        }
+        const currentLocation = await getDeviceLocation();
+        if (currentLocation) {
+          const { latitude, longitude, accuracy, speed, altitude } = currentLocation.coords;
+          setUserLocation({
+            latitude,
+            longitude,
+            accuracy,
+            speed,
+            altitude,
+            mocked: Boolean(currentLocation.mocked),
+          });
+
+          if (targetCoords) {
+            const dist = calculateDistance(
+              latitude,
+              longitude,
+              targetCoords.latitude,
+              targetCoords.longitude
+            );
+            setDistance(dist);
+          }
+        }
+      } finally {
+        setIsRefreshingLocation(false);
+      }
+    },
+    [calculateDistance, location]
+  );
+
   useEffect(() => {
     const fetchData = async () => {
       try {
         const locationData = await nftService.getLocationDetails(locationId);
         setLocation(locationData);
-
-        // Get user location for distance calculation
-        const { status } = await Location.requestForegroundPermissionsAsync();
-        if (status === 'granted') {
-          const currentLocation = await Location.getCurrentPositionAsync({});
-          const { latitude, longitude } = currentLocation.coords;
-          setUserLocation({ latitude, longitude });
-
-          const dist = calculateDistance(
-            latitude,
-            longitude,
-            locationData.latitude,
-            locationData.longitude
-          );
-          setDistance(dist);
+        if (locationData.isCollected) {
+          setIsCollected(true);
         }
+        nftService
+          .getLocationReviews(locationId)
+          .then(setReviews)
+          .catch(() => {});
+
+        await refreshUserLocation({
+          latitude: locationData.latitude,
+          longitude: locationData.longitude,
+        });
       } catch (error: any) {
         Alert.alert('오류', error.message || '장소 정보를 불러오는데 실패했습니다.');
         navigation.goBack();
@@ -98,23 +149,51 @@ const LocationDetailScreen: React.FC<Props> = ({ route, navigation }) => {
 
     setIsCollecting(true);
     try {
+      const freshLocation = await getDeviceLocation().catch(() => null);
+      const lat = freshLocation?.coords.latitude ?? userLocation.latitude;
+      const lng = freshLocation?.coords.longitude ?? userLocation.longitude;
+      const accuracy = freshLocation?.coords.accuracy ?? userLocation.accuracy;
+      const speed = freshLocation?.coords.speed ?? userLocation.speed;
+      const altitude = freshLocation?.coords.altitude ?? userLocation.altitude;
+      const mocked = freshLocation ? Boolean(freshLocation.mocked) : Boolean(userLocation.mocked);
+
       const response = await nftService.collectNft({
         locationId: location.id,
-        latitude: userLocation.latitude,
-        longitude: userLocation.longitude,
+        latitude: lat,
+        longitude: lng,
+        gpsAccuracy: typeof accuracy === 'number' ? accuracy : undefined,
+        isMockLocation: mocked,
+        speedMps: typeof speed === 'number' && speed >= 0 ? speed : undefined,
+        altitude: typeof altitude === 'number' ? altitude : undefined,
+        provider: Platform.OS === 'android' ? 'fused' : 'corelocation',
       });
 
       if (response.success) {
         setIsCollected(true);
         Alert.alert(
-          '수집 성공!',
-          `${location.name}을(를) 수집했습니다!\n+${response.pointsEarned} 포인트`
+          '방문 인증 완료!',
+          `${location.name} 배지를 획득했습니다!\n+${response.pointsEarned} 포인트가 적립되었어요. 아래에서 첫 방문 후기도 남겨보세요.`
         );
       } else {
-        Alert.alert('수집 실패', response.message);
+        Alert.alert(
+          '방문 인증 안내',
+          `${response.message}\n\n실외로 이동한 뒤 '내 위치 새로고침'을 누르고 다시 시도해보세요.`,
+          [
+            { text: '내 위치 새로고침', onPress: () => void refreshUserLocation() },
+            { text: '카카오맵 길찾기', onPress: handleOpenMaps },
+            { text: '확인', style: 'cancel' },
+          ]
+        );
       }
     } catch (error: any) {
-      Alert.alert('오류', error.message || '수집에 실패했습니다.');
+      Alert.alert(
+        '방문 인증 실패',
+        `${error.message || '위치 인증에 실패했습니다.'}\n\n잠시 후 내 위치를 새로고침하고 다시 시도해주세요.`,
+        [
+          { text: '내 위치 새로고침', onPress: () => void refreshUserLocation() },
+          { text: '확인', style: 'cancel' },
+        ]
+      );
     } finally {
       setIsCollecting(false);
     }
@@ -123,8 +202,10 @@ const LocationDetailScreen: React.FC<Props> = ({ route, navigation }) => {
   const handleOpenMaps = () => {
     if (!location) return;
 
-    const url = `https://www.google.com/maps/search/?api=1&query=${location.latitude},${location.longitude}`;
-    Linking.openURL(url);
+    const kakaoUrl = `https://map.kakao.com/link/to/${encodeURIComponent(location.name)},${location.latitude},${location.longitude}`;
+    Linking.openURL(kakaoUrl).catch(() => {
+      Alert.alert('안내', '지도 앱을 열 수 없습니다.');
+    });
   };
 
   const handleShare = async () => {
@@ -133,23 +214,43 @@ const LocationDetailScreen: React.FC<Props> = ({ route, navigation }) => {
     try {
       await Share.share({
         title: location.name,
-        message: `Fryndo에서 ${location.name}을(를) 확인해보세요! 🗺️\n${location.description}`,
+        message: `두리메이트에서 ${location.name}을(를) 확인해보세요! 🗺️\n${location.description}`,
       });
     } catch (error) {
       console.log('Share error:', error);
     }
   };
 
+  const handleSubmitReview = async () => {
+    if (!location || isSubmittingReview) return;
+    const trimmed = reviewComment.trim();
+    if (!trimmed) {
+      Alert.alert('안내', '방문 후기 내용을 입력해주세요.');
+      return;
+    }
+    setIsSubmittingReview(true);
+    try {
+      const created = await nftService.createLocationReview(location.id, reviewRating, trimmed);
+      setReviews(prev => [created, ...prev]);
+      setReviewComment('');
+      Alert.alert('등록 완료', '인증 방문자 리뷰가 등록되었습니다!');
+    } catch (error: any) {
+      Alert.alert('등록 실패', error?.message || '방문 인증을 완료한 장소에만 리뷰를 남길 수 있습니다.');
+    } finally {
+      setIsSubmittingReview(false);
+    }
+  };
+
   if (isLoading || !location) {
     return (
       <View style={styles.loadingContainer}>
-        <ActivityIndicator size="large" color="#3B82F6" />
+        <ActivityIndicator size="large" color={palette.primary} />
         <Text style={styles.loadingText}>장소 정보를 불러오는 중...</Text>
       </View>
     );
   }
 
-  const rarityColor = nftService.getRarityColor(location.rarity);
+  const badgeColor = rarityColorFor(palette, location.rarity);
   const isWithinRange =
     distance !== null && distance * 1000 <= location.collectRadius;
 
@@ -164,52 +265,58 @@ const LocationDetailScreen: React.FC<Props> = ({ route, navigation }) => {
         </View>
       )}
 
-      {/* Content */}
+      {/* Content sheet overlapping hero */}
       <View style={styles.content}>
         {/* Title Section */}
         <View style={styles.titleSection}>
-          <Text style={styles.title}>{location.name}</Text>
-          <View style={[styles.rarityBadge, { backgroundColor: rarityColor }]}>
+          <View style={[styles.rarityBadge, { backgroundColor: badgeColor }]}>
             <Text style={styles.rarityText}>
               {nftService.getRarityLabel(location.rarity)}
             </Text>
           </View>
+          <Text style={styles.title}>{location.name}</Text>
         </View>
 
         {/* Location Info */}
         <View style={styles.locationInfo}>
-          <Text style={styles.locationText}>
-            📍 {location.region}, {location.country}
-          </Text>
-          <Text style={styles.categoryText}>🏷️ {location.category}</Text>
+          <View style={styles.metaItem}>
+            <Icon name="pin" size={14} color={palette.textTertiary} />
+            <Text style={styles.locationText}>
+              {location.region}, {location.country}
+            </Text>
+          </View>
+          <View style={styles.metaItem}>
+            <Icon name="grid" size={14} color={palette.textTertiary} />
+            <Text style={styles.categoryText}>{location.category}</Text>
+          </View>
         </View>
 
         {/* Description */}
         <Text style={styles.description}>{location.description}</Text>
 
-        {/* Details Card */}
-        <View style={styles.detailsCard}>
-          <View style={styles.detailRow}>
-            <Text style={styles.detailLabel}>수집 반경</Text>
-            <Text style={styles.detailValue}>{location.collectRadius}m</Text>
+        {/* Stat tiles */}
+        <View style={styles.statsRow}>
+          <View style={styles.statTile}>
+            <Text style={styles.statValue}>{location.collectRadius}m</Text>
+            <Text style={styles.statLabel}>수집 반경</Text>
           </View>
-          <View style={styles.detailRow}>
-            <Text style={styles.detailLabel}>보상 포인트</Text>
-            <Text style={styles.detailValue}>+{location.pointReward}</Text>
+          <View style={styles.statTile}>
+            <Text style={styles.statValue}>+{location.pointReward}</Text>
+            <Text style={styles.statLabel}>보상 포인트</Text>
           </View>
           {distance !== null && (
-            <View style={styles.detailRow}>
-              <Text style={styles.detailLabel}>현재 거리</Text>
+            <View style={styles.statTile}>
               <Text
                 style={[
-                  styles.detailValue,
-                  isWithinRange && styles.detailValueSuccess,
+                  styles.statValue,
+                  isWithinRange && styles.statValueSuccess,
                 ]}
               >
                 {distance < 1
                   ? `${Math.round(distance * 1000)}m`
                   : `${distance.toFixed(1)}km`}
               </Text>
+              <Text style={styles.statLabel}>현재 거리</Text>
             </View>
           )}
         </View>
@@ -220,19 +327,42 @@ const LocationDetailScreen: React.FC<Props> = ({ route, navigation }) => {
             style={styles.secondaryButton}
             onPress={handleOpenMaps}
           >
-            <Text style={styles.secondaryButtonText}>지도에서 보기</Text>
+            <Icon name="nav" size={16} color={palette.ink} />
+            <Text style={styles.secondaryButtonText}>카카오맵 길찾기</Text>
           </TouchableOpacity>
 
           <TouchableOpacity style={styles.secondaryButton} onPress={handleShare}>
+            <Icon name="share" size={16} color={palette.ink} />
             <Text style={styles.secondaryButtonText}>공유하기</Text>
           </TouchableOpacity>
         </View>
 
+        {/* Live GPS accuracy & refresh bar */}
+        {!isCollected && (
+          <View style={styles.gpsStatusBar}>
+            <Text style={styles.gpsStatusText}>
+              {userLocation?.accuracy != null
+                ? `현재 GPS 정확도: 약 ±${Math.round(userLocation.accuracy)}m`
+                : 'GPS 위치 신호를 확인 중입니다'}
+            </Text>
+            <TouchableOpacity
+              style={styles.gpsRefreshBtn}
+              onPress={() => void refreshUserLocation()}
+              disabled={isRefreshingLocation}
+            >
+              <Text style={styles.gpsRefreshText}>
+                {isRefreshingLocation ? '갱신 중...' : '내 위치 새로고침'}
+              </Text>
+            </TouchableOpacity>
+          </View>
+        )}
+
         {/* Collect Section */}
         {isCollected ? (
           <View style={styles.collectedBanner}>
+            <Icon name="check" size={18} color={palette.primary} />
             <Text style={styles.collectedBannerText}>
-              ✅ 이미 수집한 장소입니다
+              이미 수집한 장소입니다
             </Text>
           </View>
         ) : !userLocation ? (
@@ -258,168 +388,363 @@ const LocationDetailScreen: React.FC<Props> = ({ route, navigation }) => {
             disabled={isCollecting}
           >
             {isCollecting ? (
-              <ActivityIndicator color="#fff" />
+              <ActivityIndicator color={palette.onPrimary} />
             ) : (
-              <Text style={styles.collectButtonText}>NFT 수집하기</Text>
+              <Text style={styles.collectButtonText}>방문 인증하고 배지 받기</Text>
             )}
           </TouchableOpacity>
         )}
+
+        {/* Verified Visitor Reviews Section */}
+        <View style={styles.reviewSection}>
+          <Text style={styles.reviewSectionTitle}>인증 방문자 리뷰 ({reviews.length})</Text>
+          <Text style={styles.reviewSectionSub}>
+            실제 GPS 방문 인증을 마친 사용자만 후기를 남길 수 있어요.
+          </Text>
+
+          {isCollected && (
+            <View style={styles.reviewForm}>
+              <View style={styles.starRow}>
+                {[1, 2, 3, 4, 5].map(star => (
+                  <TouchableOpacity key={star} onPress={() => setReviewRating(star)}>
+                    <Text
+                      style={[
+                        styles.starText,
+                        star <= reviewRating ? styles.starActive : styles.starInactive,
+                      ]}
+                    >
+                      ★
+                    </Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+              <TextInput
+                style={styles.reviewInput}
+                placeholder="직접 다녀온 솔직한 한 줄 후기를 남겨보세요"
+                placeholderTextColor={palette.placeholder}
+                value={reviewComment}
+                onChangeText={setReviewComment}
+                multiline
+                maxLength={500}
+              />
+              <TouchableOpacity
+                style={[styles.reviewSubmitBtn, isSubmittingReview && styles.collectButtonDisabled]}
+                onPress={handleSubmitReview}
+                disabled={isSubmittingReview}
+              >
+                <Text style={styles.reviewSubmitText}>
+                  {isSubmittingReview ? '등록 중...' : '인증 리뷰 남기기'}
+                </Text>
+              </TouchableOpacity>
+            </View>
+          )}
+
+          {reviews.length === 0 ? (
+            <Text style={styles.emptyReviewText}>
+              아직 등록된 방문 리뷰가 없습니다. 첫 번째 인증 방문자가 되어보세요!
+            </Text>
+          ) : (
+            reviews.map(review => (
+              <View key={review.id} style={styles.reviewCard}>
+                <View style={styles.reviewHeader}>
+                  <Text style={styles.reviewerName}>{review.reviewer?.nickname || '방문자'}</Text>
+                  <Text style={styles.reviewStars}>
+                    {'★'.repeat(review.rating)}
+                    {'☆'.repeat(Math.max(0, 5 - review.rating))}
+                  </Text>
+                </View>
+                <Text style={styles.reviewComment}>{review.comment}</Text>
+              </View>
+            ))
+          )}
+        </View>
       </View>
     </ScrollView>
   );
 };
 
-const styles = StyleSheet.create({
+const createStyles = (palette: ThemePalette) =>
+  StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#fff',
+    backgroundColor: palette.background,
   },
   loadingContainer: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#fff',
+    backgroundColor: palette.background,
   },
   loadingText: {
-    marginTop: 16,
-    fontSize: 16,
-    color: '#6B7280',
+    marginTop: spacing.lg,
+    ...type.body,
+    color: palette.textTertiary,
   },
   heroImage: {
     width: '100%',
-    height: 250,
+    height: 320,
   },
   heroImagePlaceholder: {
-    backgroundColor: '#E5E7EB',
+    backgroundColor: palette.surfaceAlt,
     justifyContent: 'center',
     alignItems: 'center',
   },
   placeholderText: {
     fontSize: 64,
-    color: '#9CA3AF',
+    fontFamily: fonts.display,
+    color: palette.textMuted,
   },
   content: {
-    padding: 24,
+    backgroundColor: palette.background,
+    borderTopLeftRadius: 28,
+    borderTopRightRadius: 28,
+    marginTop: -28,
+    paddingTop: spacing.xxl,
+    paddingHorizontal: spacing.screenH,
+    paddingBottom: spacing.xxl,
   },
   titleSection: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'flex-start',
-    marginBottom: 12,
-  },
-  title: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    color: '#111827',
-    flex: 1,
-    marginRight: 12,
+    marginBottom: spacing.md,
   },
   rarityBadge: {
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 8,
+    alignSelf: 'flex-start',
+    height: 24,
+    justifyContent: 'center',
+    paddingHorizontal: 10,
+    borderRadius: radii.badge,
+    marginBottom: spacing.sm,
   },
   rarityText: {
-    fontSize: 14,
-    color: '#fff',
-    fontWeight: '600',
+    ...type.badge,
+    color: palette.background,
+  },
+  title: {
+    fontSize: 23,
+    fontFamily: fonts.extrabold,
+    letterSpacing: -0.46,
+    color: palette.ink,
   },
   locationInfo: {
     flexDirection: 'row',
-    gap: 16,
-    marginBottom: 16,
+    gap: spacing.lg,
+    marginBottom: spacing.lg,
+  },
+  metaItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
   },
   locationText: {
-    fontSize: 14,
-    color: '#6B7280',
+    ...type.bodySmall,
+    color: palette.textTertiary,
   },
   categoryText: {
-    fontSize: 14,
-    color: '#6B7280',
+    ...type.bodySmall,
+    color: palette.textTertiary,
   },
   description: {
-    fontSize: 16,
-    color: '#374151',
-    lineHeight: 24,
-    marginBottom: 24,
+    fontSize: 14,
+    fontFamily: fonts.medium,
+    color: palette.textSecondary,
+    lineHeight: 22,
+    marginBottom: spacing.xxl,
   },
-  detailsCard: {
-    backgroundColor: '#F9FAFB',
-    borderRadius: 12,
-    padding: 16,
-    gap: 12,
-    marginBottom: 24,
-  },
-  detailRow: {
+  statsRow: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
+    gap: spacing.sm,
+    marginBottom: spacing.xxl,
   },
-  detailLabel: {
-    fontSize: 14,
-    color: '#6B7280',
+  statTile: {
+    flex: 1,
+    backgroundColor: palette.surface,
+    borderRadius: radii.iconButton,
+    padding: 11,
+    alignItems: 'center',
+    gap: 3,
   },
-  detailValue: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#111827',
+  statValue: {
+    fontSize: 15,
+    fontFamily: fonts.extrabold,
+    color: palette.ink,
   },
-  detailValueSuccess: {
-    color: '#059669',
+  statValueSuccess: {
+    color: palette.primary,
+  },
+  statLabel: {
+    fontSize: 10,
+    fontFamily: fonts.bold,
+    color: palette.textMuted,
   },
   actionButtons: {
     flexDirection: 'row',
-    gap: 12,
-    marginBottom: 16,
+    gap: spacing.md,
+    marginBottom: spacing.lg,
   },
   secondaryButton: {
     flex: 1,
-    borderWidth: 1,
-    borderColor: '#E5E7EB',
-    borderRadius: 12,
-    paddingVertical: 14,
+    flexDirection: 'row',
+    height: 50,
+    backgroundColor: palette.surfaceAlt,
+    borderRadius: radii.button,
     alignItems: 'center',
+    justifyContent: 'center',
+    gap: 7,
   },
   secondaryButtonText: {
     fontSize: 14,
-    fontWeight: '500',
-    color: '#374151',
+    fontFamily: fonts.bold,
+    color: palette.ink,
   },
   collectButton: {
-    backgroundColor: '#3B82F6',
-    borderRadius: 12,
-    paddingVertical: 16,
+    height: 54,
+    backgroundColor: palette.primary,
+    borderRadius: radii.button,
+    justifyContent: 'center',
     alignItems: 'center',
   },
   collectButtonDisabled: {
     opacity: 0.7,
   },
   collectButtonText: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#fff',
+    ...type.button,
+    color: palette.onPrimary,
   },
   collectedBanner: {
-    backgroundColor: '#D1FAE5',
-    borderRadius: 12,
-    paddingVertical: 16,
+    flexDirection: 'row',
+    backgroundColor: palette.primarySoft,
+    borderRadius: radii.button,
+    paddingVertical: spacing.lg,
     alignItems: 'center',
+    justifyContent: 'center',
+    gap: spacing.sm,
   },
   collectedBannerText: {
-    fontSize: 16,
-    fontWeight: '500',
-    color: '#059669',
+    ...type.cardTitle,
+    color: palette.primary,
   },
   warningBanner: {
-    backgroundColor: '#FEF3C7',
-    borderRadius: 12,
-    paddingVertical: 16,
+    backgroundColor: palette.warningBg,
+    borderRadius: radii.button,
+    paddingVertical: spacing.lg,
     alignItems: 'center',
   },
   warningText: {
-    fontSize: 14,
-    fontWeight: '500',
-    color: '#D97706',
+    ...type.bodySmall,
+    color: palette.warningText,
     textAlign: 'center',
+    lineHeight: 20,
+  },
+  gpsStatusBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    backgroundColor: palette.surface,
+    borderRadius: radii.input,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+    marginBottom: spacing.md,
+  },
+  gpsStatusText: {
+    ...type.caption,
+    color: palette.textSecondary,
+  },
+  gpsRefreshBtn: {
+    paddingHorizontal: spacing.sm,
+    paddingVertical: 5,
+    borderRadius: radii.chip,
+    backgroundColor: palette.primarySoft,
+  },
+  gpsRefreshText: {
+    ...type.caption,
+    fontFamily: fonts.bold,
+    color: palette.primary,
+  },
+  reviewSection: {
+    marginTop: spacing.xxl,
+    paddingTop: spacing.xl,
+    borderTopWidth: 1,
+    borderTopColor: palette.hairline,
+    gap: spacing.sm,
+  },
+  reviewSectionTitle: {
+    ...type.heading,
+    color: palette.ink,
+  },
+  reviewSectionSub: {
+    ...type.caption,
+    color: palette.textSecondary,
+    marginBottom: spacing.xs,
+  },
+  reviewForm: {
+    backgroundColor: palette.surface,
+    borderRadius: radii.card,
+    padding: spacing.md,
+    gap: spacing.sm,
+    marginBottom: spacing.sm,
+  },
+  starRow: {
+    flexDirection: 'row',
+    gap: 6,
+  },
+  starText: {
+    fontSize: 24,
+  },
+  starActive: {
+    color: palette.rarityLegendary,
+  },
+  starInactive: {
+    color: palette.disabled,
+  },
+  reviewInput: {
+    backgroundColor: palette.background,
+    borderRadius: radii.input,
+    borderWidth: 1,
+    borderColor: palette.hairline,
+    padding: spacing.md,
+    minHeight: 72,
+    textAlignVertical: 'top',
+    ...type.bodySmall,
+    color: palette.ink,
+  },
+  reviewSubmitBtn: {
+    backgroundColor: palette.primary,
+    borderRadius: radii.button,
+    paddingVertical: 11,
+    alignItems: 'center',
+  },
+  reviewSubmitText: {
+    ...type.bodySmall,
+    fontFamily: fonts.bold,
+    color: palette.onPrimary,
+  },
+  emptyReviewText: {
+    ...type.bodySmall,
+    color: palette.textMuted,
+    paddingVertical: spacing.md,
+  },
+  reviewCard: {
+    backgroundColor: palette.surface,
+    borderRadius: radii.card,
+    padding: spacing.md,
+    gap: 4,
+  },
+  reviewHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  reviewerName: {
+    ...type.bodySmall,
+    fontFamily: fonts.bold,
+    color: palette.ink,
+  },
+  reviewStars: {
+    ...type.caption,
+    color: palette.rarityLegendary,
+  },
+  reviewComment: {
+    ...type.bodySmall,
+    color: palette.textSecondary,
     lineHeight: 20,
   },
 });

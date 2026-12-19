@@ -1,0 +1,288 @@
+[
+  {
+    "name": "mobile landing and guest recruitment CTA",
+    "status": "PASS"
+  },
+  {
+    "name": "browser request failure",
+    "path": "/g/collect",
+    "error": "net::ERR_ABORTED"
+  },
+  {
+    "name": "browser request failure",
+    "path": "/g/collect",
+    "error": "net::ERR_ABORTED"
+  },
+  {
+    "name": "browser API",
+    "path": "/api/health/ready",
+    "status": 200
+  },
+  {
+    "name": "browser request failure",
+    "path": "/g/collect",
+    "error": "net::ERR_ABORTED"
+  },
+  {
+    "name": "browser API",
+    "path": "/api/auth/login",
+    "status": 200
+  },
+  {
+    "name": "unconfigured paid sales blocked",
+    "status": "PASS",
+    "httpStatus": 503
+  },
+  {
+    "name": "browser request failure",
+    "path": "/g/collect",
+    "error": "net::ERR_ABORTED"
+  },
+  {
+    "name": "browser API",
+    "path": "/api/notifications/unread/count",
+    "status": 200
+  },
+  {
+    "name": "browser API",
+    "path": "/api/notifications",
+    "status": 200
+  },
+  {
+    "name": "browser API",
+    "path": "/api/groups",
+    "status": 201
+  },
+  {
+    "name": "browser request failure",
+    "path": "/g/collect",
+    "error": "net::ERR_ABORTED"
+  },
+  {
+    "name": "browser request failure",
+    "path": "/g/collect",
+    "error": "net::ERR_ABORTED"
+  },
+  {
+    "name": "browser API",
+    "path": "/api/groups/12",
+    "status": 200
+  },
+  {
+    "name": "host login returns to create, recruitment created, invite copied",
+    "status": "PASS",
+    "groupId": "12"
+  },
+  {
+    "name": "browser request failure",
+    "path": "/g/collect",
+    "error": "net::ERR_ABORTED"
+  },
+  {
+    "name": "shared recruitment readable without login",
+    "status": "PASS"
+  },
+  {
+    "name": "browser request failure",
+    "path": "/api/health/ready",
+    "error": "net::ERR_ABORTED"
+  },
+  {
+    "name": "browser request failure",
+    "path": "/g/collect",
+    "error": "net::ERR_ABORTED"
+  },
+  {
+    "name": "guest sees real recruitment on homepage",
+    "status": "PASS"
+  },
+  {
+    "name": "business inquiry composition and copy",
+    "status": "PASS",
+    "sent": false
+  },
+  {
+    "name": "browser request failure",
+    "path": "/api/monitoring/logs",
+    "error": "net::ERR_ABORTED"
+  },
+  {
+    "name": "browser request failure",
+    "path": "/g/collect",
+    "error": "net::ERR_ABORTED"
+  },
+  {
+    "name": "browser request failure",
+    "path": "/g/collect",
+    "error": "net::ERR_ABORTED"
+  },
+  {
+    "name": "browser request failure",
+    "path": "/g/collect",
+    "error": "net::ERR_ABORTED"
+  },
+  {
+    "name": "browser API",
+    "path": "/api/notifications/unread/count",
+    "status": 200
+  },
+  {
+    "name": "browser API",
+    "path": "/api/health/ready",
+    "status": 200
+  },
+  {
+    "name": "browser request failure",
+    "path": "/g/collect",
+    "error": "net::ERR_ABORTED"
+  },
+  {
+    "name": "browser API",
+    "path": "/api/auth/login",
+    "status": 200
+  },
+  {
+    "name": "browser API",
+    "path": "/api/notifications",
+    "status": 200
+  },
+  {
+    "name": "browser request failure",
+    "path": "/g/collect",
+    "error": "net::ERR_ABORTED"
+  },
+  {
+    "name": "browser API",
+    "path": "/api/notifications/unread/count",
+    "status": 200
+  },
+  {
+    "name": "browser API",
+    "path": "/api/monitoring/logs",
+    "status": 401
+  },
+  {
+    "name": "browser API",
+    "path": "/api/groups/12",
+    "status": 200
+  },
+  {
+    "name": "browser API",
+    "path": "/api/notifications/unread/count",
+    "status": 200
+  },
+  {
+    "name": "browser API",
+    "path": "/api/groups/12/join",
+    "status": 200
+  },
+  {
+    "name": "browser request failure",
+    "path": "/g/collect",
+    "error": "net::ERR_ABORTED"
+  },
+  {
+    "name": "browser request failure",
+    "path": "/api/health/ready",
+    "error": "net::ERR_ABORTED"
+  },
+  {
+    "name": "browser API",
+    "path": "/api/groups/12",
+    "status": 200
+  },
+  {
+    "name": "browser request failure",
+    "path": "/g/collect",
+    "error": "net::ERR_ABORTED"
+  },
+  {
+    "name": "browser API",
+    "path": "/api/notifications/unread/count",
+    "status": 200
+  },
+  {
+    "name": "browser API",
+    "path": "/api/notifications/unread/count",
+    "status": 200
+  },
+  {
+    "name": "browser API",
+    "path": "/api/chat/rooms",
+    "status": 201
+  },
+  {
+    "name": "shared recruitment login return, participation, conversation",
+    "status": "PASS",
+    "roomId": "4"
+  },
+  {
+    "name": "browser API",
+    "path": "/api/chat/rooms/4/messages",
+    "status": 200
+  },
+  {
+    "name": "browser API",
+    "path": "/api/chat/rooms/4",
+    "status": 200
+  },
+  {
+    "name": "browser API",
+    "path": "/api/chat/rooms/4/read",
+    "status": 200
+  },
+  {
+    "name": "companion chat message saved and read by host",
+    "status": "PASS"
+  },
+  {
+    "name": "browser request failure",
+    "path": "/g/collect",
+    "error": "net::ERR_ABORTED"
+  },
+  {
+    "name": "browser API",
+    "path": "/api/monitoring/logs",
+    "status": 401
+  },
+  {
+    "name": "cleanup QA recruitment",
+    "status": 204
+  },
+  {
+    "name": "cleanup QA chat membership",
+    "status": 204
+  },
+  {
+    "name": "browser API",
+    "path": "/api/notifications/unread/count",
+    "status": 200
+  },
+  {
+    "name": "browser API",
+    "path": "/api/notifications/unread/count",
+    "status": 200
+  },
+  {
+    "name": "browser API",
+    "path": "/api/chat/rooms/4/messages",
+    "status": 200
+  },
+  {
+    "name": "cleanup QA account",
+    "status": 204
+  },
+  {
+    "name": "browser API",
+    "path": "/api/chat/rooms/4/read",
+    "status": 200
+  },
+  {
+    "name": "cleanup QA chat membership",
+    "status": 204
+  },
+  {
+    "name": "cleanup QA account",
+    "status": 204
+  }
+]

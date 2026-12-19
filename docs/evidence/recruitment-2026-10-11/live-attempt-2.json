@@ -1,0 +1,186 @@
+[
+  {
+    "name": "mobile landing and guest recruitment CTA",
+    "status": "PASS"
+  },
+  {
+    "name": "browser request failure",
+    "path": "/g/collect",
+    "error": "net::ERR_ABORTED"
+  },
+  {
+    "name": "browser request failure",
+    "path": "/g/collect",
+    "error": "net::ERR_ABORTED"
+  },
+  {
+    "name": "browser API",
+    "path": "/api/health/live",
+    "status": 200
+  },
+  {
+    "name": "browser API",
+    "path": "/api/auth/login",
+    "status": 200
+  },
+  {
+    "name": "browser request failure",
+    "path": "/g/collect",
+    "error": "net::ERR_ABORTED"
+  },
+  {
+    "name": "browser API",
+    "path": "/api/notifications",
+    "status": 200
+  },
+  {
+    "name": "browser request failure",
+    "path": "/g/collect",
+    "error": "net::ERR_ABORTED"
+  },
+  {
+    "name": "browser API",
+    "path": "/api/notifications/unread/count",
+    "status": 200
+  },
+  {
+    "name": "browser API",
+    "path": "/api/groups",
+    "status": 201
+  },
+  {
+    "name": "browser request failure",
+    "path": "/g/collect",
+    "error": "net::ERR_ABORTED"
+  },
+  {
+    "name": "browser request failure",
+    "path": "/g/collect",
+    "error": "net::ERR_ABORTED"
+  },
+  {
+    "name": "browser API",
+    "path": "/api/groups/8",
+    "status": 200
+  },
+  {
+    "name": "host login returns to create, recruitment created, invite copied",
+    "status": "PASS",
+    "groupId": "8"
+  },
+  {
+    "name": "browser request failure",
+    "path": "/g/collect",
+    "error": "net::ERR_ABORTED"
+  },
+  {
+    "name": "shared recruitment readable without login",
+    "status": "PASS"
+  },
+  {
+    "name": "browser request failure",
+    "path": "/g/collect",
+    "error": "net::ERR_ABORTED"
+  },
+  {
+    "name": "browser request failure",
+    "path": "/g/collect",
+    "error": "net::ERR_ABORTED"
+  },
+  {
+    "name": "browser request failure",
+    "path": "/api/monitoring/logs",
+    "error": "net::ERR_ABORTED"
+  },
+  {
+    "name": "browser request failure",
+    "path": "/g/collect",
+    "error": "net::ERR_ABORTED"
+  },
+  {
+    "name": "browser request failure",
+    "path": "/g/collect",
+    "error": "net::ERR_ABORTED"
+  },
+  {
+    "name": "browser API",
+    "path": "/api/health/live",
+    "status": 200
+  },
+  {
+    "name": "browser API",
+    "path": "/api/auth/login",
+    "status": 429
+  },
+  {
+    "name": "browser request failure",
+    "path": "/g/collect",
+    "error": "net::ERR_ABORTED"
+  },
+  {
+    "name": "browser request failure",
+    "path": "/g/collect",
+    "error": "net::ERR_ABORTED"
+  },
+  {
+    "name": "browser request failure",
+    "path": "/api/health/live",
+    "error": "net::ERR_ABORTED"
+  },
+  {
+    "name": "browser API",
+    "path": "/api/notifications/unread/count",
+    "status": 200
+  },
+  {
+    "name": "browser request failure",
+    "path": "/api/health/live",
+    "error": "net::ERR_ABORTED"
+  },
+  {
+    "name": "browser API",
+    "path": "/api/notifications/unread/count",
+    "status": 200
+  },
+  {
+    "name": "browser API",
+    "path": "/api/monitoring/logs",
+    "status": 401
+  },
+  {
+    "name": "browser API",
+    "path": "/api/notifications/unread/count",
+    "status": 200
+  },
+  {
+    "name": "browser API",
+    "path": "/api/monitoring/logs",
+    "status": 401
+  },
+  {
+    "name": "browser API",
+    "path": "/api/notifications/unread/count",
+    "status": 200
+  },
+  {
+    "name": "login screen",
+    "text": "이메일\n비밀번호\n로그인 상태 유지\n비밀번호 찾기\n로그인",
+    "url": "https://doorimate.co.kr/login?next=%2Fgroups%2F8"
+  },
+  {
+    "name": "failure",
+    "message": "page.waitForURL: Timeout 45000ms exceeded.\n=========================== logs ===========================\nwaiting for navigation to \"https://doorimate.co.kr/groups/8\" until \"domcontentloaded\"\n============================================================"
+  },
+  {
+    "name": "cleanup QA recruitment",
+    "status": 204
+  },
+  {
+    "name": "cleanup QA account",
+    "status": 204
+  },
+  {
+    "name": "cleanup QA account",
+    "status": 204
+  }
+]

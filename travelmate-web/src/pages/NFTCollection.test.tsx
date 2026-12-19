@@ -175,12 +175,12 @@ describe('NFTCollection', () => {
 
   test('renders page title', async () => {
     renderNFTCollection();
-    expect(await screen.findByText('내 NFT')).toBeInTheDocument();
+    expect(await screen.findByText('배지 도감')).toBeInTheDocument();
   });
 
   test('renders tabs', async () => {
     renderNFTCollection();
-    await screen.findByText('내 NFT');
+    await screen.findByText('배지 도감');
     expect(screen.getByText('컬렉션')).toBeInTheDocument();
     expect(screen.getByText('도감')).toBeInTheDocument();
     expect(screen.getByText('업적')).toBeInTheDocument();
@@ -214,7 +214,7 @@ describe('NFTCollection', () => {
     expect(screen.getByText('전설')).toBeInTheDocument();
   });
 
-  test('shows empty collection message when no NFTs', async () => {
+  test('shows empty collection message when no badges', async () => {
     (nftService.getMyCollection as jest.Mock).mockResolvedValue({
       content: [],
       last: true,
@@ -227,22 +227,13 @@ describe('NFTCollection', () => {
     });
 
     renderNFTCollection();
-    expect(await screen.findByText('수집한 NFT가 없습니다')).toBeInTheDocument();
+    expect(await screen.findByText('수집한 배지가 없습니다')).toBeInTheDocument();
   });
 
-  test('shows mint button for pending NFTs', async () => {
+  test('shows GPS verified badge indicator on collected items', async () => {
     renderNFTCollection();
-    expect(await screen.findByText(/민팅하기/)).toBeInTheDocument();
-  });
-
-  test('shows Polygonscan link for minted NFTs', async () => {
-    renderNFTCollection();
-    expect(await screen.findByText(/Polygonscan/)).toBeInTheDocument();
-  });
-
-  test('shows token ID for minted NFTs', async () => {
-    renderNFTCollection();
-    expect(await screen.findByText('#0x123abc')).toBeInTheDocument();
+    const verifiedBadges = await screen.findAllByText(/GPS 방문 인증 완료/);
+    expect(verifiedBadges).toHaveLength(2);
   });
 
   test('shows empty achievements message', async () => {

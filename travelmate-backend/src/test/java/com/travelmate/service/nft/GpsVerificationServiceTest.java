@@ -4,17 +4,12 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
-import org.mockito.junit.jupiter.MockitoExtension;
 
 import static org.assertj.core.api.Assertions.*;
 
-@ExtendWith(MockitoExtension.class)
 @DisplayName("GpsVerificationService 테스트")
 class GpsVerificationServiceTest {
 
-    @InjectMocks
     private GpsVerificationService gpsVerificationService;
 
     // 서울타워 좌표
@@ -23,7 +18,8 @@ class GpsVerificationServiceTest {
 
     @BeforeEach
     void setUp() {
-        // 각 테스트 전 사용자 히스토리 초기화
+        // 각 테스트마다 격리된 인메모리 위치 이력 저장소로 서비스 생성
+        gpsVerificationService = new GpsVerificationService(new InMemoryLocationHistoryStore());
         gpsVerificationService.clearUserHistory(1L);
     }
 
@@ -512,6 +508,60 @@ class GpsVerificationServiceTest {
 
             // Then
             assertThat(result.isValid()).isTrue();
+        }
+    }
+
+    @Nested
+    @DisplayName("보상 가치 연동 동적 임계값 및 감사 로그 테스트")
+    class RewardValueAndAuditTests {
+
+        @Test
+        @DisplayName("누락된 GPS 정확도·모의 위치 신호는 위험 점수를 가산한다")
+        void verify_NullSignalsAddRiskPenalty() {
+            GpsVerificationService.GpsVerificationRequest request =
+                    new GpsVerificationService.GpsVerificationRequest(
+                            101L,
+                            SEOUL_TOWER_LAT,
+                            SEOUL_TOWER_LNG,
+                            SEOUL_TOWER_LAT,
+                            SEOUL_TOWER_LNG,
+                            50,
+                            null,
+                            null,
+                            "device-null-test"
+                    );
+
+            GpsVerificationService.GpsVerificationResult result = gpsVerificationService.verify(request);
+
+            assertThat(result.isValid()).isTrue();
+            assertThat(result.getRiskScore()).isEqualTo(30);
+        }
+
+        @Test
+        @DisplayName("LEGENDARY 고보상 장소는 더 엄격한 정확도(40m)와 임계값(40점)으로 차단된다")
+        void verify_LegendaryAppliesStricterThreshold() {
+            GpsVerificationService.GpsVerificationRequest legendaryRequest =
+                    new GpsVerificationService.GpsVerificationRequest(
+                            102L,
+                            SEOUL_TOWER_LAT,
+                            SEOUL_TOWER_LNG,
+                            SEOUL_TOWER_LAT,
+                            SEOUL_TOWER_LNG,
+                            50,
+                            55.0f, // > 40m (LEGENDARY 기준 초과 -> +30)
+                            null,  // 누락 -> +15 => 총 45점 >= 40점
+                            "device-legendary",
+                            1L,
+                            com.travelmate.entity.nft.Rarity.LEGENDARY,
+                            null,
+                            null,
+                            "gps"
+                    );
+
+            GpsVerificationService.GpsVerificationResult result = gpsVerificationService.verify(legendaryRequest);
+
+            assertThat(result.isValid()).isFalse();
+            assertThat(result.getRiskScore()).isEqualTo(45);
         }
     }
 }

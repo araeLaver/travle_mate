@@ -13,6 +13,9 @@ web-build/
 *.p12
 *.key
 *.mobileprovision
+*.cer
+*.csr
+credentials.json
 
 # Metro
 .metro-health-check*

@@ -1,0 +1,46 @@
+{
+  "path": "/dashboard",
+  "requests": [
+    {
+      "path": "/api/health/live",
+      "status": 200,
+      "ms": 820
+    },
+    {
+      "path": "/api/users/register",
+      "status": 200,
+      "ms": 7144
+    },
+    {
+      "path": "/api/health/live",
+      "status": 200,
+      "ms": 379
+    },
+    {
+      "path": "/api/auth/login",
+      "status": 200,
+      "ms": 4528
+    },
+    {
+      "path": "/api/notifications/unread/count",
+      "status": 200,
+      "ms": 1509
+    },
+    {
+      "path": "/api/notifications",
+      "status": 200,
+      "ms": 1552
+    },
+    {
+      "path": "/api/notifications/unread/count",
+      "status": 200,
+      "ms": 1094
+    },
+    {
+      "path": "/api/notifications/unread/count",
+      "status": 200,
+      "ms": 1541
+    }
+  ],
+  "loggedIn": true
+}

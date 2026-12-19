@@ -1,0 +1,24 @@
+name: Keep Fryndo API Warm
+
+on:
+  schedule:
+    # Ping Koyeb backend every 5 minutes to prevent scale-to-zero cold starts
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Ping Koyeb health endpoint with retry
+        run: |
+          for attempt in 1 2 3; do
+            STATUS=$(curl -sS -o /dev/null -w "%{http_code}" --max-time 60 https://fryndo-untab-f93a6aa7.koyeb.app/api/actuator/health || echo "000")
+            echo "Attempt $attempt health check status: $STATUS"
+            if [ "$STATUS" = "200" ]; then
+              exit 0
+            fi
+            sleep 5
+          done
+          exit 1

@@ -1,0 +1,27 @@
+{
+  "rewrites": [
+    {
+      "source": "/groups/:groupId([0-9]+)",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(bot|Bot|crawler|Crawler|spider|Spider|facebookexternalhit|Twitterbot|KakaoTalk|Slackbot|Discordbot|WhatsApp).*"
+        }
+      ],
+      "destination": "https://fryndo-untab-f93a6aa7.koyeb.app/api/groups/:groupId/share"
+    },
+    {
+      "source": "/uploads/:path*",
+      "destination": "https://fryndo-untab-f93a6aa7.koyeb.app/api/uploads/:path*"
+    },
+    {
+      "source": "/api/:path*",
+      "destination": "https://fryndo-untab-f93a6aa7.koyeb.app/api/:path*"
+    },
+    {
+      "source": "/:path*",
+      "destination": "/index.html"
+    }
+  ]
+}

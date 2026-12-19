@@ -1,0 +1,62 @@
+[
+  {
+    "method": "GET",
+    "path": "/health/live",
+    "status": 200,
+    "seconds": 0.666
+  },
+  {
+    "method": "GET",
+    "path": "/health",
+    "status": 200,
+    "seconds": 3.029
+  },
+  {
+    "method": "POST",
+    "path": "/users/register",
+    "status": 200,
+    "seconds": 21.674
+  },
+  {
+    "method": "POST",
+    "path": "/auth/login",
+    "status": 200,
+    "seconds": 12.415
+  },
+  {
+    "method": "GET",
+    "path": "/users/me",
+    "status": 200,
+    "seconds": 3.759
+  },
+  {
+    "method": "POST",
+    "path": "/auth/login",
+    "status": 200,
+    "seconds": 3.977
+  },
+  {
+    "method": "GET",
+    "path": "/users/me",
+    "status": 200,
+    "seconds": 0.912
+  },
+  {
+    "method": "POST",
+    "path": "/auth/login",
+    "status": 200,
+    "seconds": 3.278
+  },
+  {
+    "method": "GET",
+    "path": "/users/me",
+    "status": 200,
+    "seconds": 0.366
+  },
+  {
+    "method": "DELETE",
+    "path": "/users/account",
+    "status": 204,
+    "seconds": 3.002
+  }
+]

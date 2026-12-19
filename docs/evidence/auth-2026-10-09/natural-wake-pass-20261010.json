@@ -1,0 +1,148 @@
+{
+  "path": "/dashboard",
+  "requests": [
+    {
+      "path": "/api/health/live",
+      "status": "network-or-abort",
+      "ms": 15006
+    },
+    {
+      "path": "/api/health/live",
+      "status": "network-or-abort",
+      "ms": 15001
+    },
+    {
+      "path": "/api/health/live",
+      "status": "network-or-abort",
+      "ms": 15001
+    },
+    {
+      "path": "/api/health/live",
+      "status": "network-or-abort",
+      "ms": 15002
+    },
+    {
+      "path": "/api/health/live",
+      "status": 200,
+      "ms": 7927
+    },
+    {
+      "path": "/api/health/live",
+      "status": 200,
+      "ms": 10215
+    },
+    {
+      "path": "/api/monitoring/logs",
+      "status": 401,
+      "ms": 31569
+    },
+    {
+      "path": "/api/users/check-email",
+      "status": 200,
+      "ms": 6379
+    },
+    {
+      "path": "/api/users/check-nickname",
+      "status": 200,
+      "ms": 5469
+    },
+    {
+      "path": "/api/health/live",
+      "status": 200,
+      "ms": 386
+    },
+    {
+      "path": "/api/users/register",
+      "status": 200,
+      "ms": 10808
+    },
+    {
+      "path": "/api/health/live",
+      "status": 200,
+      "ms": 470
+    },
+    {
+      "path": "/api/auth/login",
+      "status": 200,
+      "ms": 12459
+    },
+    {
+      "path": "/api/notifications/unread/count",
+      "status": 200,
+      "ms": 2006
+    },
+    {
+      "path": "/api/notifications",
+      "status": 200,
+      "ms": 2401
+    },
+    {
+      "path": "/api/notifications/unread/count",
+      "status": 200,
+      "ms": 873
+    },
+    {
+      "path": "/api/notifications/unread/count",
+      "status": 200,
+      "ms": 825
+    },
+    {
+      "path": "/api/notifications/unread/count",
+      "status": 200,
+      "ms": 1191
+    },
+    {
+      "path": "/api/notifications/unread/count",
+      "status": 200,
+      "ms": 875
+    },
+    {
+      "path": "/api/notifications/unread/count",
+      "status": 200,
+      "ms": 1862
+    },
+    {
+      "path": "/api/notifications/unread/count",
+      "status": 200,
+      "ms": 1872
+    },
+    {
+      "path": "/api/notifications/unread/count",
+      "status": 200,
+      "ms": 841
+    },
+    {
+      "path": "/api/notifications/unread/count",
+      "status": 200,
+      "ms": 856
+    },
+    {
+      "path": "/api/notifications/unread/count",
+      "status": 200,
+      "ms": 885
+    },
+    {
+      "path": "/api/notifications/unread/count",
+      "status": 200,
+      "ms": 831
+    },
+    {
+      "path": "/api/notifications/unread/count",
+      "status": 200,
+      "ms": 841
+    },
+    {
+      "path": "/api/notifications/unread/count",
+      "status": 200,
+      "ms": 844
+    },
+    {
+      "path": "/api/notifications/unread/count",
+      "status": 200,
+      "ms": 854
+    }
+  ],
+  "loggedIn": true,
+  "backend_before": "SLEEPING",
+  "deployment": "68b5b850-d121-4ffd-901d-70ee01b2e799"
+}
