@@ -9,12 +9,14 @@ import {
   Linking,
   RefreshControl,
   ScrollView,
+  Share,
   StyleSheet,
   Text,
   TouchableOpacity,
   View,
 } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useFocusEffect } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../navigation/AppNavigator';
 import {
@@ -117,6 +119,18 @@ const WeekendQuestScreen: React.FC<Props> = ({ navigation }) => {
     }
   };
 
+  const handleShareQuest = async (quest: QuestOption, completedCount: number) => {
+    const stopNames = quest.stops.map(s => s.name).join(' → ');
+    try {
+      await Share.share({
+        title: quest.title,
+        message: `[두리메이트 주말 퀘스트] ${quest.title}\n달성: ${completedCount}/${quest.stops.length} 스팟 (${stopNames})\nhttps://doorimate.co.kr/quests`,
+      });
+    } catch {
+      // ignore share cancel
+    }
+  };
+
   const loadQuests = useCallback(async () => {
     setError('');
     try {
@@ -140,6 +154,15 @@ const WeekendQuestScreen: React.FC<Props> = ({ navigation }) => {
     setLoading(true);
     void loadQuests();
   }, [loadQuests]);
+
+  // 장소 상세에서 GPS 방문 인증 후 돌아오면 진행률과 수집 배지를 자동으로 갱신
+  useFocusEffect(
+    useCallback(() => {
+      if (!loading) {
+        void loadQuests();
+      }
+    }, [loading, loadQuests])
+  );
 
   const onRefresh = useCallback(() => {
     setRefreshing(true);
@@ -296,19 +319,29 @@ const WeekendQuestScreen: React.FC<Props> = ({ navigation }) => {
                 </View>
               )}
 
-              <TouchableOpacity
-                style={[styles.challengeButton, isActive && styles.challengeButtonActive]}
-                onPress={() => void handleToggleChallenge(quest.id)}
-              >
-                <Text
-                  style={[
-                    styles.challengeButtonText,
-                    isActive && styles.challengeButtonTextActive,
-                  ]}
+              <View style={styles.questActionsRow}>
+                <TouchableOpacity
+                  style={[styles.challengeButton, styles.questActionPrimary, isActive && styles.challengeButtonActive]}
+                  onPress={() => void handleToggleChallenge(quest.id)}
                 >
-                  {isActive ? '도전 중 (취소하려면 탭)' : '이 퀘스트 도전하기'}
-                </Text>
-              </TouchableOpacity>
+                  <Text
+                    style={[
+                      styles.challengeButtonText,
+                      isActive && styles.challengeButtonTextActive,
+                    ]}
+                  >
+                    {isActive ? '도전 중 (취소하려면 탭)' : '이 퀘스트 도전하기'}
+                  </Text>
+                </TouchableOpacity>
+                {isCompleted && (
+                  <TouchableOpacity
+                    style={styles.shareQuestButton}
+                    onPress={() => void handleShareQuest(quest, completedCount)}
+                  >
+                    <Text style={styles.shareQuestButtonText}>완주 공유</Text>
+                  </TouchableOpacity>
+                )}
+              </View>
             </View>
 
             {quest.stops.map(stop => {
@@ -616,6 +649,28 @@ const createStyles = (palette: ThemePalette) =>
     },
     challengeButtonTextActive: {
       color: palette.ink,
+    },
+    questActionsRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 8,
+      marginTop: 10,
+    },
+    questActionPrimary: {
+      flex: 1,
+      marginTop: 0,
+    },
+    shareQuestButton: {
+      paddingHorizontal: 14,
+      paddingVertical: 10,
+      borderRadius: radii.button,
+      backgroundColor: palette.primarySoft,
+      alignItems: 'center',
+    },
+    shareQuestButtonText: {
+      ...type.bodySmall,
+      fontFamily: fonts.bold,
+      color: palette.primary,
     },
   });
 
