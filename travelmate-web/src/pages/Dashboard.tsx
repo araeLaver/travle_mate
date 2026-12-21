@@ -5,8 +5,6 @@ import { chatService } from '../services/chatService';
 import { useNavigate } from 'react-router-dom';
 import { useToast } from '../components/Toast';
 import { getErrorMessage, logError } from '../utils/errorHandler';
-import Logo from '../components/Logo';
-import ThemeToggle from '../components/ThemeToggle';
 import AdBanner from '../components/ads/AdBanner';
 import { MatchCardSkeleton, ListItemSkeleton, SkeletonList } from '../components/SkeletonLoader';
 import PageBackground from '../components/PageBackground';
@@ -208,26 +206,11 @@ const Dashboard: React.FC = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-[#fafafa] dark:bg-[#0a0a0b] relative overflow-hidden">
+    <div className="min-h-[calc(100vh-68px)] bg-[#fafafa] dark:bg-[#0a0a0b] relative overflow-hidden">
       <PageBackground />
 
-      {/* Navigation */}
-      <nav className="fixed top-0 w-full z-50 px-4 py-3">
-        <div className="max-w-6xl mx-auto bg-white/70 dark:bg-gray-900/70 backdrop-blur-xl rounded-2xl px-6 py-3 border border-gray-200/50 dark:border-gray-800/50 shadow-lg">
-          <div className="flex items-center justify-between">
-            <button onClick={() => navigate('/')} className="flex items-center gap-2">
-              <Logo size="md" />
-              <span className="font-bold text-gray-900 dark:text-white">Fryndo</span>
-            </button>
-            <div className="flex items-center gap-3">
-              <ThemeToggle />
-            </div>
-          </div>
-        </div>
-      </nav>
-
       {/* Main Content */}
-      <main ref={mainContainerRef} className="relative z-10 max-w-6xl mx-auto px-4 pt-24 pb-12">
+      <div ref={mainContainerRef} className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 py-8">
         {/* Pull-to-refresh 인디케이터 */}
         {(isPulling || isRefreshing) && (
           <div
@@ -654,7 +637,7 @@ const Dashboard: React.FC = () => {
             ))}
           </div>
         </motion.nav>
-      </main>
+      </div>
     </div>
   );
 };

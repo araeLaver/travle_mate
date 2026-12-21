@@ -4,8 +4,6 @@ import { useNavigate } from 'react-router-dom';
 import { groupService, TravelGroup } from '../services/groupService';
 import { useToast } from '../components/Toast';
 import { getErrorMessage, logError } from '../utils/errorHandler';
-import Logo from '../components/Logo';
-import ThemeToggle from '../components/ThemeToggle';
 import AdBanner from '../components/ads/AdBanner';
 import SEOHead from '../components/SEOHead';
 import PageBackground from '../components/PageBackground';
@@ -190,7 +188,7 @@ const Groups: React.FC = () => {
   ] as const;
 
   return (
-    <div className="min-h-screen bg-[#fafafa] dark:bg-[#0a0a0b] relative overflow-hidden">
+    <div className="min-h-[calc(100vh-68px)] bg-[#fafafa] dark:bg-[#0a0a0b] relative overflow-hidden">
       <SEOHead
         title="여행 그룹 - 함께하는 여행"
         description="Fryndo 여행 그룹에서 마음이 맞는 여행 메이트를 찾아보세요. 목적지별, 여행 스타일별 그룹을 검색하고 새로운 여행 동반자와 특별한 추억을 만드세요."
@@ -198,29 +196,18 @@ const Groups: React.FC = () => {
       />
       <PageBackground />
 
-      {/* Navigation */}
-      <nav className="fixed top-0 w-full z-50 px-4 py-3">
-        <div className="max-w-6xl mx-auto bg-white/70 dark:bg-gray-900/70 backdrop-blur-xl rounded-2xl px-6 py-3 border border-gray-200/50 dark:border-gray-800/50 shadow-lg">
-          <div className="flex items-center justify-between">
-            <button onClick={() => navigate('/')} className="flex items-center gap-2">
-              <Logo size="md" />
-              <span className="font-bold text-gray-900 dark:text-white">Fryndo</span>
-            </button>
-            <div className="flex items-center gap-3">
-              <button
-                onClick={() => navigate('/dashboard')}
-                className="px-4 py-2 text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors"
-              >
-                대시보드
-              </button>
-              <ThemeToggle />
-            </div>
-          </div>
-        </div>
-      </nav>
-
       {/* Main Content */}
-      <main className="relative z-10 max-w-6xl mx-auto px-4 pt-24 pb-12">
+      <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 py-8">
+        {/* Top Action Bar */}
+        <div className="flex items-center justify-end mb-4">
+          <button
+            type="button"
+            onClick={() => navigate('/dashboard')}
+            className="px-4 py-2 text-sm font-medium rounded-xl bg-white/80 dark:bg-gray-900/80 border border-gray-200 dark:border-gray-800 text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+          >
+            대시보드
+          </button>
+        </div>
         {/* Header */}
         <motion.header
           className="text-center mb-12"
@@ -248,7 +235,7 @@ const Groups: React.FC = () => {
 
         {/* Tabs */}
         <motion.nav
-          className="flex justify-center gap-2 mb-8"
+          className="flex justify-center flex-wrap gap-2 mb-8"
           {...fadeInUp}
           transition={{ delay: 0.1 }}
           role="tablist"
@@ -258,16 +245,16 @@ const Groups: React.FC = () => {
             <button
               key={tab.id}
               onClick={() => setSelectedTab(tab.id)}
-              className={`px-6 py-3 rounded-xl font-medium transition-all duration-300 flex items-center gap-2 ${
+              className={`min-h-[44px] px-3.5 sm:px-6 py-2.5 sm:py-3 rounded-xl text-sm sm:text-base font-semibold transition-all duration-300 flex items-center gap-1.5 sm:gap-2 ${
                 selectedTab === tab.id
                   ? 'bg-gradient-to-r from-violet-600 to-pink-600 text-white shadow-lg shadow-violet-500/30'
-                  : 'bg-white/80 dark:bg-gray-900/80 text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 border border-gray-200/50 dark:border-gray-800/50'
+                  : 'bg-white/95 dark:bg-gray-900/90 text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 border border-gray-300/80 dark:border-gray-700'
               }`}
               role="tab"
               aria-selected={selectedTab === tab.id}
             >
-              <span>{tab.icon}</span>
-              <span className="hidden sm:inline">{tab.label}</span>
+              <span aria-hidden="true">{tab.icon}</span>
+              <span>{tab.label}</span>
             </button>
           ))}
         </motion.nav>
@@ -482,7 +469,7 @@ const Groups: React.FC = () => {
         <div className="mt-8">
           <AdBanner adSlot="GROUPS_BOTTOM" adFormat="horizontal" />
         </div>
-      </main>
+      </div>
     </div>
   );
 };

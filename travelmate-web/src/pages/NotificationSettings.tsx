@@ -4,8 +4,6 @@ import { motion } from 'framer-motion';
 import { notificationService } from '../services/notificationService';
 import { useToast } from '../components/Toast';
 import { Notification } from '../types';
-import Logo from '../components/Logo';
-import ThemeToggle from '../components/ThemeToggle';
 import PageBackground from '../components/PageBackground';
 
 interface NotificationPreferences {
@@ -173,58 +171,66 @@ const NotificationSettings: React.FC = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-[#fafafa] dark:bg-[#0a0a0b] relative overflow-hidden">
+    <div className="min-h-[calc(100vh-68px)] bg-[#fafafa] dark:bg-[#0a0a0b] relative overflow-hidden">
       <PageBackground />
 
-      {/* Navigation */}
-      <motion.nav
-        initial={{ y: -20, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        className="sticky top-0 z-50 bg-white/70 dark:bg-gray-900/70 backdrop-blur-xl border-b border-gray-200/50 dark:border-gray-700/50"
-      >
-        <div className="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <button
-              onClick={() => navigate(-1)}
-              className="p-2 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
-            >
-              <span className="text-xl">←</span>
-            </button>
-            <Logo size="sm" />
-          </div>
-          <h1 className="text-lg font-bold text-gray-800 dark:text-white">알림 설정</h1>
-          <ThemeToggle />
-        </div>
-      </motion.nav>
+      <div className="max-w-4xl mx-auto px-4 py-6 relative z-10 space-y-6">
+        {/* Page Header */}
+        <motion.header
+          initial={{ y: -12, opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          className="flex items-center justify-between gap-3"
+        >
+          <button
+            type="button"
+            onClick={() => navigate(-1)}
+            aria-label="뒤로 가기"
+            className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-xl bg-white/90 dark:bg-gray-900/90 border border-gray-200 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-800 text-sm font-medium text-gray-800 dark:text-gray-100 transition-colors"
+          >
+            <span aria-hidden="true">←</span>
+            <span>뒤로</span>
+          </button>
+          <h1 className="text-xl font-bold text-gray-900 dark:text-white">알림 설정</h1>
+          <div className="w-[72px]" aria-hidden="true" />
+        </motion.header>
 
-      <main className="max-w-4xl mx-auto px-4 py-6 relative z-10 space-y-6">
         {/* 푸시 알림 섹션 */}
         <motion.section
           {...fadeInUp}
-          className="bg-white/80 dark:bg-gray-900/80 backdrop-blur-xl rounded-2xl border border-gray-200/50 dark:border-gray-700/50 overflow-hidden"
+          className="bg-white/90 dark:bg-gray-900/90 backdrop-blur-xl rounded-2xl border border-gray-200/80 dark:border-gray-700/80 overflow-hidden"
         >
-          <div className="p-4 border-b border-gray-200/50 dark:border-gray-700/50">
-            <h2 className="text-lg font-semibold text-gray-800 dark:text-white">푸시 알림</h2>
+          <div className="p-4 border-b border-gray-200/80 dark:border-gray-700/80">
+            <h2 className="text-lg font-semibold text-gray-900 dark:text-white">푸시 알림</h2>
           </div>
           <div className="p-4">
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between gap-4">
               <div className="flex items-center gap-3">
-                <span className="text-2xl">🔔</span>
+                <span className="text-2xl" aria-hidden="true">
+                  🔔
+                </span>
                 <div>
-                  <p className="font-medium text-gray-800 dark:text-white">푸시 알림 받기</p>
-                  <p className="text-sm text-gray-500 dark:text-gray-400">
+                  <label
+                    htmlFor="notif-toggle-pushEnabled"
+                    className="font-semibold text-gray-900 dark:text-white cursor-pointer"
+                  >
+                    푸시 알림 받기
+                  </label>
+                  <p className="text-sm text-gray-600 dark:text-gray-300">
                     모든 알림을 실시간으로 받습니다
                   </p>
                 </div>
               </div>
-              <label className="relative inline-flex items-center cursor-pointer">
+              <label className="relative inline-flex items-center min-h-[44px] cursor-pointer">
                 <input
+                  id="notif-toggle-pushEnabled"
                   type="checkbox"
+                  role="switch"
+                  aria-checked={preferences.pushEnabled}
                   checked={preferences.pushEnabled}
                   onChange={() => handleToggle('pushEnabled')}
                   className="sr-only peer"
                 />
-                <div className="w-14 h-7 bg-gray-200 dark:bg-gray-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-6 after:w-6 after:transition-all peer-checked:bg-gradient-to-r peer-checked:from-violet-600 peer-checked:to-pink-600"></div>
+                <div className="w-14 h-7 bg-gray-300 dark:bg-gray-700 peer-focus-visible:outline-none peer-focus-visible:ring-2 peer-focus-visible:ring-violet-600 peer-focus-visible:ring-offset-2 dark:peer-focus-visible:ring-offset-gray-900 rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-1/2 after:-translate-y-1/2 after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-6 after:w-6 after:transition-all peer-checked:bg-gradient-to-r peer-checked:from-violet-600 peer-checked:to-pink-600"></div>
               </label>
             </div>
           </div>
@@ -234,28 +240,40 @@ const NotificationSettings: React.FC = () => {
         <motion.section
           {...fadeInUp}
           transition={{ delay: 0.1 }}
-          className="bg-white/80 dark:bg-gray-900/80 backdrop-blur-xl rounded-2xl border border-gray-200/50 dark:border-gray-700/50 overflow-hidden"
+          className="bg-white/90 dark:bg-gray-900/90 backdrop-blur-xl rounded-2xl border border-gray-200/80 dark:border-gray-700/80 overflow-hidden"
         >
-          <div className="p-4 border-b border-gray-200/50 dark:border-gray-700/50">
-            <h2 className="text-lg font-semibold text-gray-800 dark:text-white">알림 유형</h2>
+          <div className="p-4 border-b border-gray-200/80 dark:border-gray-700/80">
+            <h2 className="text-lg font-semibold text-gray-900 dark:text-white">알림 유형</h2>
           </div>
-          <div className="divide-y divide-gray-200/50 dark:divide-gray-700/50">
+          <div className="divide-y divide-gray-200/80 dark:divide-gray-700/80">
             {settingItems.map(item => (
-              <div key={item.key} className="p-4 flex items-center justify-between">
+              <div key={item.key} className="p-4 flex items-center justify-between gap-4">
                 <div className="flex items-center gap-3">
-                  <span className="text-xl">{item.icon}</span>
-                  <span className="font-medium text-gray-800 dark:text-white">{item.label}</span>
+                  <span className="text-xl" aria-hidden="true">
+                    {item.icon}
+                  </span>
+                  <label
+                    htmlFor={`notif-toggle-${item.key}`}
+                    className={`font-medium text-gray-900 dark:text-white ${
+                      preferences.pushEnabled ? 'cursor-pointer' : 'opacity-60'
+                    }`}
+                  >
+                    {item.label}
+                  </label>
                 </div>
-                <label className="relative inline-flex items-center cursor-pointer">
+                <label className="relative inline-flex items-center min-h-[44px] cursor-pointer">
                   <input
+                    id={`notif-toggle-${item.key}`}
                     type="checkbox"
+                    role="switch"
+                    aria-checked={preferences[item.key]}
                     checked={preferences[item.key]}
                     onChange={() => handleToggle(item.key)}
                     disabled={!preferences.pushEnabled}
                     className="sr-only peer"
                   />
                   <div
-                    className={`w-14 h-7 bg-gray-200 dark:bg-gray-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-6 after:w-6 after:transition-all peer-checked:bg-gradient-to-r peer-checked:from-violet-600 peer-checked:to-pink-600 ${
+                    className={`w-14 h-7 bg-gray-300 dark:bg-gray-700 peer-focus-visible:outline-none peer-focus-visible:ring-2 peer-focus-visible:ring-violet-600 peer-focus-visible:ring-offset-2 dark:peer-focus-visible:ring-offset-gray-900 rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-1/2 after:-translate-y-1/2 after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-6 after:w-6 after:transition-all peer-checked:bg-gradient-to-r peer-checked:from-violet-600 peer-checked:to-pink-600 ${
                       !preferences.pushEnabled ? 'opacity-50 cursor-not-allowed' : ''
                     }`}
                   ></div>
@@ -269,17 +287,20 @@ const NotificationSettings: React.FC = () => {
         <motion.section
           {...fadeInUp}
           transition={{ delay: 0.2 }}
-          className="bg-white/80 dark:bg-gray-900/80 backdrop-blur-xl rounded-2xl border border-gray-200/50 dark:border-gray-700/50 overflow-hidden"
+          className="bg-white/90 dark:bg-gray-900/90 backdrop-blur-xl rounded-2xl border border-gray-200/80 dark:border-gray-700/80 overflow-hidden"
         >
-          <div className="p-4 border-b border-gray-200/50 dark:border-gray-700/50 flex items-center justify-between">
-            <h2 className="text-lg font-semibold text-gray-800 dark:text-white">
+          <div className="p-4 border-b border-gray-200/80 dark:border-gray-700/80 flex items-center justify-between">
+            <h2 className="text-lg font-semibold text-gray-900 dark:text-white">
               최근 알림{' '}
-              {unreadCount > 0 && <span className="text-violet-500">({unreadCount})</span>}
+              {unreadCount > 0 && (
+                <span className="text-violet-700 dark:text-violet-300">({unreadCount})</span>
+              )}
             </h2>
             {unreadCount > 0 && (
               <button
+                type="button"
                 onClick={handleMarkAllAsRead}
-                className="text-sm text-violet-600 dark:text-violet-400 font-medium hover:underline"
+                className="min-h-[40px] px-3 text-sm text-violet-700 dark:text-violet-300 font-semibold hover:underline"
               >
                 모두 읽음
               </button>
@@ -287,16 +308,25 @@ const NotificationSettings: React.FC = () => {
           </div>
 
           {loading ? (
-            <div className="flex flex-col items-center justify-center py-12">
-              <div className="w-10 h-10 border-4 border-violet-500 border-t-transparent rounded-full animate-spin" />
+            <div
+              className="flex flex-col items-center justify-center py-12"
+              role="status"
+              aria-label="알림을 불러오는 중"
+            >
+              <div
+                className="w-10 h-10 border-4 border-violet-600 border-t-transparent rounded-full animate-spin"
+                aria-hidden="true"
+              />
             </div>
           ) : notifications.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-12 text-center">
-              <span className="text-5xl mb-3">🔕</span>
-              <p className="text-gray-500 dark:text-gray-400">읽지 않은 알림이 없습니다</p>
+              <span className="text-5xl mb-3" aria-hidden="true">
+                🔕
+              </span>
+              <p className="text-gray-600 dark:text-gray-300">읽지 않은 알림이 없습니다</p>
             </div>
           ) : (
-            <div className="divide-y divide-gray-200/50 dark:divide-gray-700/50">
+            <div className="divide-y divide-gray-200/80 dark:divide-gray-700/80">
               {notifications.map(notif => (
                 <motion.div
                   key={notif.id}
@@ -305,32 +335,39 @@ const NotificationSettings: React.FC = () => {
                   exit={{ opacity: 0, x: 20 }}
                   className="p-4 flex items-start gap-3"
                 >
-                  <div className="w-10 h-10 rounded-full bg-violet-100 dark:bg-violet-900/30 flex items-center justify-center text-xl flex-shrink-0">
+                  <div
+                    className="w-10 h-10 rounded-full bg-violet-100 dark:bg-violet-900/40 flex items-center justify-center text-xl flex-shrink-0"
+                    aria-hidden="true"
+                  >
                     {getNotificationIcon(notif.type)}
                   </div>
                   <div className="flex-1 min-w-0">
-                    <h4 className="font-medium text-gray-800 dark:text-white truncate">
+                    <h4 className="font-semibold text-gray-900 dark:text-white truncate">
                       {notif.title}
                     </h4>
-                    <p className="text-sm text-gray-500 dark:text-gray-400 line-clamp-2">
+                    <p className="text-sm text-gray-600 dark:text-gray-300 line-clamp-2">
                       {notif.message}
                     </p>
-                    <span className="text-xs text-gray-400 dark:text-gray-500">
+                    <span className="text-xs text-gray-600 dark:text-gray-300">
                       {formatDate(notif.createdAt)}
                     </span>
                   </div>
-                  <div className="flex gap-2 flex-shrink-0">
+                  <div className="flex gap-1.5 flex-shrink-0">
                     <button
+                      type="button"
                       onClick={() => handleMarkAsRead(notif.id)}
-                      className="p-2 rounded-lg hover:bg-green-100 dark:hover:bg-green-900/30 text-green-600 dark:text-green-400 transition-colors"
+                      className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl hover:bg-emerald-100 dark:hover:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300 font-bold transition-colors"
                       title="읽음 처리"
+                      aria-label="읽음 처리"
                     >
                       ✓
                     </button>
                     <button
+                      type="button"
                       onClick={() => handleDelete(notif.id)}
-                      className="p-2 rounded-lg hover:bg-red-100 dark:hover:bg-red-900/30 text-red-600 dark:text-red-400 transition-colors"
+                      className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl hover:bg-red-100 dark:hover:bg-red-900/40 text-red-700 dark:text-red-300 font-bold transition-colors"
                       title="삭제"
+                      aria-label="알림 삭제"
                     >
                       ✕
                     </button>
@@ -340,7 +377,7 @@ const NotificationSettings: React.FC = () => {
             </div>
           )}
         </motion.section>
-      </main>
+      </div>
     </div>
   );
 };

@@ -4,8 +4,6 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { chatService, ChatMessage, ChatRoom } from '../services/chatService';
 import { useToast } from '../components/Toast';
 import { ImageMessage, LocationMessage, TypingIndicator } from '../components/chat';
-import Logo from '../components/Logo';
-import ThemeToggle from '../components/ThemeToggle';
 import { trackChatMessageSent } from '../utils/analytics';
 import SEOHead from '../components/SEOHead';
 import PageBackground from '../components/PageBackground';
@@ -199,12 +197,16 @@ const Chat: React.FC = () => {
             />
           );
         } catch {
-          return <div className="text-gray-800 dark:text-white">{message.content}</div>;
+          return (
+            <div className={isMyMessage ? 'text-white' : 'text-gray-900 dark:text-white'}>
+              {message.content}
+            </div>
+          );
         }
       case 'system':
         return (
           <div
-            className="text-center text-sm text-gray-500 dark:text-gray-400 italic py-2 px-4 bg-gray-100/50 dark:bg-gray-800/50 rounded-xl"
+            className="text-center text-sm text-gray-600 dark:text-gray-300 italic py-2 px-4 bg-gray-100/70 dark:bg-gray-800/70 rounded-xl"
             role="status"
           >
             {message.content}
@@ -212,7 +214,11 @@ const Chat: React.FC = () => {
         );
       case 'text':
       default:
-        return <div className="text-gray-800 dark:text-white">{message.content}</div>;
+        return (
+          <div className={isMyMessage ? 'text-white' : 'text-gray-900 dark:text-white'}>
+            {message.content}
+          </div>
+        );
     }
   };
 
@@ -248,7 +254,7 @@ const Chat: React.FC = () => {
   if (isLoading) {
     return (
       <div
-        className="min-h-screen bg-[#fafafa] dark:bg-[#0a0a0b] flex items-center justify-center"
+        className="min-h-[calc(100vh-68px)] bg-[#fafafa] dark:bg-[#0a0a0b] flex items-center justify-center"
         role="status"
         aria-live="polite"
       >
@@ -269,7 +275,7 @@ const Chat: React.FC = () => {
 
   if (!room) {
     return (
-      <div className="min-h-screen bg-[#fafafa] dark:bg-[#0a0a0b] flex items-center justify-center">
+      <div className="min-h-[calc(100vh-68px)] bg-[#fafafa] dark:bg-[#0a0a0b] flex items-center justify-center">
         <motion.div
           className="text-center"
           initial={{ opacity: 0, y: 20 }}
@@ -296,42 +302,27 @@ const Chat: React.FC = () => {
 
   return (
     <div
-      className="min-h-screen bg-[#fafafa] dark:bg-[#0a0a0b] relative overflow-hidden"
-      role="main"
+      className="h-[calc(100vh-68px)] bg-[#fafafa] dark:bg-[#0a0a0b] relative overflow-hidden flex flex-col"
       aria-label={`${room.name} 채팅방`}
     >
       <SEOHead title="채팅" description="Fryndo 채팅" noIndex={true} />
       <PageBackground />
 
-      {/* Navigation */}
-      <nav className="fixed top-0 w-full z-50 px-4 py-3">
-        <div className="max-w-4xl mx-auto bg-white/70 dark:bg-gray-900/70 backdrop-blur-xl rounded-2xl px-6 py-3 border border-gray-200/50 dark:border-gray-800/50 shadow-lg">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-4">
+      {/* Main Content */}
+      <div className="relative z-10 flex-1 min-h-0 flex flex-col pt-4">
+        {/* Chat Header */}
+        <motion.header className="px-4 shrink-0" {...fadeInUp}>
+          <div className="max-w-4xl mx-auto bg-white/85 dark:bg-gray-900/85 backdrop-blur-xl rounded-2xl p-4 border border-gray-200/70 dark:border-gray-800/70 shadow-lg">
+            <div className="flex items-center gap-3 sm:gap-4">
               <button
+                type="button"
                 onClick={() => navigate('/dashboard')}
-                className="p-2 rounded-xl bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors"
+                className="p-2 rounded-xl bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-200 transition-colors shrink-0"
                 aria-label="대시보드로 돌아가기"
               >
                 <span className="text-lg">←</span>
               </button>
-              <Logo />
-            </div>
-
-            <div className="flex items-center gap-3">
-              <ThemeToggle />
-            </div>
-          </div>
-        </div>
-      </nav>
-
-      {/* Main Content */}
-      <div className="relative z-10 pt-24 pb-36 h-screen flex flex-col">
-        {/* Chat Header */}
-        <motion.header className="px-4" {...fadeInUp}>
-          <div className="max-w-4xl mx-auto bg-white/80 dark:bg-gray-900/80 backdrop-blur-xl rounded-2xl p-4 border border-gray-200/50 dark:border-gray-800/50 shadow-lg">
-            <div className="flex items-center gap-4">
-              <div className="w-12 h-12 rounded-full bg-gradient-to-r from-violet-500 to-pink-500 flex items-center justify-center text-white text-xl font-bold">
+              <div className="w-11 h-11 rounded-full bg-gradient-to-r from-violet-500 to-pink-500 flex items-center justify-center text-white text-lg font-bold shrink-0">
                 {room.name.charAt(0)}
               </div>
               <div className="flex-1">
@@ -501,7 +492,7 @@ const Chat: React.FC = () => {
 
         {/* Message Input */}
         <motion.div
-          className="fixed bottom-0 left-0 right-0 px-4 py-4 bg-gradient-to-t from-[#fafafa] dark:from-[#0a0a0b] via-[#fafafa]/90 dark:via-[#0a0a0b]/90 to-transparent"
+          className="shrink-0 px-4 py-4 bg-gradient-to-t from-[#fafafa] dark:from-[#0a0a0b] via-[#fafafa]/95 dark:via-[#0a0a0b]/95 to-transparent"
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.3 }}

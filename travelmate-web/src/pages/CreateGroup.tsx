@@ -4,8 +4,6 @@ import { motion } from 'framer-motion';
 import { groupService, CreateGroupRequest } from '../services/groupService';
 import { useToast } from '../components/Toast';
 import { getErrorMessage, logError } from '../utils/errorHandler';
-import Logo from '../components/Logo';
-import ThemeToggle from '../components/ThemeToggle';
 import { trackEvent } from '../utils/analytics';
 import PageBackground from '../components/PageBackground';
 
@@ -198,31 +196,24 @@ const CreateGroup: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#fafafa] dark:bg-[#0a0a0b] relative overflow-hidden">
+    <div className="min-h-[calc(100vh-68px)] bg-[#fafafa] dark:bg-[#0a0a0b] relative overflow-hidden">
       <PageBackground />
 
-      {/* Navigation */}
-      <nav className="fixed top-0 w-full z-50 px-4 py-3">
-        <div className="max-w-4xl mx-auto bg-white/70 dark:bg-gray-900/70 backdrop-blur-xl rounded-2xl px-6 py-3 border border-gray-200/50 dark:border-gray-800/50 shadow-lg">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-4">
-              <button
-                onClick={() => navigate('/groups')}
-                className="p-2 rounded-xl bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors"
-                aria-label="그룹 목록으로 돌아가기"
-              >
-                <span className="text-lg">←</span>
-              </button>
-              <Logo />
-            </div>
-            <ThemeToggle />
-          </div>
-        </div>
-      </nav>
-
       {/* Main Content */}
-      <div className="relative z-10 pt-24 pb-8 px-4">
+      <div className="relative z-10 py-6 sm:py-8 px-4 sm:px-6">
         <div className="max-w-2xl mx-auto">
+          {/* Top Action Bar */}
+          <div className="flex items-center justify-between mb-6">
+            <button
+              type="button"
+              onClick={() => navigate('/groups')}
+              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/80 dark:bg-gray-900/80 border border-gray-200 dark:border-gray-800 hover:bg-gray-100 dark:hover:bg-gray-800 text-sm font-medium text-gray-700 dark:text-gray-200 transition-colors"
+              aria-label="그룹 목록으로 돌아가기"
+            >
+              <span aria-hidden="true">←</span>
+              <span>그룹 목록</span>
+            </button>
+          </div>
           {/* Header */}
           <motion.header className="text-center mb-8" {...fadeInUp}>
             <div className="inline-flex items-center gap-3 px-4 py-2 bg-white/60 dark:bg-gray-800/60 backdrop-blur-sm rounded-full border border-gray-200/50 dark:border-gray-700/50 mb-4">

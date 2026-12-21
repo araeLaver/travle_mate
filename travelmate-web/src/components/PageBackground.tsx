@@ -12,12 +12,13 @@ interface PageBackgroundProps {
 }
 
 const PageBackground: React.FC<PageBackgroundProps> = ({ variant = 'app' }) => (
-  <div className="fixed inset-0 -z-10 overflow-hidden">
+  <div aria-hidden="true" className="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
     <div
       className="absolute inset-0 bg-cover bg-center bg-no-repeat scale-105"
       style={{ backgroundImage: `url(${images[variant]})` }}
     />
-    <div className="absolute inset-0 bg-white/80 dark:bg-[#0a0a0b]/85" />
+    <div className="absolute inset-0 bg-white/[0.88] dark:bg-[#0a0a0b]/90" />
+    <div className="absolute inset-0 bg-gradient-to-b from-white/40 via-transparent to-white/60 dark:from-[#0a0a0b]/40 dark:via-transparent dark:to-[#0a0a0b]/70" />
   </div>
 );
 

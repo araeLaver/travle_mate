@@ -1,93 +1,157 @@
 /* ===================================
-   SearchBar - Modern Glassmorphism Design
+   SearchBar - Light & Dark Accessible Design
    =================================== */
 
 .search-bar-container {
+  --sb-surface: #ffffff;
+  --sb-surface-subtle: #f8fafc;
+  --sb-surface-hover: #eef2ff;
+  --sb-border: #cbd5e1;
+  --sb-divider: #e2e8f0;
+
+  --sb-text-primary: #0f172a;
+  --sb-text-secondary: #334155;
+  --sb-text-muted: #475569;
+  --sb-placeholder: #64748b;
+
+  --sb-accent: #4f46e5;
+  --sb-accent-hover: #4338ca;
+  --sb-accent-text: #3730a3;
+
+  --sb-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+  --sb-dropdown-shadow: 0 16px 40px rgba(15, 23, 42, 0.16);
+  --sb-focus-ring: #4f46e5;
+  --sb-focus-glow: rgba(79, 70, 229, 0.2);
+
+  --sb-scrollbar-track: #f1f5f9;
+  --sb-scrollbar-thumb: #cbd5e1;
+  --sb-scrollbar-thumb-hover: #94a3b8;
+
   position: relative;
   width: 100%;
   max-width: 600px;
   margin: 0 auto;
 }
 
-.search-bar {
+.dark .search-bar-container {
+  --sb-surface: #1e293b;
+  --sb-surface-subtle: #0f172a;
+  --sb-surface-hover: rgba(99, 102, 241, 0.22);
+  --sb-border: rgba(148, 163, 184, 0.32);
+  --sb-divider: rgba(148, 163, 184, 0.2);
+
+  --sb-text-primary: #f8fafc;
+  --sb-text-secondary: #e2e8f0;
+  --sb-text-muted: #cbd5e1;
+  --sb-placeholder: #94a3b8;
+
+  --sb-accent: #6366f1;
+  --sb-accent-hover: #818cf8;
+  --sb-accent-text: #c7d2fe;
+
+  --sb-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+  --sb-dropdown-shadow: 0 18px 48px rgba(0, 0, 0, 0.55);
+  --sb-focus-ring: #818cf8;
+  --sb-focus-glow: rgba(129, 140, 248, 0.26);
+
+  --sb-scrollbar-track: rgba(255, 255, 255, 0.04);
+  --sb-scrollbar-thumb: rgba(148, 163, 184, 0.35);
+  --sb-scrollbar-thumb-hover: rgba(148, 163, 184, 0.5);
+}
+
+.search-bar-container .search-bar {
   display: flex;
-  align-items: center;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.05) 100%);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  border-radius: 24px;
+  align-items: stretch;
+  background-color: var(--sb-surface);
+  border: 1.5px solid var(--sb-border);
+  border-radius: 16px;
   overflow: hidden;
-  transition: all 0.3s ease;
+  box-shadow: var(--sb-shadow);
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    background-color 0.2s ease;
 }
 
-.search-bar:focus-within {
-  border-color: rgba(139, 92, 246, 0.5);
-  box-shadow: 0 0 30px rgba(139, 92, 246, 0.2);
-  background: rgba(255, 255, 255, 0.12);
+.search-bar-container .search-bar:focus-within {
+  border-color: var(--sb-focus-ring);
+  box-shadow: 0 0 0 3px var(--sb-focus-glow);
 }
 
-.search-input {
+.search-bar-container .search-input {
   flex: 1;
-  padding: 16px 20px;
+  min-height: 48px;
+  padding: 12px 18px;
   border: none;
   font-size: 15px;
   outline: none;
   background: transparent;
-  color: white;
+  color: var(--sb-text-primary);
 }
 
-.search-input::placeholder {
-  color: rgba(255, 255, 255, 0.5);
+.search-bar-container .search-input:focus-visible {
+  outline: none;
+  box-shadow: none;
 }
 
-.search-button {
-  padding: 16px 28px;
-  background: linear-gradient(135deg, #8b5cf6 0%, #ec4899 100%);
-  color: white;
+.search-bar-container .search-input::placeholder {
+  color: var(--sb-placeholder);
+}
+
+.search-bar-container .search-button {
+  min-height: 48px;
+  padding: 12px 24px;
+  background-color: #4f46e5;
+  color: #ffffff;
   border: none;
   font-size: 15px;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.3s ease;
+  transition:
+    background-color 0.2s ease,
+    box-shadow 0.2s ease;
   white-space: nowrap;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
 }
 
-.search-button .search-icon {
+.search-bar-container .search-button .search-icon {
   width: 18px;
   height: 18px;
   stroke: currentColor;
 }
 
-.search-button:hover {
-  background: linear-gradient(135deg, #7c3aed 0%, #db2777 100%);
-  box-shadow: 0 4px 20px rgba(139, 92, 246, 0.4);
+.search-bar-container .search-button:hover {
+  background-color: #4338ca;
 }
 
-.autocomplete-dropdown {
+.search-bar-container .search-button:focus-visible {
+  outline: 2px solid var(--sb-focus-ring);
+  outline-offset: -3px;
+}
+
+.search-bar-container .autocomplete-dropdown {
   position: absolute;
   top: calc(100% + 8px);
   left: 0;
   right: 0;
-  background: linear-gradient(135deg, rgba(30, 27, 75, 0.98) 0%, rgba(49, 46, 129, 0.98) 100%);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.15);
+  background-color: var(--sb-surface);
+  color: var(--sb-text-primary);
+  border: 1px solid var(--sb-border);
   border-radius: 16px;
-  box-shadow: 0 15px 50px rgba(0, 0, 0, 0.4);
+  box-shadow: var(--sb-dropdown-shadow);
   max-height: 300px;
   overflow-y: auto;
   z-index: 1000;
-  animation: dropdownIn 0.2s ease-out;
+  animation: sb-dropdownIn 0.18s ease-out;
 }
 
-@keyframes dropdownIn {
+@keyframes sb-dropdownIn {
   from {
     opacity: 0;
-    transform: translateY(-8px);
+    transform: translateY(-6px);
   }
   to {
     opacity: 1;
@@ -96,65 +160,76 @@
 }
 
 /* Custom Scrollbar */
-.autocomplete-dropdown::-webkit-scrollbar {
+.search-bar-container .autocomplete-dropdown::-webkit-scrollbar {
   width: 6px;
 }
 
-.autocomplete-dropdown::-webkit-scrollbar-track {
-  background: rgba(255, 255, 255, 0.05);
+.search-bar-container .autocomplete-dropdown::-webkit-scrollbar-track {
+  background: var(--sb-scrollbar-track);
 }
 
-.autocomplete-dropdown::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.2);
+.search-bar-container .autocomplete-dropdown::-webkit-scrollbar-thumb {
+  background: var(--sb-scrollbar-thumb);
   border-radius: 3px;
 }
 
-.autocomplete-dropdown::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.3);
+.search-bar-container .autocomplete-dropdown::-webkit-scrollbar-thumb:hover {
+  background: var(--sb-scrollbar-thumb-hover);
 }
 
-.autocomplete-header {
-  padding: 12px 18px;
+.search-bar-container .autocomplete-header {
+  padding: 10px 18px;
   font-size: 12px;
-  font-weight: 600;
-  color: rgba(255, 255, 255, 0.5);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  font-weight: 700;
+  color: var(--sb-text-muted);
+  background-color: var(--sb-surface-subtle);
+  border-bottom: 1px solid var(--sb-divider);
   text-transform: uppercase;
-  letter-spacing: 0.5px;
+  letter-spacing: 0.04em;
 }
 
-.autocomplete-item {
-  padding: 14px 18px;
+.search-bar-container .autocomplete-item {
+  min-height: 44px;
+  padding: 12px 18px;
   cursor: pointer;
-  font-size: 14px;
-  color: rgba(255, 255, 255, 0.9);
-  transition: all 0.2s ease;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 14.5px;
+  font-weight: 500;
+  color: var(--sb-text-primary);
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+  border-bottom: 1px solid var(--sb-divider);
   display: flex;
   align-items: center;
   gap: 10px;
 }
 
-.suggestion-icon {
+.search-bar-container .suggestion-icon {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
 }
 
-.suggestion-icon .search-icon {
+.search-bar-container .suggestion-icon .search-icon {
   width: 16px;
   height: 16px;
-  stroke: rgba(255, 255, 255, 0.5);
+  stroke: var(--sb-text-muted);
 }
 
-.autocomplete-item:last-child {
+.search-bar-container .autocomplete-item:last-child {
   border-bottom: none;
 }
 
-.autocomplete-item:hover {
-  background: rgba(139, 92, 246, 0.2);
-  color: white;
+.search-bar-container .autocomplete-item:hover,
+.search-bar-container .autocomplete-item.selected {
+  background-color: var(--sb-surface-hover);
+  color: var(--sb-accent-text);
+}
+
+.search-bar-container .autocomplete-item:hover .suggestion-icon .search-icon,
+.search-bar-container .autocomplete-item.selected .suggestion-icon .search-icon {
+  stroke: var(--sb-accent-text);
 }
 
 /* 반응형 */
@@ -163,38 +238,38 @@
     max-width: 100%;
   }
 
-  .search-bar {
-    border-radius: 20px;
+  .search-bar-container .search-bar {
+    border-radius: 14px;
   }
 
-  .search-input {
-    padding: 14px 16px;
-    font-size: 14px;
+  .search-bar-container .search-input {
+    padding: 12px 14px;
+    font-size: 14.5px;
   }
 
-  .search-button {
-    padding: 14px 20px;
-    font-size: 14px;
+  .search-bar-container .search-button {
+    padding: 12px 18px;
+    font-size: 14.5px;
   }
 }
 
 @media (max-width: 480px) {
-  .search-bar {
+  .search-bar-container .search-bar {
     flex-direction: column;
-    border-radius: 16px;
+    border-radius: 14px;
   }
 
-  .search-input {
+  .search-bar-container .search-input {
     width: 100%;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    border-bottom: 1px solid var(--sb-divider);
   }
 
-  .search-button {
+  .search-bar-container .search-button {
     width: 100%;
-    border-radius: 0 0 15px 15px;
+    border-radius: 0;
   }
 
-  .autocomplete-dropdown {
+  .search-bar-container .autocomplete-dropdown {
     border-radius: 12px;
   }
 }

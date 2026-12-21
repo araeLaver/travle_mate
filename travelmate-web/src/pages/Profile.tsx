@@ -8,8 +8,6 @@ import { useFollowStats, useFollowStatus, useFollowToggle } from '../hooks/useFo
 import { authService } from '../services/authService';
 import FollowerList from '../components/social/FollowerList';
 import PhoneVerification from '../components/PhoneVerification';
-import Logo from '../components/Logo';
-import ThemeToggle from '../components/ThemeToggle';
 import PageBackground from '../components/PageBackground';
 
 const fadeInUp = {
@@ -170,7 +168,7 @@ const Profile: React.FC = () => {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-[#fafafa] dark:bg-[#0a0a0b] flex items-center justify-center">
+      <div className="min-h-[calc(100vh-68px)] bg-[#fafafa] dark:bg-[#0a0a0b] flex items-center justify-center">
         <div className="text-center">
           <div className="w-16 h-16 rounded-full border-4 border-violet-200 dark:border-violet-800 border-t-violet-600 animate-spin mb-4 mx-auto" />
           <p className="text-gray-500 dark:text-gray-400">프로필을 불러오는 중...</p>
@@ -181,7 +179,7 @@ const Profile: React.FC = () => {
 
   if (!profile) {
     return (
-      <div className="min-h-screen bg-[#fafafa] dark:bg-[#0a0a0b] flex items-center justify-center">
+      <div className="min-h-[calc(100vh-68px)] bg-[#fafafa] dark:bg-[#0a0a0b] flex items-center justify-center">
         <div className="text-center">
           <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-4">
             프로필을 불러올 수 없습니다
@@ -198,32 +196,21 @@ const Profile: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-[#fafafa] dark:bg-[#0a0a0b] relative overflow-hidden">
+    <div className="min-h-[calc(100vh-68px)] bg-[#fafafa] dark:bg-[#0a0a0b] relative overflow-hidden">
       <PageBackground />
 
-      {/* Navigation */}
-      <nav className="fixed top-0 w-full z-50 px-4 py-3">
-        <div className="max-w-4xl mx-auto bg-white/70 dark:bg-gray-900/70 backdrop-blur-xl rounded-2xl px-6 py-3 border border-gray-200/50 dark:border-gray-800/50 shadow-lg">
-          <div className="flex items-center justify-between">
-            <button onClick={() => navigate('/')} className="flex items-center gap-2">
-              <Logo size="md" />
-              <span className="font-bold text-gray-900 dark:text-white">Fryndo</span>
-            </button>
-            <div className="flex items-center gap-3">
-              <button
-                onClick={() => navigate('/dashboard')}
-                className="px-4 py-2 text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors"
-              >
-                대시보드
-              </button>
-              <ThemeToggle />
-            </div>
-          </div>
-        </div>
-      </nav>
-
       {/* Main Content */}
-      <main className="relative z-10 max-w-4xl mx-auto px-4 pt-24 pb-12">
+      <div className="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 py-8">
+        {/* Top Action Bar */}
+        <div className="flex items-center justify-end mb-4">
+          <button
+            type="button"
+            onClick={() => navigate('/dashboard')}
+            className="px-4 py-2 text-sm font-medium rounded-xl bg-white/80 dark:bg-gray-900/80 border border-gray-200 dark:border-gray-800 text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+          >
+            대시보드
+          </button>
+        </div>
         {/* Profile Header */}
         <motion.div
           className="bg-white/80 dark:bg-gray-900/80 backdrop-blur-xl rounded-3xl border border-gray-200/50 dark:border-gray-800/50 shadow-xl overflow-hidden mb-8"
@@ -712,7 +699,7 @@ const Profile: React.FC = () => {
             </div>
           )}
         </motion.div>
-      </main>
+      </div>
 
       {/* Follower/Following Modal */}
       <AnimatePresence>

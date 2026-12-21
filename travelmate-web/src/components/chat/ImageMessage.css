@@ -1,14 +1,21 @@
+/* ImageMessage - Light & Dark Accessible Design */
+
 .image-message {
   position: relative;
   max-width: 240px;
   border-radius: 12px;
   overflow: hidden;
   cursor: pointer;
-  background: rgba(255, 255, 255, 0.05);
+  background-color: #f1f5f9;
+}
+
+.dark .image-message {
+  background-color: rgba(30, 41, 59, 0.7);
 }
 
 .image-message.my-message {
   margin-left: auto;
+  background-color: rgba(255, 255, 255, 0.16);
 }
 
 .image-message img {
@@ -29,14 +36,30 @@
   justify-content: center;
   width: 200px;
   height: 150px;
-  background: rgba(255, 255, 255, 0.05);
+  background-color: #f1f5f9;
+}
+
+.dark .image-loading {
+  background-color: #1e293b;
+}
+
+.image-message.my-message .image-loading {
+  background-color: rgba(255, 255, 255, 0.16);
 }
 
 .image-loading svg {
   width: 32px;
   height: 32px;
-  color: rgba(255, 255, 255, 0.5);
+  color: #475569;
   animation: spin 1s linear infinite;
+}
+
+.dark .image-loading svg {
+  color: #cbd5e1;
+}
+
+.image-message.my-message .image-loading svg {
+  color: #ffffff;
 }
 
 @keyframes spin {
@@ -52,9 +75,22 @@
   justify-content: center;
   width: 200px;
   height: 100px;
-  background: rgba(239, 68, 68, 0.1);
-  color: rgba(255, 255, 255, 0.6);
+  padding: 12px;
+  text-align: center;
+  background-color: #fef2f2;
+  color: #b91c1c;
   font-size: 13px;
+  font-weight: 500;
+}
+
+.dark .image-error {
+  background-color: rgba(239, 68, 68, 0.18);
+  color: #fecaca;
+}
+
+.image-message.my-message .image-error {
+  background-color: rgba(15, 23, 42, 0.35);
+  color: #ffffff;
 }
 
 /* Modal */
@@ -64,7 +100,7 @@
   left: 0;
   right: 0;
   bottom: 0;
-  background: rgba(0, 0, 0, 0.95);
+  background: rgba(0, 0, 0, 0.92);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -83,7 +119,7 @@
   display: flex;
   justify-content: flex-end;
   gap: 12px;
-  padding: 10px;
+  padding: 12px;
   position: absolute;
   top: 0;
   right: 0;
@@ -92,8 +128,8 @@
 
 .modal-header .close-btn,
 .modal-header .download-btn {
-  background: rgba(255, 255, 255, 0.1);
-  border: none;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.25);
   width: 44px;
   height: 44px;
   border-radius: 50%;
@@ -101,13 +137,13 @@
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  color: white;
+  color: #ffffff;
   transition: all 0.2s ease;
 }
 
 .modal-header .close-btn:hover,
 .modal-header .download-btn:hover {
-  background: rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.28);
 }
 
 .modal-header svg {
