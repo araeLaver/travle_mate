@@ -1,6 +1,6 @@
 /**
  * Create Group Screen for TravelMate Mobile
- * Form for creating a new travel group
+ * Accessible, theme-aware form for creating a new travel group
  */
 
 import React, { useState } from 'react';
@@ -8,18 +8,19 @@ import {
   View,
   Text,
   StyleSheet,
-  TextInput,
   TouchableOpacity,
   ScrollView,
   Switch,
   Alert,
-  ActivityIndicator,
   KeyboardAvoidingView,
   Platform,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../navigation/AppNavigator';
 import { chatService } from '../services/chatService';
+import { useTheme } from '../contexts/ThemeContext';
+import { Badge, Button, FormInput } from '../components/ui';
 
 type CreateGroupScreenNavigationProp = NativeStackNavigationProp<RootStackParamList, 'CreateGroup'>;
 
@@ -30,30 +31,60 @@ interface Props {
 const MAX_MEMBERS_OPTIONS = [5, 10, 20, 50, 100];
 
 const CreateGroupScreen: React.FC<Props> = ({ navigation }) => {
+  const { theme } = useTheme();
+  const { colors, radii, layout } = theme;
+  const insets = useSafeAreaInsets();
+
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [isPublic, setIsPublic] = useState(true);
   const [maxMembers, setMaxMembers] = useState(20);
   const [isLoading, setIsLoading] = useState(false);
 
+  const [nameError, setNameError] = useState<string | undefined>();
+  const [descriptionError, setDescriptionError] = useState<string | undefined>();
+
+  const validateName = (value: string): string | undefined => {
+    const trimmed = value.trim();
+    if (!trimmed) {
+      return '그룹 이름을 입력해주세요.';
+    }
+    if (trimmed.length < 2) {
+      return '그룹 이름은 2자 이상이어야 합니다.';
+    }
+    if (trimmed.length > 50) {
+      return '그룹 이름은 50자 이하여야 합니다.';
+    }
+    return undefined;
+  };
+
+  const validateDescription = (value: string): string | undefined => {
+    if (value.length > 500) {
+      return '설명은 500자 이하여야 합니다.';
+    }
+    return undefined;
+  };
+
+  const handleNameChange = (text: string) => {
+    setName(text);
+    if (nameError) {
+      setNameError(validateName(text));
+    }
+  };
+
+  const handleDescriptionChange = (text: string) => {
+    setDescription(text);
+    if (descriptionError) {
+      setDescriptionError(validateDescription(text));
+    }
+  };
+
   const validateForm = (): boolean => {
-    if (!name.trim()) {
-      Alert.alert('입력 오류', '그룹 이름을 입력해주세요.');
-      return false;
-    }
-    if (name.trim().length < 2) {
-      Alert.alert('입력 오류', '그룹 이름은 2자 이상이어야 합니다.');
-      return false;
-    }
-    if (name.trim().length > 50) {
-      Alert.alert('입력 오류', '그룹 이름은 50자 이하여야 합니다.');
-      return false;
-    }
-    if (description.length > 500) {
-      Alert.alert('입력 오류', '설명은 500자 이하여야 합니다.');
-      return false;
-    }
-    return true;
+    const nextNameError = validateName(name);
+    const nextDescError = validateDescription(description);
+    setNameError(nextNameError);
+    setDescriptionError(nextDescError);
+    return !nextNameError && !nextDescError;
   };
 
   const handleCreate = async () => {
@@ -86,113 +117,172 @@ const CreateGroupScreen: React.FC<Props> = ({ navigation }) => {
 
   return (
     <KeyboardAvoidingView
-      style={styles.container}
+      style={[styles.container, { backgroundColor: colors.background }]}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      keyboardVerticalOffset={Platform.OS === 'ios' ? 90 : 0}
     >
       <ScrollView
         style={styles.scrollView}
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
       >
         {/* Group Name */}
         <View style={styles.section}>
-          <Text style={styles.label}>그룹 이름 *</Text>
-          <TextInput
-            style={styles.input}
+          <FormInput
+            label="그룹 이름"
+            required
             value={name}
-            onChangeText={setName}
-            placeholder="그룹 이름을 입력하세요"
-            placeholderTextColor="#9CA3AF"
+            onChangeText={handleNameChange}
+            onBlur={() => {
+              if (name.length > 0) setNameError(validateName(name));
+            }}
+            placeholder="예: 10월 도쿄 미식 여행"
             maxLength={50}
+            showCharCount
+            error={nameError}
+            helperText="2자 이상 50자 이하로 입력해주세요."
+            returnKeyType="next"
           />
-          <Text style={styles.charCount}>{name.length}/50</Text>
         </View>
 
         {/* Description */}
         <View style={styles.section}>
-          <Text style={styles.label}>설명</Text>
-          <TextInput
-            style={[styles.input, styles.textArea]}
+          <FormInput
+            label="설명"
             value={description}
-            onChangeText={setDescription}
-            placeholder="그룹에 대한 설명을 입력하세요"
-            placeholderTextColor="#9CA3AF"
+            onChangeText={handleDescriptionChange}
+            placeholder="그룹에 대한 설명과 여행 테마를 작성해보세요"
             multiline
             numberOfLines={4}
             maxLength={500}
-            textAlignVertical="top"
+            showCharCount
+            error={descriptionError}
+            helperText="여행 지역이나 분위기를 적으면 더 잘 맞는 동행자를 찾을 수 있어요."
           />
-          <Text style={styles.charCount}>{description.length}/500</Text>
         </View>
 
         {/* Public/Private Toggle */}
         <View style={styles.section}>
-          <View style={styles.toggleRow}>
+          <View
+            style={[
+              styles.toggleRow,
+              {
+                backgroundColor: colors.surface,
+                borderColor: colors.border,
+                borderRadius: radii.md,
+              },
+            ]}
+          >
             <View style={styles.toggleInfo}>
-              <Text style={styles.label}>공개 그룹</Text>
-              <Text style={styles.toggleDescription}>
+              <View style={styles.toggleHeader}>
+                <Text style={[styles.sectionLabel, { color: colors.textPrimary }]}>공개 그룹</Text>
+                <Badge
+                  label={isPublic ? '공개' : '비공개'}
+                  tone={isPublic ? 'success' : 'warning'}
+                  size="sm"
+                />
+              </View>
+              <Text style={[styles.toggleDescription, { color: colors.textMuted }]}>
                 {isPublic
-                  ? '누구나 그룹을 검색하고 참여할 수 있습니다'
-                  : '초대를 통해서만 참여할 수 있습니다'}
+                  ? '누구나 그룹을 검색하고 자유롭게 참여할 수 있습니다.'
+                  : '초대를 받은 동행자만 참여할 수 있습니다.'}
               </Text>
             </View>
             <Switch
               value={isPublic}
               onValueChange={setIsPublic}
-              trackColor={{ false: '#D1D5DB', true: '#93C5FD' }}
-              thumbColor={isPublic ? '#3B82F6' : '#F3F4F6'}
+              accessibilityLabel="공개 그룹 설정"
+              accessibilityHint="켜면 누구나 그룹을 검색하고 참여할 수 있습니다"
+              trackColor={{ false: colors.borderStrong, true: colors.primary }}
+              thumbColor="#FFFFFF"
             />
           </View>
         </View>
 
         {/* Max Members */}
         <View style={styles.section}>
-          <Text style={styles.label}>최대 인원</Text>
+          <Text style={[styles.sectionLabel, styles.sectionLabelMargin, { color: colors.textPrimary }]}>
+            최대 인원
+          </Text>
           <View style={styles.optionsRow}>
-            {MAX_MEMBERS_OPTIONS.map(option => (
-              <TouchableOpacity
-                key={option}
-                style={[
-                  styles.optionButton,
-                  maxMembers === option && styles.optionButtonActive,
-                ]}
-                onPress={() => setMaxMembers(option)}
-              >
-                <Text
+            {MAX_MEMBERS_OPTIONS.map((option) => {
+              const selected = maxMembers === option;
+              return (
+                <TouchableOpacity
+                  key={option}
+                  accessibilityRole="button"
+                  accessibilityLabel={`최대 인원 ${option}명`}
+                  accessibilityState={{ selected }}
+                  hitSlop={layout.hitSlop}
+                  activeOpacity={0.8}
                   style={[
-                    styles.optionButtonText,
-                    maxMembers === option && styles.optionButtonTextActive,
+                    styles.optionButton,
+                    {
+                      minHeight: layout.minTouchSize,
+                      borderRadius: radii.full,
+                      backgroundColor: selected ? colors.primary : colors.surface,
+                      borderColor: selected ? colors.primary : colors.borderStrong,
+                    },
                   ]}
+                  onPress={() => setMaxMembers(option)}
                 >
-                  {option}명
-                </Text>
-              </TouchableOpacity>
-            ))}
+                  <Text
+                    style={[
+                      styles.optionButtonText,
+                      { color: selected ? colors.onPrimary : colors.textPrimary },
+                    ]}
+                  >
+                    {option}명
+                  </Text>
+                </TouchableOpacity>
+              );
+            })}
           </View>
         </View>
 
-        {/* Tips */}
-        <View style={styles.tipsSection}>
-          <Text style={styles.tipsTitle}>💡 그룹 생성 팁</Text>
-          <Text style={styles.tipItem}>• 명확한 그룹 이름을 사용하세요</Text>
-          <Text style={styles.tipItem}>• 그룹의 목적을 설명에 작성하세요</Text>
-          <Text style={styles.tipItem}>• 여행 지역이나 테마를 포함하면 좋아요</Text>
+        {/* Tips Card */}
+        <View
+          style={[
+            styles.tipsSection,
+            {
+              backgroundColor: colors.infoBg,
+              borderColor: colors.info,
+              borderRadius: radii.md,
+            },
+          ]}
+        >
+          <Text style={[styles.tipsTitle, { color: colors.infoText }]}>💡 그룹 생성 팁</Text>
+          <Text style={[styles.tipItem, { color: colors.infoText }]}>
+            • 목적지와 시기가 드러나는 명확한 그룹 이름을 사용하세요.
+          </Text>
+          <Text style={[styles.tipItem, { color: colors.infoText }]}>
+            • 그룹의 목적과 원하는 여행 스타일을 설명에 작성하세요.
+          </Text>
+          <Text style={[styles.tipItem, { color: colors.infoText }]}>
+            • 여행 지역이나 테마를 포함하면 관심 있는 동행자가 쉽게 찾을 수 있어요.
+          </Text>
         </View>
       </ScrollView>
 
-      {/* Create Button */}
-      <View style={styles.footer}>
-        <TouchableOpacity
-          style={[styles.createButton, isLoading && styles.createButtonDisabled]}
+      {/* Footer CTA */}
+      <View
+        style={[
+          styles.footer,
+          {
+            backgroundColor: colors.surface,
+            borderTopColor: colors.border,
+            paddingBottom: Math.max(insets.bottom, 16),
+          },
+        ]}
+      >
+        <Button
+          title="그룹 만들기"
           onPress={handleCreate}
-          disabled={isLoading}
-        >
-          {isLoading ? (
-            <ActivityIndicator color="#FFFFFF" />
-          ) : (
-            <Text style={styles.createButtonText}>그룹 만들기</Text>
-          )}
-        </TouchableOpacity>
+          loading={isLoading}
+          fullWidth
+          size="lg"
+        />
       </View>
     </KeyboardAvoidingView>
   );
@@ -201,125 +291,80 @@ const CreateGroupScreen: React.FC<Props> = ({ navigation }) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F9FAFB',
   },
   scrollView: {
     flex: 1,
   },
   scrollContent: {
     padding: 20,
+    paddingBottom: 28,
   },
   section: {
-    marginBottom: 24,
+    marginBottom: 22,
   },
-  label: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#374151',
-    marginBottom: 8,
+  sectionLabel: {
+    fontSize: 15,
+    fontWeight: '700',
   },
-  input: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: '#E5E7EB',
-    paddingHorizontal: 16,
-    paddingVertical: 14,
-    fontSize: 16,
-    color: '#111827',
-  },
-  textArea: {
-    height: 100,
-    paddingTop: 14,
-  },
-  charCount: {
-    fontSize: 12,
-    color: '#9CA3AF',
-    textAlign: 'right',
-    marginTop: 4,
+  sectionLabelMargin: {
+    marginBottom: 10,
   },
   toggleRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: '#FFFFFF',
-    borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
     padding: 16,
+    gap: 14,
   },
   toggleInfo: {
     flex: 1,
-    marginRight: 16,
+  },
+  toggleHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
   },
   toggleDescription: {
     fontSize: 13,
-    color: '#6B7280',
-    marginTop: 4,
+    lineHeight: 19,
+    marginTop: 6,
   },
   optionsRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 8,
+    gap: 10,
   },
   optionButton: {
+    minWidth: 68,
     paddingHorizontal: 16,
-    paddingVertical: 10,
-    borderRadius: 20,
-    backgroundColor: '#FFFFFF',
-    borderWidth: 1,
-    borderColor: '#E5E7EB',
-  },
-  optionButtonActive: {
-    backgroundColor: '#3B82F6',
-    borderColor: '#3B82F6',
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderWidth: 1.5,
   },
   optionButtonText: {
     fontSize: 14,
-    color: '#374151',
-    fontWeight: '500',
-  },
-  optionButtonTextActive: {
-    color: '#FFFFFF',
+    fontWeight: '700',
   },
   tipsSection: {
-    backgroundColor: '#EFF6FF',
-    borderRadius: 12,
+    borderWidth: 1,
     padding: 16,
-    marginTop: 8,
+    marginTop: 4,
   },
   tipsTitle: {
     fontSize: 15,
-    fontWeight: '600',
-    color: '#1E40AF',
-    marginBottom: 12,
+    fontWeight: '700',
+    marginBottom: 10,
   },
   tipItem: {
     fontSize: 14,
-    color: '#3B82F6',
     lineHeight: 22,
+    marginBottom: 2,
   },
   footer: {
-    padding: 20,
-    paddingBottom: Platform.OS === 'ios' ? 34 : 20,
-    backgroundColor: '#FFFFFF',
+    paddingHorizontal: 20,
+    paddingTop: 14,
     borderTopWidth: 1,
-    borderTopColor: '#E5E7EB',
-  },
-  createButton: {
-    backgroundColor: '#3B82F6',
-    borderRadius: 12,
-    paddingVertical: 16,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  createButtonDisabled: {
-    backgroundColor: '#93C5FD',
-  },
-  createButtonText: {
-    color: '#FFFFFF',
-    fontSize: 17,
-    fontWeight: '600',
   },
 });
 

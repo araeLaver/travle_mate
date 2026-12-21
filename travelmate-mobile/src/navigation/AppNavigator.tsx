@@ -1,13 +1,21 @@
 /**
  * App Navigator for TravelMate Mobile
+ * Theme-aware navigation with SafeArea bottom tabs and accessible headers
  */
 
-import React from 'react';
-import { NavigationContainer, NavigationContainerRef } from '@react-navigation/native';
+import React, { useMemo } from 'react';
+import {
+  NavigationContainer,
+  NavigationContainerRef,
+  DefaultTheme,
+  DarkTheme,
+} from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet, ActivityIndicator } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuth } from '../contexts/AuthContext';
+import { useTheme } from '../contexts/ThemeContext';
 import { linkingConfig, setNavigationRef } from '../services/deepLinkService';
 
 // Screens
@@ -28,9 +36,6 @@ import UserSearchScreen from '../screens/UserSearchScreen';
 import UserProfileScreen from '../screens/UserProfileScreen';
 import ReviewScreen from '../screens/ReviewScreen';
 import MatchingScreen from '../screens/MatchingScreen';
-
-// Contexts
-import { useNotifications } from '../contexts/NotificationContext';
 
 // Types
 export type RootStackParamList = {
@@ -66,8 +71,9 @@ const Stack = createNativeStackNavigator<RootStackParamList>();
 const AuthStack = createNativeStackNavigator<AuthStackParamList>();
 const Tab = createBottomTabNavigator<MainTabParamList>();
 
-// Tab Bar Icons
+// Tab Bar Icons with clear active pill indicator
 const TabIcon = ({ name, focused }: { name: string; focused: boolean }) => {
+  const { theme } = useTheme();
   const icons: Record<string, string> = {
     Home: '🏠',
     Map: '🗺️',
@@ -77,8 +83,19 @@ const TabIcon = ({ name, focused }: { name: string; focused: boolean }) => {
   };
 
   return (
-    <View style={styles.tabIconContainer}>
-      <Text style={[styles.tabIcon, focused && styles.tabIconFocused]}>
+    <View
+      style={[
+        styles.tabIconPill,
+        focused && { backgroundColor: theme.colors.tabActiveBg },
+      ]}
+    >
+      <Text
+        style={[
+          styles.tabIcon,
+          { opacity: focused ? 1 : 0.72 },
+        ]}
+        accessibilityElementsHidden
+      >
         {icons[name] || '📱'}
       </Text>
     </View>
@@ -95,25 +112,30 @@ const AuthNavigator = () => {
   );
 };
 
-// Main Tab Navigator
+// Main Tab Navigator with SafeArea support
 const MainTabNavigator = () => {
+  const { theme } = useTheme();
+  const insets = useSafeAreaInsets();
+  const bottomInset = Math.max(insets.bottom, 8);
+
   return (
     <Tab.Navigator
       screenOptions={({ route }) => ({
         headerShown: false,
-        tabBarActiveTintColor: '#3B82F6',
-        tabBarInactiveTintColor: '#9CA3AF',
+        tabBarActiveTintColor: theme.colors.tabActive,
+        tabBarInactiveTintColor: theme.colors.tabInactive,
         tabBarStyle: {
-          paddingBottom: 8,
-          paddingTop: 8,
-          height: 60,
-          backgroundColor: '#FFFFFF',
+          paddingTop: 6,
+          paddingBottom: bottomInset,
+          height: 58 + bottomInset,
+          backgroundColor: theme.colors.tabBarBg,
           borderTopWidth: 1,
-          borderTopColor: '#E5E7EB',
+          borderTopColor: theme.colors.tabBarBorder,
         },
         tabBarLabelStyle: {
-          fontSize: 11,
-          fontWeight: '500',
+          fontSize: 12,
+          fontWeight: '600',
+          marginTop: 2,
         },
         tabBarIcon: ({ focused }) => <TabIcon name={route.name} focused={focused} />,
       })}
@@ -121,27 +143,27 @@ const MainTabNavigator = () => {
       <Tab.Screen
         name="Home"
         component={HomeScreen}
-        options={{ tabBarLabel: '홈' }}
+        options={{ tabBarLabel: '홈', tabBarAccessibilityLabel: '홈 탭' }}
       />
       <Tab.Screen
         name="Map"
         component={MapScreen}
-        options={{ tabBarLabel: '지도' }}
+        options={{ tabBarLabel: '지도', tabBarAccessibilityLabel: '지도 탭' }}
       />
       <Tab.Screen
         name="Groups"
         component={GroupsScreen}
-        options={{ tabBarLabel: '채팅' }}
+        options={{ tabBarLabel: '채팅', tabBarAccessibilityLabel: '그룹 채팅 탭' }}
       />
       <Tab.Screen
         name="Collection"
         component={CollectionScreen}
-        options={{ tabBarLabel: '컬렉션' }}
+        options={{ tabBarLabel: '컬렉션', tabBarAccessibilityLabel: 'NFT 컬렉션 탭' }}
       />
       <Tab.Screen
         name="Profile"
         component={ProfileScreen}
-        options={{ tabBarLabel: '프로필' }}
+        options={{ tabBarLabel: '프로필', tabBarAccessibilityLabel: '내 프로필 탭' }}
       />
     </Tab.Navigator>
   );
@@ -150,19 +172,63 @@ const MainTabNavigator = () => {
 // App Navigator
 const AppNavigator = () => {
   const { isAuthenticated, isLoading } = useAuth();
+  const { theme, isDark } = useTheme();
   const navigationRef = React.useRef<NavigationContainerRef<RootStackParamList>>(null);
+
+  const navigationTheme = useMemo(() => {
+    const base = isDark ? DarkTheme : DefaultTheme;
+    return {
+      ...base,
+      colors: {
+        ...base.colors,
+        primary: theme.colors.primary,
+        background: theme.colors.background,
+        card: theme.colors.headerBg,
+        text: theme.colors.headerText,
+        border: theme.colors.border,
+        notification: theme.colors.error,
+      },
+    };
+  }, [isDark, theme]);
 
   if (isLoading) {
     return (
-      <View style={styles.loadingContainer}>
-        <Text style={styles.loadingText}>Fryndo</Text>
+      <View
+        style={[
+          styles.loadingContainer,
+          { backgroundColor: theme.colors.primary },
+        ]}
+      >
+        <Text style={styles.loadingLogo}>Fryndo</Text>
+        <Text style={styles.loadingTagline}>취향이 맞는 여행 동반자</Text>
+        <ActivityIndicator
+          size="large"
+          color="#FFFFFF"
+          style={styles.loadingSpinner}
+        />
       </View>
     );
   }
 
+  const sharedHeaderOptions = {
+    headerShown: true,
+    headerBackTitle: '뒤로',
+    headerTintColor: theme.colors.primary,
+    headerStyle: {
+      backgroundColor: theme.colors.headerBg,
+    },
+    headerTitleStyle: {
+      color: theme.colors.headerText,
+      fontWeight: '700' as const,
+      fontSize: 17,
+    },
+    headerShadowVisible: true,
+  };
+
   return (
     <NavigationContainer
       ref={navigationRef}
+      theme={navigationTheme}
       linking={isAuthenticated ? linkingConfig : undefined}
       onReady={() => setNavigationRef(navigationRef.current)}
     >
@@ -173,101 +239,52 @@ const AppNavigator = () => {
             <Stack.Screen
               name="LocationDetail"
               component={LocationDetailScreen}
-              options={{
-                headerShown: true,
-                headerTitle: '장소 상세',
-                headerBackTitle: '뒤로',
-                headerTintColor: '#3B82F6',
-              }}
+              options={{ ...sharedHeaderOptions, headerTitle: '장소 상세' }}
             />
             <Stack.Screen
               name="Settings"
               component={SettingsScreen}
-              options={{
-                headerShown: true,
-                headerTitle: '설정',
-                headerBackTitle: '뒤로',
-                headerTintColor: '#3B82F6',
-              }}
+              options={{ ...sharedHeaderOptions, headerTitle: '설정' }}
             />
             <Stack.Screen
               name="ChatRoom"
               component={ChatRoomScreen}
-              options={{
-                headerShown: true,
-                headerBackTitle: '뒤로',
-                headerTintColor: '#3B82F6',
-              }}
+              options={{ ...sharedHeaderOptions, headerTitle: '채팅' }}
             />
             <Stack.Screen
               name="CreateGroup"
               component={CreateGroupScreen}
-              options={{
-                headerShown: true,
-                headerTitle: '새 그룹 만들기',
-                headerBackTitle: '뒤로',
-                headerTintColor: '#3B82F6',
-              }}
+              options={{ ...sharedHeaderOptions, headerTitle: '새 그룹 만들기' }}
             />
             <Stack.Screen
               name="Notifications"
               component={NotificationsScreen}
-              options={{
-                headerShown: true,
-                headerTitle: '알림',
-                headerBackTitle: '뒤로',
-                headerTintColor: '#3B82F6',
-              }}
+              options={{ ...sharedHeaderOptions, headerTitle: '알림' }}
             />
             <Stack.Screen
               name="Premium"
               component={PremiumScreen}
-              options={{
-                headerShown: true,
-                headerTitle: '프리미엄',
-                headerBackTitle: '뒤로',
-                headerTintColor: '#3B82F6',
-              }}
+              options={{ ...sharedHeaderOptions, headerTitle: '프리미엄' }}
             />
             <Stack.Screen
               name="UserSearch"
               component={UserSearchScreen}
-              options={{
-                headerShown: true,
-                headerTitle: '동행자 찾기',
-                headerBackTitle: '뒤로',
-                headerTintColor: '#3B82F6',
-              }}
+              options={{ ...sharedHeaderOptions, headerTitle: '동행자 찾기' }}
             />
             <Stack.Screen
               name="UserProfile"
               component={UserProfileScreen}
-              options={{
-                headerShown: true,
-                headerTitle: '프로필',
-                headerBackTitle: '뒤로',
-                headerTintColor: '#3B82F6',
-              }}
+              options={{ ...sharedHeaderOptions, headerTitle: '프로필' }}
             />
             <Stack.Screen
               name="Review"
               component={ReviewScreen}
-              options={{
-                headerShown: true,
-                headerTitle: '리뷰 작성',
-                headerBackTitle: '뒤로',
-                headerTintColor: '#3B82F6',
-              }}
+              options={{ ...sharedHeaderOptions, headerTitle: '리뷰 작성' }}
             />
             <Stack.Screen
               name="Matching"
               component={MatchingScreen}
-              options={{
-                headerShown: true,
-                headerTitle: '매칭 관리',
-                headerBackTitle: '뒤로',
-                headerTintColor: '#3B82F6',
-              }}
+              options={{ ...sharedHeaderOptions, headerTitle: '매칭 관리' }}
             />
           </>
         ) : (
@@ -283,23 +300,32 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#3B82F6',
+    paddingHorizontal: 24,
   },
-  loadingText: {
-    fontSize: 32,
-    fontWeight: 'bold',
+  loadingLogo: {
+    fontSize: 38,
+    fontWeight: '800',
     color: '#FFFFFF',
+    letterSpacing: -0.5,
   },
-  tabIconContainer: {
+  loadingTagline: {
+    fontSize: 15,
+    color: '#E0E7FF',
+    marginTop: 8,
+    fontWeight: '500',
+  },
+  loadingSpinner: {
+    marginTop: 28,
+  },
+  tabIconPill: {
+    minWidth: 42,
+    height: 30,
+    borderRadius: 15,
     alignItems: 'center',
     justifyContent: 'center',
   },
   tabIcon: {
-    fontSize: 22,
-    opacity: 0.6,
-  },
-  tabIconFocused: {
-    opacity: 1,
+    fontSize: 20,
   },
 });
 

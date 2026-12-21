@@ -1,5 +1,6 @@
 /**
  * Matching Request Management Screen
+ * High-contrast status badges, accessible tabs, loading buttons, and unified error/empty states
  */
 
 import React, { useState, useEffect, useCallback } from 'react';
@@ -12,11 +13,14 @@ import {
   Image,
   Alert,
   RefreshControl,
-  ActivityIndicator,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../navigation/AppNavigator';
 import { apiClient } from '../services/apiClient';
+import { useTheme } from '../contexts/ThemeContext';
+import { Badge, BadgeTone, Button, StateView } from '../components/ui';
+import { ListSkeleton } from '../components/SkeletonLoader';
 
 type MatchingScreenNavigationProp = NativeStackNavigationProp<
   RootStackParamList,
@@ -29,6 +33,7 @@ interface Props {
 
 type MatchStatus = 'PENDING' | 'ACCEPTED' | 'REJECTED' | 'COMPLETED' | 'CANCELLED';
 type TabType = 'received' | 'sent' | 'active';
+type ActionKind = 'accept' | 'reject' | 'cancel' | 'complete';
 
 interface MatchRequest {
   id: number;
@@ -45,28 +50,43 @@ interface MatchRequest {
   reviewWritten?: boolean;
 }
 
-const STATUS_LABELS: Record<MatchStatus, { text: string; color: string }> = {
-  PENDING: { text: '대기중', color: '#F59E0B' },
-  ACCEPTED: { text: '수락됨', color: '#10B981' },
-  REJECTED: { text: '거절됨', color: '#EF4444' },
-  COMPLETED: { text: '완료', color: '#6B7280' },
-  CANCELLED: { text: '취소됨', color: '#9CA3AF' },
+const STATUS_BADGE_MAP: Record<MatchStatus, { label: string; tone: BadgeTone }> = {
+  PENDING: { label: '대기중', tone: 'warning' },
+  ACCEPTED: { label: '수락됨', tone: 'success' },
+  REJECTED: { label: '거절됨', tone: 'error' },
+  COMPLETED: { label: '완료', tone: 'info' },
+  CANCELLED: { label: '취소됨', tone: 'neutral' },
 };
 
+const TABS: { key: TabType; label: string }[] = [
+  { key: 'received', label: '받은 요청' },
+  { key: 'sent', label: '보낸 요청' },
+  { key: 'active', label: '진행중' },
+];
+
 const MatchingScreen: React.FC<Props> = ({ navigation }) => {
+  const { theme } = useTheme();
+  const { colors, radii, shadows } = theme;
+  const insets = useSafeAreaInsets();
+
   const [tab, setTab] = useState<TabType>('received');
   const [matches, setMatches] = useState<MatchRequest[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [processingAction, setProcessingAction] = useState<{
+    matchId: number;
+    action: ActionKind;
+  } | null>(null);
 
   const loadMatches = useCallback(async () => {
     try {
-      const data = await apiClient.get<MatchRequest[]>(
-        `/matching?type=${tab}`
-      );
+      setError(null);
+      const data = await apiClient.get<MatchRequest[]>(`/matching?type=${tab}`);
       setMatches(data);
-    } catch (error) {
-      console.log('Failed to load matches:', error);
+    } catch (err) {
+      console.log('Failed to load matches:', err);
+      setError('매칭 목록을 불러오지 못했습니다. 네트워크 상태를 확인해주세요.');
     } finally {
       setLoading(false);
     }
@@ -83,68 +103,54 @@ const MatchingScreen: React.FC<Props> = ({ navigation }) => {
     setRefreshing(false);
   }, [loadMatches]);
 
-  const handleAccept = async (matchId: number) => {
+  const runAction = async (
+    matchId: number,
+    action: ActionKind,
+    endpoint: string,
+    successMessage?: string
+  ) => {
+    setProcessingAction({ matchId, action });
     try {
-      await apiClient.post(`/matching/${matchId}/accept`);
-      Alert.alert('완료', '매칭 요청을 수락했습니다.');
-      loadMatches();
+      await apiClient.post(endpoint);
+      if (successMessage) {
+        Alert.alert('완료', successMessage);
+      }
+      await loadMatches();
     } catch {
       Alert.alert('오류', '요청 처리에 실패했습니다.');
+    } finally {
+      setProcessingAction(null);
     }
   };
 
-  const handleReject = async (matchId: number) => {
-    Alert.alert(
-      '거절',
-      '이 매칭 요청을 거절하시겠습니까?',
-      [
-        { text: '취소', style: 'cancel' },
-        {
-          text: '거절',
-          style: 'destructive',
-          onPress: async () => {
-            try {
-              await apiClient.post(`/matching/${matchId}/reject`);
-              loadMatches();
-            } catch {
-              Alert.alert('오류', '요청 처리에 실패했습니다.');
-            }
-          },
-        },
-      ]
-    );
+  const handleAccept = (matchId: number) => {
+    runAction(matchId, 'accept', `/matching/${matchId}/accept`, '매칭 요청을 수락했습니다.');
   };
 
-  const handleComplete = async (matchId: number) => {
-    try {
-      await apiClient.post(`/matching/${matchId}/complete`);
-      Alert.alert('완료', '동행이 완료 처리되었습니다.');
-      loadMatches();
-    } catch {
-      Alert.alert('오류', '요청 처리에 실패했습니다.');
-    }
+  const handleReject = (matchId: number) => {
+    Alert.alert('거절', '이 매칭 요청을 거절하시겠습니까?', [
+      { text: '취소', style: 'cancel' },
+      {
+        text: '거절',
+        style: 'destructive',
+        onPress: () => runAction(matchId, 'reject', `/matching/${matchId}/reject`),
+      },
+    ]);
   };
 
-  const handleCancel = async (matchId: number) => {
-    Alert.alert(
-      '취소',
-      '매칭 요청을 취소하시겠습니까?',
-      [
-        { text: '아니오', style: 'cancel' },
-        {
-          text: '취소하기',
-          style: 'destructive',
-          onPress: async () => {
-            try {
-              await apiClient.post(`/matching/${matchId}/cancel`);
-              loadMatches();
-            } catch {
-              Alert.alert('오류', '요청 처리에 실패했습니다.');
-            }
-          },
-        },
-      ]
-    );
+  const handleComplete = (matchId: number) => {
+    runAction(matchId, 'complete', `/matching/${matchId}/complete`, '동행이 완료 처리되었습니다.');
+  };
+
+  const handleCancel = (matchId: number) => {
+    Alert.alert('취소', '매칭 요청을 취소하시겠습니까?', [
+      { text: '아니오', style: 'cancel' },
+      {
+        text: '취소하기',
+        style: 'destructive',
+        onPress: () => runAction(matchId, 'cancel', `/matching/${matchId}/cancel`),
+      },
+    ]);
   };
 
   const formatDate = (dateString: string) => {
@@ -159,154 +165,291 @@ const MatchingScreen: React.FC<Props> = ({ navigation }) => {
   };
 
   const renderMatchCard = ({ item }: { item: MatchRequest }) => {
-    const statusInfo = STATUS_LABELS[item.status];
+    const statusInfo = STATUS_BADGE_MAP[item.status] || {
+      label: item.status,
+      tone: 'neutral' as BadgeTone,
+    };
+
+    const isCardProcessing = processingAction?.matchId === item.id;
+    const isActionLoading = (action: ActionKind) =>
+      isCardProcessing && processingAction?.action === action;
+
+    const showReceivedPending = tab === 'received' && item.status === 'PENDING';
+    const showSentPending = tab === 'sent' && item.status === 'PENDING';
+    const showActiveAccepted = tab === 'active' && item.status === 'ACCEPTED';
+    const showActiveReview =
+      tab === 'active' && item.status === 'COMPLETED' && !item.reviewWritten;
+    const hasActions =
+      showReceivedPending || showSentPending || showActiveAccepted || showActiveReview;
+
     return (
-      <TouchableOpacity
-        style={styles.matchCard}
-        onPress={() =>
-          navigation.navigate('UserProfile', { userId: item.otherUser.id })
-        }
+      <View
+        style={[
+          styles.matchCard,
+          shadows.sm,
+          {
+            backgroundColor: colors.surface,
+            borderColor: colors.border,
+            borderRadius: radii.lg,
+          },
+        ]}
       >
-        <View style={styles.cardTop}>
-          {item.otherUser.profileImageUrl ? (
-            <Image
-              source={{ uri: item.otherUser.profileImageUrl }}
-              style={styles.avatar}
-            />
-          ) : (
-            <View style={styles.avatarPlaceholder}>
-              <Text style={styles.avatarInitial}>
-                {item.otherUser.nickname?.[0]?.toUpperCase() || 'U'}
-              </Text>
-            </View>
-          )}
-          <View style={styles.cardInfo}>
-            <View style={styles.nameRow}>
-              <Text style={styles.nickname}>{item.otherUser.nickname}</Text>
-              {item.otherUser.isVerified && (
-                <Text style={styles.verifiedBadge}>V</Text>
+        <TouchableOpacity
+          accessibilityRole="button"
+          accessibilityLabel={`${item.otherUser.nickname} 프로필 보기, 상태 ${statusInfo.label}`}
+          activeOpacity={0.75}
+          onPress={() =>
+            navigation.navigate('UserProfile', { userId: item.otherUser.id })
+          }
+        >
+          <View style={styles.cardTop}>
+            {item.otherUser.profileImageUrl ? (
+              <Image
+                source={{ uri: item.otherUser.profileImageUrl }}
+                style={styles.avatar}
+              />
+            ) : (
+              <View
+                style={[
+                  styles.avatarPlaceholder,
+                  { backgroundColor: colors.primarySoft, borderColor: colors.primaryBorder },
+                ]}
+              >
+                <Text style={[styles.avatarInitial, { color: colors.primary }]}>
+                  {item.otherUser.nickname?.[0]?.toUpperCase() || 'U'}
+                </Text>
+              </View>
+            )}
+
+            <View style={styles.cardInfo}>
+              <View style={styles.nameRow}>
+                <Text style={[styles.nickname, { color: colors.textPrimary }]} numberOfLines={1}>
+                  {item.otherUser.nickname}
+                </Text>
+                {item.otherUser.isVerified && (
+                  <Badge label="✓ 인증" tone="info" size="sm" />
+                )}
+              </View>
+              {item.otherUser.averageRating > 0 && (
+                <Text style={[styles.ratingText, { color: colors.warningText }]}>
+                  ★ {item.otherUser.averageRating.toFixed(1)}
+                </Text>
               )}
             </View>
-            {item.otherUser.averageRating > 0 && (
-              <Text style={styles.ratingText}>
-                {'\u2605'} {item.otherUser.averageRating.toFixed(1)}
-              </Text>
-            )}
-          </View>
-          <View style={styles.statusSection}>
-            <View
-              style={[
-                styles.statusBadge,
-                { backgroundColor: statusInfo.color + '20' },
-              ]}
-            >
-              <Text style={[styles.statusText, { color: statusInfo.color }]}>
-                {statusInfo.text}
+
+            <View style={styles.statusSection}>
+              <Badge label={statusInfo.label} tone={statusInfo.tone} size="sm" />
+              <Text style={[styles.dateText, { color: colors.textMuted }]}>
+                {formatDate(item.createdAt)}
               </Text>
             </View>
-            <Text style={styles.dateText}>{formatDate(item.createdAt)}</Text>
           </View>
-        </View>
 
-        {item.message && (
-          <Text style={styles.message} numberOfLines={2}>
-            {item.message}
-          </Text>
-        )}
+          {item.message ? (
+            <View
+              style={[
+                styles.messageBox,
+                { backgroundColor: colors.surfaceMuted, borderRadius: radii.sm },
+              ]}
+            >
+              <Text style={[styles.message, { color: colors.textSecondary }]} numberOfLines={2}>
+                {item.message}
+              </Text>
+            </View>
+          ) : null}
+        </TouchableOpacity>
 
         {/* Action Buttons */}
-        <View style={styles.actionRow}>
-          {tab === 'received' && item.status === 'PENDING' && (
-            <>
-              <TouchableOpacity
-                style={styles.acceptButton}
-                onPress={() => handleAccept(item.id)}
-              >
-                <Text style={styles.acceptButtonText}>수락</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={styles.rejectButton}
-                onPress={() => handleReject(item.id)}
-              >
-                <Text style={styles.rejectButtonText}>거절</Text>
-              </TouchableOpacity>
-            </>
-          )}
-          {tab === 'sent' && item.status === 'PENDING' && (
-            <TouchableOpacity
-              style={styles.cancelButton}
-              onPress={() => handleCancel(item.id)}
-            >
-              <Text style={styles.cancelButtonText}>취소</Text>
-            </TouchableOpacity>
-          )}
-          {tab === 'active' && item.status === 'ACCEPTED' && (
-            <TouchableOpacity
-              style={styles.completeButton}
-              onPress={() => handleComplete(item.id)}
-            >
-              <Text style={styles.completeButtonText}>동행 완료</Text>
-            </TouchableOpacity>
-          )}
-          {tab === 'active' &&
-            item.status === 'COMPLETED' &&
-            !item.reviewWritten && (
-              <TouchableOpacity
-                style={styles.reviewButton}
+        {hasActions && (
+          <View style={styles.actionRow}>
+            {showReceivedPending && (
+              <>
+                <Button
+                  title="수락"
+                  variant="primary"
+                  size="sm"
+                  loading={isActionLoading('accept')}
+                  disabled={isCardProcessing}
+                  onPress={() => handleAccept(item.id)}
+                  style={styles.flexButton}
+                />
+                <Button
+                  title="거절"
+                  variant="danger"
+                  size="sm"
+                  loading={isActionLoading('reject')}
+                  disabled={isCardProcessing}
+                  onPress={() => handleReject(item.id)}
+                  style={styles.flexButton}
+                />
+              </>
+            )}
+
+            {showSentPending && (
+              <Button
+                title="요청 취소"
+                variant="outline"
+                size="sm"
+                loading={isActionLoading('cancel')}
+                disabled={isCardProcessing}
+                onPress={() => handleCancel(item.id)}
+                fullWidth
+              />
+            )}
+
+            {showActiveAccepted && (
+              <Button
+                title="동행 완료"
+                variant="outline"
+                size="sm"
+                loading={isActionLoading('complete')}
+                disabled={isCardProcessing}
+                onPress={() => handleComplete(item.id)}
+                fullWidth
+                style={{
+                  backgroundColor: colors.successBg,
+                  borderColor: colors.success,
+                }}
+                textStyle={{ color: colors.successText }}
+              />
+            )}
+
+            {showActiveReview && (
+              <Button
+                title="리뷰 쓰기"
+                variant="primary"
+                size="sm"
+                icon="✍️"
                 onPress={() =>
                   navigation.navigate('Review', {
                     matchId: item.id,
                     targetUserNickname: item.otherUser.nickname,
                   })
                 }
-              >
-                <Text style={styles.reviewButtonText}>리뷰 쓰기</Text>
-              </TouchableOpacity>
+                fullWidth
+              />
             )}
-        </View>
-      </TouchableOpacity>
+          </View>
+        )}
+      </View>
+    );
+  };
+
+  const renderEmptyOrError = () => {
+    if (error) {
+      return (
+        <StateView
+          icon="⚠️"
+          title="매칭 정보를 불러오지 못했어요"
+          description={error}
+          actionLabel="다시 시도"
+          onAction={() => {
+            setLoading(true);
+            loadMatches();
+          }}
+          style={styles.stateView}
+        />
+      );
+    }
+
+    const emptyCopy: Record<TabType, { icon: string; title: string; description: string }> = {
+      received: {
+        icon: '📬',
+        title: '받은 매칭 요청이 없어요',
+        description: '마음에 드는 동행자를 먼저 찾아 매칭을 신청해보세요.',
+      },
+      sent: {
+        icon: '✈️',
+        title: '보낸 매칭 요청이 없어요',
+        description: '여행 스타일이 잘 맞는 동행자에게 첫 인사를 보내보세요.',
+      },
+      active: {
+        icon: '🤝',
+        title: '진행 중인 동행이 없어요',
+        description: '새로운 동행자를 찾아 함께 여행 계획을 세워보세요.',
+      },
+    };
+
+    const current = emptyCopy[tab];
+
+    return (
+      <StateView
+        icon={current.icon}
+        title={current.title}
+        description={current.description}
+        actionLabel="동행자 찾으러 가기"
+        onAction={() => navigation.navigate('UserSearch')}
+        style={styles.stateView}
+      />
     );
   };
 
   return (
-    <View style={styles.container}>
-      {/* Tabs */}
-      <View style={styles.tabBar}>
-        {(['received', 'sent', 'active'] as TabType[]).map((t) => (
-          <TouchableOpacity
-            key={t}
-            style={[styles.tabItem, tab === t && styles.tabItemActive]}
-            onPress={() => setTab(t)}
-          >
-            <Text
-              style={[styles.tabText, tab === t && styles.tabTextActive]}
+    <View style={[styles.container, { backgroundColor: colors.background }]}>
+      {/* Accessible High-Contrast Tabs */}
+      <View
+        accessibilityRole="tablist"
+        style={[
+          styles.tabBar,
+          { backgroundColor: colors.surface, borderBottomColor: colors.border },
+        ]}
+      >
+        {TABS.map(({ key, label }) => {
+          const selected = tab === key;
+          return (
+            <TouchableOpacity
+              key={key}
+              accessibilityRole="tab"
+              accessibilityState={{ selected }}
+              accessibilityLabel={label}
+              activeOpacity={0.8}
+              style={[
+                styles.tabItem,
+                {
+                  borderBottomColor: selected ? colors.tabActive : 'transparent',
+                  backgroundColor: selected ? colors.tabActiveBg : 'transparent',
+                },
+              ]}
+              onPress={() => setTab(key)}
             >
-              {t === 'received' ? '받은 요청' : t === 'sent' ? '보낸 요청' : '진행중'}
-            </Text>
-          </TouchableOpacity>
-        ))}
+              <Text
+                style={[
+                  styles.tabText,
+                  {
+                    color: selected ? colors.tabActive : colors.textMuted,
+                    fontWeight: selected ? '700' : '600',
+                  },
+                ]}
+              >
+                {label}
+              </Text>
+            </TouchableOpacity>
+          );
+        })}
       </View>
 
       {loading ? (
-        <ActivityIndicator size="large" color="#3B82F6" style={styles.loader} />
+        <ListSkeleton count={5} />
       ) : (
         <FlatList
-          data={matches}
+          data={error ? [] : matches}
           keyExtractor={(item) => item.id.toString()}
           renderItem={renderMatchCard}
-          contentContainerStyle={styles.listContent}
+          contentContainerStyle={[
+            styles.listContent,
+            { paddingBottom: Math.max(insets.bottom, 24) },
+            (error || matches.length === 0) && styles.emptyListContent,
+          ]}
           refreshControl={
-            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+            <RefreshControl
+              refreshing={refreshing}
+              onRefresh={onRefresh}
+              tintColor={colors.primary}
+              colors={[colors.primary]}
+            />
           }
-          ListEmptyComponent={
-            <Text style={styles.emptyText}>
-              {tab === 'received'
-                ? '받은 매칭 요청이 없습니다'
-                : tab === 'sent'
-                ? '보낸 매칭 요청이 없습니다'
-                : '진행중인 동행이 없습니다'}
-            </Text>
-          }
+          ListEmptyComponent={renderEmptyOrError}
+          showsVerticalScrollIndicator={false}
         />
       )}
     </View>
@@ -316,42 +459,36 @@ const MatchingScreen: React.FC<Props> = ({ navigation }) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F9FAFB',
   },
   tabBar: {
     flexDirection: 'row',
-    backgroundColor: '#fff',
     borderBottomWidth: 1,
-    borderBottomColor: '#E5E7EB',
   },
   tabItem: {
     flex: 1,
-    paddingVertical: 14,
+    minHeight: 48,
+    justifyContent: 'center',
     alignItems: 'center',
-    borderBottomWidth: 2,
-    borderBottomColor: 'transparent',
-  },
-  tabItemActive: {
-    borderBottomColor: '#3B82F6',
+    borderBottomWidth: 3,
+    paddingHorizontal: 8,
   },
   tabText: {
-    fontSize: 14,
-    fontWeight: '500',
-    color: '#9CA3AF',
-  },
-  tabTextActive: {
-    color: '#3B82F6',
-    fontWeight: '600',
+    fontSize: 15,
   },
   listContent: {
     padding: 16,
-    paddingBottom: 24,
+  },
+  emptyListContent: {
+    flexGrow: 1,
+    justifyContent: 'center',
+  },
+  stateView: {
+    marginVertical: 12,
   },
   matchCard: {
-    backgroundColor: '#fff',
-    borderRadius: 12,
     padding: 16,
-    marginBottom: 10,
+    marginBottom: 12,
+    borderWidth: 1,
   },
   cardTop: {
     flexDirection: 'row',
@@ -366,14 +503,13 @@ const styles = StyleSheet.create({
     width: 48,
     height: 48,
     borderRadius: 24,
-    backgroundColor: '#3B82F6',
+    borderWidth: 1,
     justifyContent: 'center',
     alignItems: 'center',
   },
   avatarInitial: {
     fontSize: 18,
-    fontWeight: 'bold',
-    color: '#fff',
+    fontWeight: '800',
   },
   cardInfo: {
     flex: 1,
@@ -382,123 +518,44 @@ const styles = StyleSheet.create({
   nameRow: {
     flexDirection: 'row',
     alignItems: 'center',
+    flexWrap: 'wrap',
+    gap: 6,
   },
   nickname: {
     fontSize: 16,
-    fontWeight: '600',
-    color: '#111827',
-  },
-  verifiedBadge: {
-    fontSize: 10,
-    fontWeight: 'bold',
-    color: '#fff',
-    backgroundColor: '#3B82F6',
-    borderRadius: 8,
-    overflow: 'hidden',
-    paddingHorizontal: 4,
-    paddingVertical: 1,
-    marginLeft: 6,
+    fontWeight: '700',
+    flexShrink: 1,
   },
   ratingText: {
     fontSize: 13,
-    color: '#F59E0B',
-    marginTop: 2,
+    fontWeight: '700',
+    marginTop: 4,
   },
   statusSection: {
     alignItems: 'flex-end',
-  },
-  statusBadge: {
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 10,
-  },
-  statusText: {
-    fontSize: 12,
-    fontWeight: '600',
+    marginLeft: 8,
   },
   dateText: {
-    fontSize: 11,
-    color: '#9CA3AF',
-    marginTop: 4,
+    fontSize: 12,
+    fontWeight: '500',
+    marginTop: 6,
+  },
+  messageBox: {
+    marginTop: 12,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
   },
   message: {
     fontSize: 14,
-    color: '#6B7280',
-    marginTop: 10,
     lineHeight: 20,
   },
   actionRow: {
     flexDirection: 'row',
-    marginTop: 12,
-    gap: 8,
+    marginTop: 14,
+    gap: 10,
   },
-  acceptButton: {
+  flexButton: {
     flex: 1,
-    backgroundColor: '#3B82F6',
-    paddingVertical: 10,
-    borderRadius: 8,
-    alignItems: 'center',
-  },
-  acceptButtonText: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#fff',
-  },
-  rejectButton: {
-    flex: 1,
-    backgroundColor: '#FEE2E2',
-    paddingVertical: 10,
-    borderRadius: 8,
-    alignItems: 'center',
-  },
-  rejectButtonText: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#EF4444',
-  },
-  cancelButton: {
-    backgroundColor: '#F3F4F6',
-    paddingVertical: 10,
-    paddingHorizontal: 20,
-    borderRadius: 8,
-  },
-  cancelButtonText: {
-    fontSize: 14,
-    fontWeight: '500',
-    color: '#6B7280',
-  },
-  completeButton: {
-    flex: 1,
-    backgroundColor: '#D1FAE5',
-    paddingVertical: 10,
-    borderRadius: 8,
-    alignItems: 'center',
-  },
-  completeButtonText: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#059669',
-  },
-  reviewButton: {
-    flex: 1,
-    backgroundColor: '#FEF3C7',
-    paddingVertical: 10,
-    borderRadius: 8,
-    alignItems: 'center',
-  },
-  reviewButtonText: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#D97706',
-  },
-  loader: {
-    marginTop: 40,
-  },
-  emptyText: {
-    textAlign: 'center',
-    color: '#9CA3AF',
-    fontSize: 14,
-    marginTop: 40,
   },
 });
 

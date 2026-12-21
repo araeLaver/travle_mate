@@ -1,9 +1,9 @@
 /**
  * Groups Screen for TravelMate Mobile
- * Displays list of user's groups and public groups
+ * Displays list of user's groups and public groups with WCAG AA contrast and safe area support
  */
 
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import {
   View,
   Text,
@@ -16,9 +16,12 @@ import {
   ActivityIndicator,
   Alert,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../navigation/AppNavigator';
 import { chatService, TravelGroup } from '../services/chatService';
+import { useTheme } from '../contexts/ThemeContext';
+import { Badge, StateView } from '../components/ui';
 import { ListSkeleton } from '../components/SkeletonLoader';
 
 type GroupsScreenNavigationProp = NativeStackNavigationProp<RootStackParamList, 'Groups'>;
@@ -29,17 +32,42 @@ interface Props {
 
 type TabType = 'my' | 'public';
 
+const SEARCH_DEBOUNCE_MS = 300;
+
 const GroupsScreen: React.FC<Props> = ({ navigation }) => {
+  const { theme } = useTheme();
+  const { colors, radii, layout, shadows } = theme;
+  const insets = useSafeAreaInsets();
+
   const [activeTab, setActiveTab] = useState<TabType>('my');
   const [myGroups, setMyGroups] = useState<TravelGroup[]>([]);
   const [publicGroups, setPublicGroups] = useState<TravelGroup[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
+  const [debouncedQuery, setDebouncedQuery] = useState('');
+  const [isSearchFocused, setIsSearchFocused] = useState(false);
+
   const [isLoading, setIsLoading] = useState(true);
+  const [isSearchingPublic, setIsSearchingPublic] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [unreadCounts, setUnreadCounts] = useState<Record<number, number>>({});
+  const [myError, setMyError] = useState<string | null>(null);
+  const [publicError, setPublicError] = useState<string | null>(null);
+
+  const hasInitialLoadedRef = useRef(false);
+  const publicRequestIdRef = useRef(0);
+
+  // Debounce search query (300ms)
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedQuery(searchQuery.trim());
+    }, SEARCH_DEBOUNCE_MS);
+
+    return () => clearTimeout(timer);
+  }, [searchQuery]);
 
   const fetchMyGroups = useCallback(async () => {
     try {
+      setMyError(null);
       const [groups, unreads] = await Promise.all([
         chatService.getMyGroups(),
         chatService.getUnreadCounts(),
@@ -48,39 +76,71 @@ const GroupsScreen: React.FC<Props> = ({ navigation }) => {
       setUnreadCounts(unreads);
     } catch (error) {
       console.error('Failed to fetch my groups:', error);
+      setMyError('참여 중인 그룹 목록을 불러오지 못했습니다. 네트워크를 확인해주세요.');
     }
   }, []);
 
-  const fetchPublicGroups = useCallback(async () => {
+  const fetchPublicGroups = useCallback(async (query: string) => {
+    const requestId = ++publicRequestIdRef.current;
     try {
-      const response = await chatService.getPublicGroups(searchQuery);
-      setPublicGroups(response.content);
+      setPublicError(null);
+      const response = await chatService.getPublicGroups(query || undefined);
+      if (requestId === publicRequestIdRef.current) {
+        setPublicGroups(response.content);
+      }
     } catch (error) {
       console.error('Failed to fetch public groups:', error);
+      if (requestId === publicRequestIdRef.current) {
+        setPublicError('공개 그룹 목록을 불러오지 못했습니다. 잠시 후 다시 시도해주세요.');
+      }
     }
-  }, [searchQuery]);
+  }, []);
 
   const loadData = useCallback(async () => {
     setIsLoading(true);
-    await Promise.all([fetchMyGroups(), fetchPublicGroups()]);
+    await Promise.all([fetchMyGroups(), fetchPublicGroups(debouncedQuery)]);
+    hasInitialLoadedRef.current = true;
     setIsLoading(false);
+  }, [fetchMyGroups, fetchPublicGroups, debouncedQuery]);
+
+  // Initial load once
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      setIsLoading(true);
+      await Promise.all([fetchMyGroups(), fetchPublicGroups('')]);
+      if (active) {
+        hasInitialLoadedRef.current = true;
+        setIsLoading(false);
+      }
+    })();
+    return () => {
+      active = false;
+    };
   }, [fetchMyGroups, fetchPublicGroups]);
 
+  // Fetch public groups when debounced search query changes
   useEffect(() => {
-    loadData();
-  }, [loadData]);
+    if (!hasInitialLoadedRef.current) return;
 
-  useEffect(() => {
-    if (activeTab === 'public') {
-      fetchPublicGroups();
-    }
-  }, [searchQuery, activeTab, fetchPublicGroups]);
+    let active = true;
+    setIsSearchingPublic(true);
+    fetchPublicGroups(debouncedQuery).finally(() => {
+      if (active) {
+        setIsSearchingPublic(false);
+      }
+    });
+
+    return () => {
+      active = false;
+    };
+  }, [debouncedQuery, fetchPublicGroups]);
 
   const onRefresh = useCallback(async () => {
     setRefreshing(true);
-    await loadData();
+    await Promise.all([fetchMyGroups(), fetchPublicGroups(debouncedQuery)]);
     setRefreshing(false);
-  }, [loadData]);
+  }, [fetchMyGroups, fetchPublicGroups, debouncedQuery]);
 
   const handleGroupPress = (group: TravelGroup) => {
     if (group.isMember) {
@@ -97,7 +157,7 @@ const GroupsScreen: React.FC<Props> = ({ navigation }) => {
               try {
                 await chatService.joinGroup(group.id);
                 Alert.alert('성공', '그룹에 참여했습니다.');
-                loadData();
+                await Promise.all([fetchMyGroups(), fetchPublicGroups(debouncedQuery)]);
               } catch (error) {
                 Alert.alert('오류', '그룹 참여에 실패했습니다.');
               }
@@ -112,26 +172,55 @@ const GroupsScreen: React.FC<Props> = ({ navigation }) => {
     navigation.navigate('CreateGroup');
   };
 
+  const handleClearSearch = () => {
+    setSearchQuery('');
+  };
+
   const renderGroupItem = ({ item }: { item: TravelGroup }) => {
-    const unreadCount = unreadCounts[item.id] || 0;
+    const unreadCount = unreadCounts[item.id] ?? item.unreadCount ?? 0;
 
     return (
       <TouchableOpacity
-        style={styles.groupItem}
+        accessibilityRole="button"
+        accessibilityLabel={`${item.name}, 멤버 ${item.memberCount}/${item.maxMembers}명${
+          !item.isPublic ? ', 비공개 그룹' : ''
+        }${unreadCount > 0 ? `, 읽지 않은 메시지 ${unreadCount}개` : ''}`}
+        style={[
+          styles.groupItem,
+          shadows.sm,
+          {
+            backgroundColor: colors.surface,
+            borderColor: colors.border,
+            borderRadius: radii.lg,
+          },
+        ]}
         onPress={() => handleGroupPress(item)}
-        activeOpacity={0.7}
+        activeOpacity={0.75}
       >
         <View style={styles.groupImageContainer}>
           {item.imageUrl ? (
             <Image source={{ uri: item.imageUrl }} style={styles.groupImage} />
           ) : (
-            <View style={[styles.groupImage, styles.groupImagePlaceholder]}>
-              <Text style={styles.groupImageText}>{item.name.charAt(0)}</Text>
+            <View
+              style={[
+                styles.groupImage,
+                styles.groupImagePlaceholder,
+                { backgroundColor: colors.primarySoft, borderColor: colors.primaryBorder },
+              ]}
+            >
+              <Text style={[styles.groupImageText, { color: colors.primary }]}>
+                {item.name.charAt(0).toUpperCase()}
+              </Text>
             </View>
           )}
           {unreadCount > 0 && (
-            <View style={styles.badge}>
-              <Text style={styles.badgeText}>
+            <View
+              style={[
+                styles.unreadBadge,
+                { backgroundColor: colors.error, borderColor: colors.surface },
+              ]}
+            >
+              <Text style={styles.unreadBadgeText}>
                 {unreadCount > 99 ? '99+' : unreadCount}
               </Text>
             </View>
@@ -140,34 +229,35 @@ const GroupsScreen: React.FC<Props> = ({ navigation }) => {
 
         <View style={styles.groupInfo}>
           <View style={styles.groupHeader}>
-            <Text style={styles.groupName} numberOfLines={1}>
+            <Text style={[styles.groupName, { color: colors.textPrimary }]} numberOfLines={1}>
               {item.name}
             </Text>
             {item.lastMessage && (
-              <Text style={styles.lastMessageTime}>
+              <Text style={[styles.lastMessageTime, { color: colors.textMuted }]}>
                 {chatService.formatMessageTime(item.lastMessage.createdAt)}
               </Text>
             )}
           </View>
 
           {item.lastMessage ? (
-            <Text style={styles.lastMessage} numberOfLines={1}>
+            <Text style={[styles.lastMessage, { color: colors.textSecondary }]} numberOfLines={1}>
               {item.lastMessage.senderNickname}: {item.lastMessage.content}
             </Text>
           ) : (
-            <Text style={styles.groupDescription} numberOfLines={1}>
-              {item.description}
+            <Text style={[styles.groupDescription, { color: colors.textMuted }]} numberOfLines={1}>
+              {item.description || '아직 소개가 작성되지 않았습니다.'}
             </Text>
           )}
 
           <View style={styles.groupMeta}>
-            <Text style={styles.memberCount}>
-              멤버 {item.memberCount}/{item.maxMembers}
-            </Text>
-            {!item.isPublic && (
-              <View style={styles.privateBadge}>
-                <Text style={styles.privateBadgeText}>비공개</Text>
-              </View>
+            <Badge
+              label={`멤버 ${item.memberCount}/${item.maxMembers}`}
+              tone="neutral"
+              size="sm"
+            />
+            {!item.isPublic && <Badge label="비공개" tone="warning" size="sm" />}
+            {activeTab === 'public' && item.isMember && (
+              <Badge label="참여중" tone="success" size="sm" />
             )}
           </View>
         </View>
@@ -175,87 +265,287 @@ const GroupsScreen: React.FC<Props> = ({ navigation }) => {
     );
   };
 
-  const renderEmptyList = () => (
-    <View style={styles.emptyContainer}>
-      <Text style={styles.emptyIcon}>
-        {activeTab === 'my' ? '👥' : '🔍'}
-      </Text>
-      <Text style={styles.emptyText}>
-        {activeTab === 'my'
-          ? '참여 중인 그룹이 없습니다'
-          : '검색 결과가 없습니다'}
-      </Text>
-      {activeTab === 'my' && (
-        <TouchableOpacity style={styles.createButton} onPress={handleCreateGroup}>
-          <Text style={styles.createButtonText}>그룹 만들기</Text>
-        </TouchableOpacity>
-      )}
-    </View>
-  );
+  const activeError = activeTab === 'my' ? myError : publicError;
+  const activeData = activeTab === 'my' ? myGroups : publicGroups;
 
-  if (isLoading) {
+  const renderEmptyOrError = () => {
+    if (activeError) {
+      return (
+        <StateView
+          icon="⚠️"
+          title={
+            activeTab === 'my'
+              ? '내 그룹을 불러오지 못했어요'
+              : '공개 그룹을 불러오지 못했어요'
+          }
+          description={activeError}
+          actionLabel="다시 시도"
+          onAction={loadData}
+          style={styles.stateView}
+        />
+      );
+    }
+
+    if (activeTab === 'my') {
+      return (
+        <StateView
+          icon="👥"
+          title="참여 중인 그룹이 없어요"
+          description="새 여행 그룹을 만들거나 공개 그룹을 둘러보고 동행자와 대화를 시작해보세요."
+          actionLabel="새 그룹 만들기"
+          onAction={handleCreateGroup}
+          secondaryActionLabel="공개 그룹 둘러보기"
+          onSecondaryAction={() => setActiveTab('public')}
+          style={styles.stateView}
+        />
+      );
+    }
+
+    if (debouncedQuery.length > 0) {
+      return (
+        <StateView
+          icon="🔍"
+          title="검색 결과가 없어요"
+          description={`'${debouncedQuery}'에 해당하는 공개 그룹을 찾지 못했어요.`}
+          actionLabel="검색 초기화"
+          onAction={handleClearSearch}
+          secondaryActionLabel="새 그룹 만들기"
+          onSecondaryAction={handleCreateGroup}
+          style={styles.stateView}
+        />
+      );
+    }
+
     return (
-      <View style={styles.loadingContainer}>
-        <ListSkeleton count={5} />
-      </View>
+      <StateView
+        icon="🌍"
+        title="참여할 수 있는 공개 그룹이 없어요"
+        description="직접 새 여행 그룹을 만들어 동행자를 모집해보세요."
+        actionLabel="새 그룹 만들기"
+        onAction={handleCreateGroup}
+        style={styles.stateView}
+      />
     );
-  }
+  };
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { backgroundColor: colors.background }]}>
       {/* Header */}
-      <View style={styles.header}>
-        <Text style={styles.headerTitle}>그룹 채팅</Text>
-        <TouchableOpacity onPress={handleCreateGroup} style={styles.addButton}>
-          <Text style={styles.addButtonText}>+</Text>
+      <View
+        style={[
+          styles.header,
+          {
+            paddingTop: insets.top + 12,
+            backgroundColor: colors.surface,
+            borderBottomColor: colors.border,
+          },
+        ]}
+      >
+        <Text style={[styles.headerTitle, { color: colors.textPrimary }]}>그룹 채팅</Text>
+        <TouchableOpacity
+          onPress={handleCreateGroup}
+          accessibilityRole="button"
+          accessibilityLabel="새 그룹 만들기"
+          hitSlop={layout.hitSlop}
+          activeOpacity={0.8}
+          style={[
+            styles.addButton,
+            {
+              backgroundColor: colors.primary,
+              minWidth: layout.minTouchSize,
+              minHeight: layout.minTouchSize,
+            },
+          ]}
+        >
+          <Text style={[styles.addButtonText, { color: colors.onPrimary }]}>+</Text>
         </TouchableOpacity>
       </View>
 
-      {/* Tabs */}
-      <View style={styles.tabs}>
-        <TouchableOpacity
-          style={[styles.tab, activeTab === 'my' && styles.activeTab]}
-          onPress={() => setActiveTab('my')}
+      {/* Segmented Tabs */}
+      <View
+        style={[
+          styles.tabsWrapper,
+          { backgroundColor: colors.surface, borderBottomColor: colors.border },
+        ]}
+      >
+        <View
+          accessibilityRole="tablist"
+          style={[
+            styles.segmentedContainer,
+            {
+              backgroundColor: colors.surfaceMuted,
+              borderColor: colors.border,
+              borderRadius: radii.md,
+            },
+          ]}
         >
-          <Text style={[styles.tabText, activeTab === 'my' && styles.activeTabText]}>
-            내 그룹
-          </Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={[styles.tab, activeTab === 'public' && styles.activeTab]}
-          onPress={() => setActiveTab('public')}
-        >
-          <Text style={[styles.tabText, activeTab === 'public' && styles.activeTabText]}>
-            그룹 찾기
-          </Text>
-        </TouchableOpacity>
+          <TouchableOpacity
+            accessibilityRole="tab"
+            accessibilityState={{ selected: activeTab === 'my' }}
+            accessibilityLabel={`내 그룹 ${myGroups.length}개`}
+            style={[
+              styles.segmentTab,
+              { borderRadius: radii.sm },
+              activeTab === 'my' && {
+                backgroundColor: colors.primary,
+              },
+            ]}
+            onPress={() => setActiveTab('my')}
+            activeOpacity={0.85}
+          >
+            <Text
+              style={[
+                styles.segmentTabText,
+                { color: activeTab === 'my' ? colors.onPrimary : colors.textSecondary },
+              ]}
+            >
+              내 그룹
+            </Text>
+            <View
+              style={[
+                styles.countPill,
+                {
+                  backgroundColor:
+                    activeTab === 'my' ? 'rgba(255, 255, 255, 0.22)' : colors.surface,
+                },
+              ]}
+            >
+              <Text
+                style={[
+                  styles.countPillText,
+                  { color: activeTab === 'my' ? colors.onPrimary : colors.textPrimary },
+                ]}
+              >
+                {myGroups.length}
+              </Text>
+            </View>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            accessibilityRole="tab"
+            accessibilityState={{ selected: activeTab === 'public' }}
+            accessibilityLabel={`그룹 찾기 ${publicGroups.length}개`}
+            style={[
+              styles.segmentTab,
+              { borderRadius: radii.sm },
+              activeTab === 'public' && {
+                backgroundColor: colors.primary,
+              },
+            ]}
+            onPress={() => setActiveTab('public')}
+            activeOpacity={0.85}
+          >
+            <Text
+              style={[
+                styles.segmentTabText,
+                { color: activeTab === 'public' ? colors.onPrimary : colors.textSecondary },
+              ]}
+            >
+              그룹 찾기
+            </Text>
+            <View
+              style={[
+                styles.countPill,
+                {
+                  backgroundColor:
+                    activeTab === 'public' ? 'rgba(255, 255, 255, 0.22)' : colors.surface,
+                },
+              ]}
+            >
+              <Text
+                style={[
+                  styles.countPillText,
+                  { color: activeTab === 'public' ? colors.onPrimary : colors.textPrimary },
+                ]}
+              >
+                {publicGroups.length}
+              </Text>
+            </View>
+          </TouchableOpacity>
+        </View>
       </View>
 
       {/* Search (for public tab) */}
       {activeTab === 'public' && (
-        <View style={styles.searchContainer}>
-          <TextInput
-            style={styles.searchInput}
-            placeholder="그룹 검색..."
-            value={searchQuery}
-            onChangeText={setSearchQuery}
-            placeholderTextColor="#9CA3AF"
-          />
+        <View
+          style={[
+            styles.searchContainer,
+            { backgroundColor: colors.surface, borderBottomColor: colors.border },
+          ]}
+        >
+          <View
+            style={[
+              styles.searchInputRow,
+              {
+                backgroundColor: colors.inputBg,
+                borderColor: isSearchFocused ? colors.inputFocusBorder : colors.inputBorder,
+                borderWidth: isSearchFocused ? 1.5 : 1,
+                borderRadius: radii.md,
+              },
+            ]}
+          >
+            <Text style={styles.searchIcon} accessibilityElementsHidden>
+              🔍
+            </Text>
+            <TextInput
+              style={[styles.searchInput, { color: colors.textPrimary }]}
+              placeholder="공개 그룹 이름이나 주제로 검색"
+              placeholderTextColor={colors.placeholder}
+              value={searchQuery}
+              onChangeText={setSearchQuery}
+              onFocus={() => setIsSearchFocused(true)}
+              onBlur={() => setIsSearchFocused(false)}
+              returnKeyType="search"
+              autoCorrect={false}
+              accessibilityLabel="공개 그룹 검색"
+            />
+            {isSearchingPublic && (
+              <ActivityIndicator
+                size="small"
+                color={colors.primary}
+                style={styles.searchSpinner}
+              />
+            )}
+            {searchQuery.length > 0 && (
+              <TouchableOpacity
+                onPress={handleClearSearch}
+                accessibilityRole="button"
+                accessibilityLabel="검색어 지우기"
+                hitSlop={layout.hitSlop}
+                style={styles.clearButton}
+              >
+                <Text style={[styles.clearButtonText, { color: colors.textSecondary }]}>✕</Text>
+              </TouchableOpacity>
+            )}
+          </View>
         </View>
       )}
 
       {/* Group List */}
-      <FlatList
-        data={activeTab === 'my' ? myGroups : publicGroups}
-        renderItem={renderGroupItem}
-        keyExtractor={item => item.id.toString()}
-        contentContainerStyle={styles.listContainer}
-        refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
-        }
-        ListEmptyComponent={renderEmptyList}
-        showsVerticalScrollIndicator={false}
-      />
+      {isLoading ? (
+        <ListSkeleton count={5} />
+      ) : (
+        <FlatList
+          data={activeError ? [] : activeData}
+          renderItem={renderGroupItem}
+          keyExtractor={(item) => item.id.toString()}
+          contentContainerStyle={[
+            styles.listContainer,
+            (activeError || activeData.length === 0) && styles.emptyListContainer,
+          ]}
+          refreshControl={
+            <RefreshControl
+              refreshing={refreshing}
+              onRefresh={onRefresh}
+              tintColor={colors.primary}
+              colors={[colors.primary]}
+            />
+          }
+          ListEmptyComponent={renderEmptyOrError}
+          showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+        />
+      )}
     </View>
   );
 };
@@ -263,94 +553,121 @@ const GroupsScreen: React.FC<Props> = ({ navigation }) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F9FAFB',
-  },
-  loadingContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
   },
   header: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     paddingHorizontal: 20,
-    paddingTop: 60,
-    paddingBottom: 16,
-    backgroundColor: '#FFFFFF',
+    paddingBottom: 14,
   },
   headerTitle: {
-    fontSize: 28,
-    fontWeight: 'bold',
-    color: '#111827',
+    fontSize: 26,
+    fontWeight: '800',
+    letterSpacing: -0.3,
   },
   addButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: '#3B82F6',
+    width: 44,
+    height: 44,
+    borderRadius: 22,
     justifyContent: 'center',
     alignItems: 'center',
   },
   addButtonText: {
     fontSize: 24,
-    color: '#FFFFFF',
-    fontWeight: '600',
+    fontWeight: '700',
+    lineHeight: 28,
   },
-  tabs: {
-    flexDirection: 'row',
-    backgroundColor: '#FFFFFF',
+  tabsWrapper: {
     paddingHorizontal: 20,
+    paddingBottom: 12,
     borderBottomWidth: 1,
-    borderBottomColor: '#E5E7EB',
   },
-  tab: {
+  segmentedContainer: {
+    flexDirection: 'row',
+    padding: 4,
+    borderWidth: 1,
+    gap: 4,
+  },
+  segmentTab: {
     flex: 1,
-    paddingVertical: 12,
+    minHeight: 44,
+    flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 12,
+    gap: 6,
   },
-  activeTab: {
-    borderBottomWidth: 2,
-    borderBottomColor: '#3B82F6',
+  segmentTabText: {
+    fontSize: 15,
+    fontWeight: '700',
   },
-  tabText: {
-    fontSize: 16,
-    color: '#6B7280',
-    fontWeight: '500',
+  countPill: {
+    minWidth: 24,
+    paddingHorizontal: 7,
+    paddingVertical: 2,
+    borderRadius: 999,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  activeTabText: {
-    color: '#3B82F6',
+  countPillText: {
+    fontSize: 12,
+    fontWeight: '700',
   },
   searchContainer: {
     paddingHorizontal: 20,
     paddingVertical: 12,
-    backgroundColor: '#FFFFFF',
+    borderBottomWidth: 1,
+  },
+  searchInputRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingLeft: 12,
+    paddingRight: 4,
+    minHeight: 48,
+  },
+  searchIcon: {
+    fontSize: 16,
+    marginRight: 8,
   },
   searchInput: {
-    backgroundColor: '#F3F4F6',
-    borderRadius: 12,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
+    flex: 1,
+    fontSize: 15,
+    paddingVertical: 10,
+  },
+  searchSpinner: {
+    marginRight: 6,
+  },
+  clearButton: {
+    width: 44,
+    height: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  clearButtonText: {
     fontSize: 16,
-    color: '#111827',
+    fontWeight: '700',
   },
   listContainer: {
     padding: 16,
+    paddingBottom: 28,
+  },
+  emptyListContainer: {
+    flexGrow: 1,
+    justifyContent: 'center',
+  },
+  stateView: {
+    marginVertical: 12,
   },
   groupItem: {
     flexDirection: 'row',
-    backgroundColor: '#FFFFFF',
-    borderRadius: 16,
     padding: 16,
     marginBottom: 12,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.05,
-    shadowRadius: 4,
-    elevation: 2,
+    borderWidth: 1,
   },
   groupImageContainer: {
     position: 'relative',
+    alignSelf: 'center',
   },
   groupImage: {
     width: 56,
@@ -358,35 +675,34 @@ const styles = StyleSheet.create({
     borderRadius: 28,
   },
   groupImagePlaceholder: {
-    backgroundColor: '#E0E7FF',
+    borderWidth: 1,
     justifyContent: 'center',
     alignItems: 'center',
   },
   groupImageText: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    color: '#4F46E5',
+    fontSize: 22,
+    fontWeight: '800',
   },
-  badge: {
+  unreadBadge: {
     position: 'absolute',
     top: -4,
     right: -4,
-    backgroundColor: '#EF4444',
-    borderRadius: 10,
-    minWidth: 20,
-    height: 20,
+    borderRadius: 12,
+    minWidth: 24,
+    height: 24,
     justifyContent: 'center',
     alignItems: 'center',
     paddingHorizontal: 6,
+    borderWidth: 2,
   },
-  badgeText: {
+  unreadBadgeText: {
     color: '#FFFFFF',
-    fontSize: 11,
-    fontWeight: 'bold',
+    fontSize: 12,
+    fontWeight: '800',
   },
   groupInfo: {
     flex: 1,
-    marginLeft: 12,
+    marginLeft: 14,
     justifyContent: 'center',
   },
   groupHeader: {
@@ -397,71 +713,30 @@ const styles = StyleSheet.create({
   },
   groupName: {
     fontSize: 16,
-    fontWeight: '600',
-    color: '#111827',
+    fontWeight: '700',
     flex: 1,
   },
   lastMessageTime: {
     fontSize: 12,
-    color: '#9CA3AF',
+    fontWeight: '500',
     marginLeft: 8,
   },
   lastMessage: {
     fontSize: 14,
-    color: '#6B7280',
-    marginBottom: 4,
+    lineHeight: 20,
+    marginBottom: 6,
   },
   groupDescription: {
     fontSize: 14,
-    color: '#9CA3AF',
-    marginBottom: 4,
+    lineHeight: 20,
+    marginBottom: 6,
   },
   groupMeta: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginTop: 4,
-  },
-  memberCount: {
-    fontSize: 12,
-    color: '#9CA3AF',
-  },
-  privateBadge: {
-    backgroundColor: '#FEF3C7',
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-    borderRadius: 4,
-    marginLeft: 8,
-  },
-  privateBadgeText: {
-    fontSize: 10,
-    color: '#D97706',
-    fontWeight: '600',
-  },
-  emptyContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingVertical: 60,
-  },
-  emptyIcon: {
-    fontSize: 48,
-    marginBottom: 16,
-  },
-  emptyText: {
-    fontSize: 16,
-    color: '#6B7280',
-    marginBottom: 20,
-  },
-  createButton: {
-    backgroundColor: '#3B82F6',
-    paddingHorizontal: 24,
-    paddingVertical: 12,
-    borderRadius: 12,
-  },
-  createButtonText: {
-    color: '#FFFFFF',
-    fontSize: 16,
-    fontWeight: '600',
+    flexWrap: 'wrap',
+    gap: 6,
+    marginTop: 2,
   },
 });
 

@@ -1,6 +1,6 @@
 /**
  * Offline Banner Component for TravelMate Mobile
- * Shows network status when offline or syncing
+ * Shows network status when offline or syncing with SafeArea & WCAG AA contrast
  */
 
 import React, { useEffect, useRef } from 'react';
@@ -12,6 +12,7 @@ import {
   TouchableOpacity,
   ActivityIndicator,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useOffline } from '../contexts/OfflineContext';
 
 interface Props {
@@ -21,16 +22,19 @@ interface Props {
 
 const OfflineBanner: React.FC<Props> = ({ showPendingCount = true, onSyncPress }) => {
   const { isOnline, pendingActionsCount, syncPendingActions } = useOffline();
-  const slideAnim = useRef(new Animated.Value(-60)).current;
+  const insets = useSafeAreaInsets();
+  const slideAnim = useRef(new Animated.Value(-80)).current;
   const [isSyncing, setIsSyncing] = React.useState(false);
+
+  const isVisible = !isOnline || (showPendingCount && pendingActionsCount > 0);
 
   useEffect(() => {
     Animated.timing(slideAnim, {
-      toValue: isOnline && pendingActionsCount === 0 ? -60 : 0,
-      duration: 300,
+      toValue: isVisible ? 0 : -80,
+      duration: 280,
       useNativeDriver: true,
     }).start();
-  }, [isOnline, pendingActionsCount]);
+  }, [isVisible, slideAnim]);
 
   const handleSync = async () => {
     if (isSyncing || !isOnline) return;
@@ -46,24 +50,23 @@ const OfflineBanner: React.FC<Props> = ({ showPendingCount = true, onSyncPress }
     }
   };
 
-  // Determine banner content based on state
   const getBannerContent = () => {
     if (!isOnline) {
       return {
-        backgroundColor: '#EF4444',
+        backgroundColor: '#B91C1C', // 6.4:1 contrast with white
         icon: '📡',
         message: '오프라인 모드',
-        subMessage: '인터넷 연결이 없습니다',
+        subMessage: '인터넷 연결을 확인해주세요',
         showSync: false,
       };
     }
 
-    if (pendingActionsCount > 0) {
+    if (showPendingCount && pendingActionsCount > 0) {
       return {
-        backgroundColor: '#F59E0B',
+        backgroundColor: '#B45309', // 5.0:1 contrast with white
         icon: '🔄',
         message: `동기화 대기 중 (${pendingActionsCount}개)`,
-        subMessage: '탭하여 동기화',
+        subMessage: '동기화 버튼을 눌러 최신 상태를 반영하세요',
         showSync: true,
       };
     }
@@ -76,14 +79,21 @@ const OfflineBanner: React.FC<Props> = ({ showPendingCount = true, onSyncPress }
 
   return (
     <Animated.View
+      accessibilityRole="alert"
+      accessibilityLiveRegion="polite"
       style={[
         styles.container,
-        { backgroundColor: content.backgroundColor },
-        { transform: [{ translateY: slideAnim }] },
+        {
+          backgroundColor: content.backgroundColor,
+          paddingTop: Math.max(insets.top, 12) + 6,
+          transform: [{ translateY: slideAnim }],
+        },
       ]}
     >
       <View style={styles.contentWrapper}>
-        <Text style={styles.icon}>{content.icon}</Text>
+        <Text style={styles.icon} accessibilityElementsHidden>
+          {content.icon}
+        </Text>
         <View style={styles.textContainer}>
           <Text style={styles.message}>{content.message}</Text>
           <Text style={styles.subMessage}>{content.subMessage}</Text>
@@ -91,6 +101,8 @@ const OfflineBanner: React.FC<Props> = ({ showPendingCount = true, onSyncPress }
 
         {content.showSync && (
           <TouchableOpacity
+            accessibilityRole="button"
+            accessibilityLabel="대기 중인 작업 동기화"
             style={styles.syncButton}
             onPress={handleSync}
             disabled={isSyncing}
@@ -114,8 +126,7 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     zIndex: 1000,
-    paddingTop: 44, // Safe area top
-    paddingBottom: 8,
+    paddingBottom: 10,
     paddingHorizontal: 16,
   },
   contentWrapper: {
@@ -124,7 +135,7 @@ const styles = StyleSheet.create({
   },
   icon: {
     fontSize: 20,
-    marginRight: 8,
+    marginRight: 10,
   },
   textContainer: {
     flex: 1,
@@ -132,23 +143,26 @@ const styles = StyleSheet.create({
   message: {
     color: '#FFFFFF',
     fontSize: 14,
-    fontWeight: '600',
+    fontWeight: '700',
   },
   subMessage: {
-    color: 'rgba(255, 255, 255, 0.8)',
+    color: '#F8FAFC',
     fontSize: 12,
     marginTop: 2,
   },
   syncButton: {
-    backgroundColor: 'rgba(255, 255, 255, 0.2)',
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 16,
+    backgroundColor: 'rgba(255, 255, 255, 0.22)',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.4)',
+    paddingHorizontal: 14,
+    minHeight: 36,
+    justifyContent: 'center',
+    borderRadius: 18,
   },
   syncButtonText: {
     color: '#FFFFFF',
-    fontSize: 12,
-    fontWeight: '600',
+    fontSize: 13,
+    fontWeight: '700',
   },
 });
 

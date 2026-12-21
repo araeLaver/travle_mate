@@ -1,9 +1,11 @@
 /**
- * Skeleton Loading Components
+ * Theme-aware Skeleton Loading Components
  */
 
 import React, { useEffect, useRef } from 'react';
 import { View, StyleSheet, Animated, ViewStyle } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useTheme } from '../contexts/ThemeContext';
 
 interface SkeletonProps {
   width?: number | string;
@@ -15,22 +17,23 @@ interface SkeletonProps {
 const SkeletonBlock: React.FC<SkeletonProps> = ({
   width = '100%',
   height = 16,
-  borderRadius = 4,
+  borderRadius = 6,
   style,
 }) => {
-  const opacity = useRef(new Animated.Value(0.3)).current;
+  const { theme } = useTheme();
+  const opacity = useRef(new Animated.Value(0.35)).current;
 
   useEffect(() => {
     const animation = Animated.loop(
       Animated.sequence([
         Animated.timing(opacity, {
-          toValue: 1,
-          duration: 800,
+          toValue: 0.9,
+          duration: 750,
           useNativeDriver: true,
         }),
         Animated.timing(opacity, {
-          toValue: 0.3,
-          duration: 800,
+          toValue: 0.35,
+          duration: 750,
           useNativeDriver: true,
         }),
       ])
@@ -46,7 +49,7 @@ const SkeletonBlock: React.FC<SkeletonProps> = ({
           width: width as any,
           height,
           borderRadius,
-          backgroundColor: '#E5E7EB',
+          backgroundColor: theme.colors.skeletonBase,
           opacity,
         },
         style,
@@ -55,41 +58,61 @@ const SkeletonBlock: React.FC<SkeletonProps> = ({
   );
 };
 
-/** Card skeleton for lists (user cards, group cards) */
-export const CardSkeleton: React.FC = () => (
-  <View style={styles.card}>
-    <SkeletonBlock width={48} height={48} borderRadius={24} />
-    <View style={styles.cardContent}>
-      <SkeletonBlock width="60%" height={14} />
-      <SkeletonBlock width="40%" height={12} style={styles.mt6} />
+export const CardSkeleton: React.FC = () => {
+  const { theme } = useTheme();
+  return (
+    <View
+      style={[
+        styles.card,
+        { backgroundColor: theme.colors.surface, borderColor: theme.colors.border },
+      ]}
+    >
+      <SkeletonBlock width={48} height={48} borderRadius={24} />
+      <View style={styles.cardContent}>
+        <SkeletonBlock width="60%" height={14} />
+        <SkeletonBlock width="42%" height={12} style={styles.mt6} />
+      </View>
     </View>
-  </View>
-);
+  );
+};
 
-/** Full-width card skeleton for nearby locations */
-export const LocationCardSkeleton: React.FC = () => (
-  <View style={styles.locationCard}>
-    <SkeletonBlock width="100%" height={120} borderRadius={0} />
-    <View style={styles.locationContent}>
-      <SkeletonBlock width="70%" height={14} />
-      <SkeletonBlock width="90%" height={12} style={styles.mt6} />
-      <SkeletonBlock width="30%" height={12} style={styles.mt6} />
+export const LocationCardSkeleton: React.FC = () => {
+  const { theme } = useTheme();
+  return (
+    <View
+      style={[
+        styles.locationCard,
+        { backgroundColor: theme.colors.surface, borderColor: theme.colors.border },
+      ]}
+    >
+      <SkeletonBlock width="100%" height={120} borderRadius={0} />
+      <View style={styles.locationContent}>
+        <SkeletonBlock width="70%" height={15} />
+        <SkeletonBlock width="90%" height={12} style={styles.mt6} />
+        <SkeletonBlock width="35%" height={12} style={styles.mt6} />
+      </View>
     </View>
-  </View>
-);
+  );
+};
 
-/** Grid card skeleton for collections */
-export const GridCardSkeleton: React.FC = () => (
-  <View style={styles.gridCard}>
-    <SkeletonBlock width="100%" height={100} borderRadius={0} />
-    <View style={styles.gridContent}>
-      <SkeletonBlock width="80%" height={12} />
-      <SkeletonBlock width="50%" height={10} style={styles.mt6} />
+export const GridCardSkeleton: React.FC = () => {
+  const { theme } = useTheme();
+  return (
+    <View
+      style={[
+        styles.gridCard,
+        { backgroundColor: theme.colors.surface, borderColor: theme.colors.border },
+      ]}
+    >
+      <SkeletonBlock width="100%" height={120} borderRadius={0} />
+      <View style={styles.gridContent}>
+        <SkeletonBlock width="80%" height={13} />
+        <SkeletonBlock width="55%" height={11} style={styles.mt6} />
+      </View>
     </View>
-  </View>
-);
+  );
+};
 
-/** Profile header skeleton */
 export const ProfileSkeleton: React.FC = () => (
   <View style={styles.profile}>
     <SkeletonBlock width={72} height={72} borderRadius={36} />
@@ -100,56 +123,75 @@ export const ProfileSkeleton: React.FC = () => (
   </View>
 );
 
-/** Stats row skeleton */
-export const StatsSkeleton: React.FC = () => (
-  <View style={styles.statsRow}>
-    {[1, 2, 3].map((i) => (
-      <View key={i} style={styles.statItem}>
-        <SkeletonBlock width={40} height={20} />
-        <SkeletonBlock width={50} height={12} style={styles.mt6} />
-      </View>
-    ))}
-  </View>
-);
+export const StatsSkeleton: React.FC = () => {
+  const { theme } = useTheme();
+  return (
+    <View style={styles.statsRow}>
+      {[1, 2, 3].map((i) => (
+        <View
+          key={i}
+          style={[
+            styles.statItem,
+            { backgroundColor: theme.colors.surface, borderColor: theme.colors.border },
+          ]}
+        >
+          <SkeletonBlock width={40} height={20} />
+          <SkeletonBlock width={50} height={12} style={styles.mt6} />
+        </View>
+      ))}
+    </View>
+  );
+};
 
-/** Home screen skeleton */
-export const HomeSkeleton: React.FC = () => (
-  <View style={styles.container}>
-    <View style={styles.homeHeader}>
-      <SkeletonBlock width={180} height={20} />
-      <SkeletonBlock width="100%" height={14} style={styles.mt6} />
-    </View>
-    <StatsSkeleton />
-    <View style={styles.section}>
-      <SkeletonBlock width={100} height={16} />
-      <View style={styles.quickRow}>
-        {[1, 2, 3].map((i) => (
-          <View key={i} style={styles.quickItem}>
-            <SkeletonBlock width={48} height={48} borderRadius={24} />
-            <SkeletonBlock width={50} height={10} style={styles.mt6} />
-          </View>
-        ))}
+export const HomeSkeleton: React.FC = () => {
+  const { theme } = useTheme();
+  const insets = useSafeAreaInsets();
+  return (
+    <View style={[styles.container, { backgroundColor: theme.colors.background }]}>
+      <View style={[styles.homeHeader, { paddingTop: Math.max(insets.top, 16) + 16 }]}>
+        <SkeletonBlock width={180} height={22} />
+        <SkeletonBlock width="85%" height={14} style={styles.mt6} />
+      </View>
+      <StatsSkeleton />
+      <View style={styles.section}>
+        <SkeletonBlock width={100} height={16} />
+        <View style={styles.quickRow}>
+          {[1, 2, 3].map((i) => (
+            <View
+              key={i}
+              style={[
+                styles.quickItem,
+                { backgroundColor: theme.colors.surface, borderColor: theme.colors.border },
+              ]}
+            >
+              <SkeletonBlock width={44} height={44} borderRadius={22} />
+              <SkeletonBlock width={52} height={12} style={styles.mt6} />
+            </View>
+          ))}
+        </View>
+      </View>
+      <View style={styles.section}>
+        <SkeletonBlock width={120} height={16} />
+        <View style={styles.mt12}>
+          {[1, 2, 3].map((i) => (
+            <CardSkeleton key={i} />
+          ))}
+        </View>
       </View>
     </View>
-    <View style={styles.section}>
-      <SkeletonBlock width={120} height={16} />
-      <View style={styles.mt12}>
-        {[1, 2, 3].map((i) => (
-          <CardSkeleton key={i} />
-        ))}
-      </View>
-    </View>
-  </View>
-);
+  );
+};
 
-/** List skeleton: renders N card skeletons */
-export const ListSkeleton: React.FC<{ count?: number }> = ({ count = 5 }) => (
-  <View style={styles.listContainer}>
-    {Array.from({ length: count }, (_, i) => (
-      <CardSkeleton key={i} />
-    ))}
-  </View>
-);
+export const ListSkeleton: React.FC<{ count?: number }> = ({ count = 5 }) => {
+  const { theme } = useTheme();
+  return (
+    <View style={[styles.listContainer, { backgroundColor: theme.colors.background }]}>
+      {Array.from({ length: count }, (_, i) => (
+        <CardSkeleton key={i} />
+      ))}
+    </View>
+  );
+};
 
 export { SkeletonBlock };
 export default SkeletonBlock;
@@ -157,10 +199,9 @@ export default SkeletonBlock;
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F9FAFB',
   },
   mt6: {
-    marginTop: 6,
+    marginTop: 8,
   },
   mt12: {
     marginTop: 12,
@@ -168,19 +209,19 @@ const styles = StyleSheet.create({
   card: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#fff',
     padding: 16,
-    borderRadius: 12,
-    marginBottom: 8,
+    borderRadius: 14,
+    borderWidth: 1,
+    marginBottom: 10,
   },
   cardContent: {
     flex: 1,
     marginLeft: 12,
   },
   locationCard: {
-    width: 200,
-    backgroundColor: '#fff',
-    borderRadius: 12,
+    width: 220,
+    borderRadius: 14,
+    borderWidth: 1,
     overflow: 'hidden',
     marginRight: 12,
   },
@@ -189,13 +230,13 @@ const styles = StyleSheet.create({
   },
   gridCard: {
     flex: 1,
-    backgroundColor: '#fff',
-    borderRadius: 12,
+    borderRadius: 14,
+    borderWidth: 1,
     overflow: 'hidden',
     margin: 4,
   },
   gridContent: {
-    padding: 8,
+    padding: 10,
   },
   profile: {
     flexDirection: 'row',
@@ -208,24 +249,24 @@ const styles = StyleSheet.create({
   },
   statsRow: {
     flexDirection: 'row',
-    paddingHorizontal: 24,
+    paddingHorizontal: 20,
     gap: 12,
     marginTop: 16,
   },
   statItem: {
     flex: 1,
-    backgroundColor: '#fff',
-    borderRadius: 12,
+    borderRadius: 14,
+    borderWidth: 1,
     padding: 16,
     alignItems: 'center',
   },
   homeHeader: {
-    padding: 24,
-    paddingTop: 60,
+    paddingHorizontal: 20,
+    paddingBottom: 20,
   },
   section: {
     marginTop: 24,
-    paddingHorizontal: 24,
+    paddingHorizontal: 20,
   },
   quickRow: {
     flexDirection: 'row',
@@ -234,12 +275,14 @@ const styles = StyleSheet.create({
   },
   quickItem: {
     flex: 1,
-    backgroundColor: '#fff',
-    borderRadius: 12,
+    borderRadius: 14,
+    borderWidth: 1,
     padding: 16,
     alignItems: 'center',
   },
   listContainer: {
+    flex: 1,
+    width: '100%',
     padding: 16,
   },
 });
