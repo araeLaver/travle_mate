@@ -1,60 +1,126 @@
+/* ===================================
+   FollowerList - Light & Dark Accessible Design
+   =================================== */
+
 .follower-list-container {
-  background: linear-gradient(135deg, rgba(26, 11, 46, 0.95) 0%, rgba(45, 20, 80, 0.95) 100%);
+  --fl-surface: #ffffff;
+  --fl-surface-subtle: #f8fafc;
+  --fl-surface-hover: #f1f5f9;
+  --fl-border: #e2e8f0;
+  --fl-border-strong: #cbd5e1;
+
+  --fl-text-primary: #0f172a;
+  --fl-text-secondary: #334155;
+  --fl-text-muted: #475569;
+
+  --fl-accent: #4f46e5;
+  --fl-accent-hover: #4338ca;
+  --fl-accent-soft: #eef2ff;
+  --fl-accent-border: rgba(79, 70, 229, 0.35);
+  --fl-accent-text: #3730a3;
+
+  --fl-danger-bg: #fef2f2;
+  --fl-danger-border: #fca5a5;
+  --fl-danger-text: #b91c1c;
+
+  --fl-spinner-track: #e2e8f0;
+  --fl-shadow: 0 12px 36px rgba(15, 23, 42, 0.12);
+  --fl-focus-ring: #4f46e5;
+
+  background-color: var(--fl-surface);
+  color: var(--fl-text-primary);
   border-radius: 20px;
-  border: 1px solid rgba(138, 43, 226, 0.2);
-  backdrop-filter: blur(20px);
+  border: 1px solid var(--fl-border);
+  box-shadow: var(--fl-shadow);
   overflow: hidden;
-  max-height: 500px;
+  max-height: 520px;
   display: flex;
   flex-direction: column;
+}
+
+.dark .follower-list-container {
+  --fl-surface: #1e293b;
+  --fl-surface-subtle: #0f172a;
+  --fl-surface-hover: #334155;
+  --fl-border: rgba(148, 163, 184, 0.24);
+  --fl-border-strong: rgba(148, 163, 184, 0.36);
+
+  --fl-text-primary: #f8fafc;
+  --fl-text-secondary: #e2e8f0;
+  --fl-text-muted: #cbd5e1;
+
+  --fl-accent: #6366f1;
+  --fl-accent-hover: #818cf8;
+  --fl-accent-soft: rgba(99, 102, 241, 0.22);
+  --fl-accent-border: rgba(129, 140, 248, 0.45);
+  --fl-accent-text: #c7d2fe;
+
+  --fl-danger-bg: rgba(239, 68, 68, 0.18);
+  --fl-danger-border: rgba(248, 113, 113, 0.5);
+  --fl-danger-text: #fca5a5;
+
+  --fl-spinner-track: rgba(148, 163, 184, 0.24);
+  --fl-shadow: 0 18px 48px rgba(0, 0, 0, 0.5);
+  --fl-focus-ring: #818cf8;
 }
 
 .follower-list-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 20px 24px;
-  border-bottom: 1px solid rgba(138, 43, 226, 0.2);
-  background: rgba(255, 255, 255, 0.03);
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--fl-border);
+  background-color: var(--fl-surface-subtle);
 }
 
 .follower-list-header h3 {
   margin: 0;
   font-size: 18px;
-  font-weight: 600;
-  color: #ffffff;
+  font-weight: 700;
+  color: var(--fl-text-primary);
   display: flex;
   align-items: center;
   gap: 8px;
 }
 
 .follower-list-header .count {
-  background: linear-gradient(135deg, #8b5cf6, #a855f7);
-  color: white;
+  background-color: #4f46e5;
+  color: #ffffff;
   padding: 2px 10px;
-  border-radius: 12px;
+  border-radius: 999px;
   font-size: 13px;
-  font-weight: 500;
+  font-weight: 700;
 }
 
 .follower-list-header .close-btn {
-  background: rgba(255, 255, 255, 0.1);
-  border: none;
-  color: rgba(255, 255, 255, 0.7);
-  width: 32px;
-  height: 32px;
+  background-color: var(--fl-surface);
+  border: 1px solid var(--fl-border-strong);
+  color: var(--fl-text-secondary);
+  min-width: 44px;
+  min-height: 44px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   font-size: 24px;
+  line-height: 1;
   cursor: pointer;
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  transition: all 0.2s ease;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
 }
 
 .follower-list-header .close-btn:hover {
-  background: rgba(255, 255, 255, 0.2);
-  color: white;
+  background-color: var(--fl-surface-hover);
+  color: var(--fl-text-primary);
+}
+
+.follower-list-header .close-btn:focus-visible {
+  outline: 2px solid var(--fl-focus-ring);
+  outline-offset: 2px;
 }
 
 .follower-list {
@@ -67,21 +133,29 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 12px;
   padding: 12px 24px;
-  transition: background-color 0.2s ease;
+  transition: background-color 0.15s ease;
 }
 
 .follower-item:hover {
-  background: rgba(255, 255, 255, 0.05);
+  background-color: var(--fl-surface-hover);
 }
 
 .follower-info {
   display: flex;
   align-items: center;
   gap: 14px;
+  min-height: 44px;
   text-decoration: none;
   flex: 1;
   min-width: 0;
+  border-radius: 10px;
+}
+
+.follower-info:focus-visible {
+  outline: 2px solid var(--fl-focus-ring);
+  outline-offset: 2px;
 }
 
 .follower-avatar {
@@ -96,44 +170,44 @@
   height: 100%;
   border-radius: 50%;
   object-fit: cover;
-  border: 2px solid rgba(138, 43, 226, 0.3);
+  border: 2px solid var(--fl-accent-border);
 }
 
 .follower-avatar .avatar-placeholder {
   width: 100%;
   height: 100%;
   border-radius: 50%;
-  background: linear-gradient(135deg, rgba(138, 43, 226, 0.3), rgba(168, 85, 247, 0.3));
+  background-color: var(--fl-accent-soft);
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 2px solid rgba(138, 43, 226, 0.3);
+  border: 2px solid var(--fl-accent-border);
 }
 
 .follower-avatar .avatar-placeholder svg {
   width: 24px;
   height: 24px;
-  color: rgba(255, 255, 255, 0.5);
+  color: var(--fl-accent-text);
 }
 
 .follower-avatar .mutual-badge {
   position: absolute;
   bottom: -2px;
   right: -2px;
-  width: 20px;
-  height: 20px;
-  background: linear-gradient(135deg, #10b981, #059669);
+  width: 22px;
+  height: 22px;
+  background-color: #15803d;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 2px solid rgba(26, 11, 46, 0.95);
+  border: 2px solid var(--fl-surface);
 }
 
 .follower-avatar .mutual-badge svg {
-  width: 10px;
-  height: 10px;
-  color: white;
+  width: 11px;
+  height: 11px;
+  color: #ffffff;
 }
 
 .follower-details {
@@ -145,8 +219,8 @@
 
 .follower-nickname {
   font-size: 15px;
-  font-weight: 600;
-  color: #ffffff;
+  font-weight: 700;
+  color: var(--fl-text-primary);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -154,69 +228,81 @@
 
 .follower-bio {
   font-size: 13px;
-  color: rgba(255, 255, 255, 0.6);
+  color: var(--fl-text-secondary);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  max-width: 200px;
+  max-width: 220px;
 }
 
 .follower-date {
   font-size: 12px;
-  color: rgba(255, 255, 255, 0.4);
+  color: var(--fl-text-muted);
 }
 
-.follow-btn {
-  display: flex;
+.follower-list-container .follow-btn {
+  display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
-  padding: 8px 16px;
-  border-radius: 20px;
-  font-size: 13px;
+  min-height: 44px;
+  padding: 8px 18px;
+  border-radius: 999px;
+  font-size: 13.5px;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    transform 0.2s ease;
   flex-shrink: 0;
 }
 
-.follow-btn:not(.following) {
-  background: linear-gradient(135deg, #8b5cf6, #a855f7);
-  border: none;
-  color: white;
+.follower-list-container .follow-btn:not(.following) {
+  background-color: #4f46e5;
+  border: 1px solid #4f46e5;
+  color: #ffffff;
 }
 
-.follow-btn:not(.following):hover {
-  background: linear-gradient(135deg, #7c3aed, #9333ea);
+.follower-list-container .follow-btn:not(.following):hover:not(:disabled) {
+  background-color: #4338ca;
+  border-color: #4338ca;
   transform: translateY(-1px);
 }
 
-.follow-btn.following {
-  background: transparent;
-  border: 1px solid rgba(138, 43, 226, 0.5);
-  color: rgba(255, 255, 255, 0.9);
+.follower-list-container .follow-btn.following {
+  background-color: var(--fl-surface-subtle);
+  border: 1px solid var(--fl-border-strong);
+  color: var(--fl-text-primary);
 }
 
-.follow-btn.following:hover {
-  background: rgba(239, 68, 68, 0.1);
-  border-color: rgba(239, 68, 68, 0.5);
-  color: #f87171;
+.follower-list-container .follow-btn.following:hover:not(:disabled) {
+  background-color: var(--fl-danger-bg);
+  border-color: var(--fl-danger-border);
+  color: var(--fl-danger-text);
 }
 
-.follow-btn.following:hover span {
+.follower-list-container .follow-btn.following:hover:not(:disabled) span {
   display: none;
 }
 
-.follow-btn.following:hover::after {
+.follower-list-container .follow-btn.following:hover:not(:disabled)::after {
   content: '언팔로우';
 }
 
-.follow-btn svg {
+.follower-list-container .follow-btn:focus-visible {
+  outline: 2px solid var(--fl-focus-ring);
+  outline-offset: 2px;
+}
+
+.follower-list-container .follow-btn svg {
   width: 14px;
   height: 14px;
 }
 
-.follow-btn:disabled {
-  opacity: 0.5;
+.follower-list-container .follow-btn:disabled {
+  opacity: 0.55;
   cursor: not-allowed;
 }
 
@@ -228,52 +314,60 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 60px 20px;
-  gap: 16px;
+  padding: 56px 20px;
+  gap: 14px;
+  text-align: center;
 }
 
 .follower-list-loading p,
-.follower-list-error p,
 .follower-list-empty p {
-  color: rgba(255, 255, 255, 0.6);
-  font-size: 14px;
+  color: var(--fl-text-secondary);
+  font-size: 14.5px;
+  font-weight: 500;
+  margin: 0;
+}
+
+.follower-list-error p {
+  color: var(--fl-danger-text);
+  font-size: 14.5px;
+  font-weight: 600;
   margin: 0;
 }
 
 .follower-list-empty svg {
   width: 48px;
   height: 48px;
-  color: rgba(138, 43, 226, 0.4);
+  color: var(--fl-text-muted);
 }
 
-.loading-spinner {
+.follower-list-container .loading-spinner {
   width: 32px;
   height: 32px;
-  border: 3px solid rgba(138, 43, 226, 0.2);
-  border-top-color: #8b5cf6;
+  border: 3px solid var(--fl-spinner-track);
+  border-top-color: var(--fl-accent);
   border-radius: 50%;
-  animation: spin 0.8s linear infinite;
+  animation: fl-spin 0.8s linear infinite;
 }
 
-.loading-spinner.small {
+.follower-list-container .loading-spinner.small {
   width: 20px;
   height: 20px;
   border-width: 2px;
 }
 
-@keyframes spin {
+@keyframes fl-spin {
   to {
     transform: rotate(360deg);
   }
 }
 
-.scroll-trigger {
+.follower-list-container .scroll-trigger {
   padding: 10px;
   display: flex;
   justify-content: center;
 }
 
-.loading-more {
+.follower-list-container .loading-more {
   padding: 10px;
 }
 
@@ -281,15 +375,15 @@
 @media (max-width: 480px) {
   .follower-list-container {
     border-radius: 16px;
-    max-height: 400px;
+    max-height: 420px;
   }
 
   .follower-list-header {
-    padding: 16px 20px;
+    padding: 14px 18px;
   }
 
   .follower-item {
-    padding: 10px 20px;
+    padding: 10px 18px;
   }
 
   .follower-avatar {
@@ -301,8 +395,8 @@
     max-width: 140px;
   }
 
-  .follow-btn {
-    padding: 6px 12px;
-    font-size: 12px;
+  .follower-list-container .follow-btn {
+    padding: 8px 14px;
+    font-size: 13px;
   }
 }

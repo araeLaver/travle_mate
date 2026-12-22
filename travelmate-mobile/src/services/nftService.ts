@@ -95,16 +95,16 @@ class NftService {
     return apiClient.get(`/nft/mint/status/${collectionId}`);
   }
 
-  // Helper methods
+  // Helper methods (WCAG AA 4.5:1+ contrast against white text)
   getRarityColor(rarity: string): string {
     const colors: Record<string, string> = {
-      COMMON: '#9CA3AF',
-      UNCOMMON: '#10B981',
-      RARE: '#3B82F6',
-      EPIC: '#8B5CF6',
-      LEGENDARY: '#F59E0B',
+      COMMON: '#475569',
+      UNCOMMON: '#047857',
+      RARE: '#1D4ED8',
+      EPIC: '#6D28D9',
+      LEGENDARY: '#B45309',
     };
-    return colors[rarity] || '#9CA3AF';
+    return colors[rarity] || '#475569';
   }
 
   getRarityLabel(rarity: string): string {

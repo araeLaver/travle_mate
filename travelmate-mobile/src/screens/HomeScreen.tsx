@@ -1,5 +1,6 @@
 /**
  * Home Screen for TravelMate Mobile
+ * Theme-aware, WCAG AA contrast, responsive wrapping quick-actions, and clear recovery states
  */
 
 import React, { useEffect, useState, useCallback } from 'react';
@@ -11,16 +12,22 @@ import {
   TouchableOpacity,
   RefreshControl,
   Image,
-  Dimensions,
+  Linking,
+  useWindowDimensions,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { CompositeNavigationProp } from '@react-navigation/native';
 import { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
+import * as Location from 'expo-location';
 import { RootStackParamList, MainTabParamList } from '../navigation/AppNavigator';
 import { useAuth } from '../contexts/AuthContext';
 import { useNotifications } from '../contexts/NotificationContext';
+import { useTheme } from '../contexts/ThemeContext';
+import { getRarityStyle } from '../theme';
 import { nftService, NearbyLocation } from '../services/nftService';
-import * as Location from 'expo-location';
+import { Badge, StateView } from '../components/ui';
+import { LocationCardSkeleton } from '../components/SkeletonLoader';
 
 type HomeScreenNavigationProp = CompositeNavigationProp<
   BottomTabNavigationProp<MainTabParamList, 'Home'>,
@@ -31,33 +38,62 @@ interface Props {
   navigation: HomeScreenNavigationProp;
 }
 
-const { width } = Dimensions.get('window');
-const CARD_WIDTH = width - 48;
+interface QuickActionItem {
+  key: string;
+  label: string;
+  subtitle: string;
+  emoji: string;
+  lightBg: string;
+  darkBg: string;
+  onPress: () => void;
+}
 
 const HomeScreen: React.FC<Props> = ({ navigation }) => {
   const { user } = useAuth();
   const { unreadCount } = useNotifications();
+  const { theme, isDark } = useTheme();
+  const { colors, radii, shadows } = theme;
+  const insets = useSafeAreaInsets();
+  const { width } = useWindowDimensions();
+
   const [nearbyLocations, setNearbyLocations] = useState<NearbyLocation[]>([]);
   const [refreshing, setRefreshing] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
-  const [locationPermission, setLocationPermission] = useState<boolean>(false);
+  const [locationPermission, setLocationPermission] = useState<'checking' | 'granted' | 'denied'>(
+    'checking'
+  );
+  const [error, setError] = useState<string | null>(null);
+
+  const horizontalPadding = 20;
+  const contentWidth = Math.max(width - horizontalPadding * 2, 280);
+  const nearbyCardWidth = Math.min(Math.max(Math.round(contentWidth * 0.74), 228), 300);
+
+  // Responsive 3+2 grid on standard phones, 2-column on very narrow screens (< 340px)
+  const useTwoColOnly = contentWidth < 310;
+  const gridGap = 10;
+  const topRowCardWidth = useTwoColOnly
+    ? Math.floor((contentWidth - gridGap) / 2)
+    : Math.floor((contentWidth - gridGap * 2) / 3);
+  const bottomRowCardWidth = Math.floor((contentWidth - gridGap) / 2);
 
   const fetchNearbyLocations = useCallback(async () => {
+    setError(null);
     try {
       const { status } = await Location.requestForegroundPermissionsAsync();
       if (status !== 'granted') {
-        setLocationPermission(false);
+        setLocationPermission('denied');
+        setNearbyLocations([]);
         return;
       }
-      setLocationPermission(true);
+      setLocationPermission('granted');
 
       const location = await Location.getCurrentPositionAsync({});
       const { latitude, longitude } = location.coords;
 
       const locations = await nftService.getNearbyLocations(latitude, longitude, 10);
       setNearbyLocations(locations);
-    } catch (error) {
-      console.log('Failed to fetch nearby locations:', error);
+    } catch (err: any) {
+      setError(err?.message || '주변 장소 정보를 불러오지 못했습니다. 네트워크를 확인해주세요.');
     } finally {
       setIsLoading(false);
     }
@@ -77,48 +113,132 @@ const HomeScreen: React.FC<Props> = ({ navigation }) => {
     navigation.navigate('LocationDetail', { locationId });
   };
 
+  const quickActions: QuickActionItem[] = [
+    {
+      key: 'map',
+      label: '지도 보기',
+      subtitle: '주변 스팟 탐색',
+      emoji: '🗺️',
+      lightBg: '#DBEAFE',
+      darkBg: '#1E3A8A',
+      onPress: () => navigation.navigate('Map'),
+    },
+    {
+      key: 'collection',
+      label: '내 컬렉션',
+      subtitle: '수집한 NFT',
+      emoji: '🏆',
+      lightBg: '#FEF3C7',
+      darkBg: '#451A03',
+      onPress: () => navigation.navigate('Collection'),
+    },
+    {
+      key: 'search',
+      label: '동행자 찾기',
+      subtitle: '여행 친구 검색',
+      emoji: '🔍',
+      lightBg: '#E0E7FF',
+      darkBg: '#312E81',
+      onPress: () => navigation.navigate('UserSearch'),
+    },
+    {
+      key: 'matching',
+      label: '매칭 관리',
+      subtitle: '동행 요청 확인',
+      emoji: '🤝',
+      lightBg: '#FCE7F3',
+      darkBg: '#500724',
+      onPress: () => navigation.navigate('Matching'),
+    },
+    {
+      key: 'settings',
+      label: '설정',
+      subtitle: '테마 및 계정',
+      emoji: '⚙️',
+      lightBg: '#E2E8F0',
+      darkBg: '#334155',
+      onPress: () => navigation.navigate('Settings'),
+    },
+  ];
+
   const renderNearbyCard = (item: NearbyLocation) => {
     const { location, distance, isCollected } = item;
-    const rarityColor = nftService.getRarityColor(location.rarity);
+    const rarityStyle = getRarityStyle(location.rarity, isDark);
+    const distanceLabel =
+      distance < 1 ? `${Math.round(distance * 1000)}m` : `${distance.toFixed(1)}km`;
 
     return (
       <TouchableOpacity
         key={location.id}
-        style={styles.nearbyCard}
+        activeOpacity={0.82}
+        accessibilityRole="button"
+        accessibilityLabel={`${location.name}, ${nftService.getRarityLabel(location.rarity)}, 거리 ${distanceLabel}, 보상 ${location.pointReward}포인트, ${isCollected ? '수집 완료' : '미수집'}`}
+        style={[
+          styles.nearbyCard,
+          {
+            width: nearbyCardWidth,
+            backgroundColor: colors.surface,
+            borderColor: colors.border,
+            borderRadius: radii.lg,
+          },
+          !isDark && shadows.sm,
+        ]}
         onPress={() => handleLocationPress(location.id)}
       >
-        {location.imageUrl ? (
-          <Image source={{ uri: location.imageUrl }} style={styles.cardImage} />
-        ) : (
-          <View style={[styles.cardImage, styles.cardImagePlaceholder]}>
-            <Text style={styles.placeholderText}>{location.name[0]}</Text>
-          </View>
-        )}
-
-        <View style={styles.cardContent}>
-          <View style={styles.cardHeader}>
-            <Text style={styles.cardTitle} numberOfLines={1}>
-              {location.name}
-            </Text>
-            <View style={[styles.rarityBadge, { backgroundColor: rarityColor }]}>
-              <Text style={styles.rarityText}>
-                {nftService.getRarityLabel(location.rarity)}
+        <View style={styles.cardImageWrap}>
+          {location.imageUrl ? (
+            <Image source={{ uri: location.imageUrl }} style={styles.cardImage} />
+          ) : (
+            <View
+              style={[
+                styles.cardImage,
+                styles.cardImagePlaceholder,
+                { backgroundColor: colors.surfaceMuted },
+              ]}
+            >
+              <Text style={[styles.placeholderText, { color: colors.textMuted }]}>
+                {location.name[0]}
               </Text>
             </View>
+          )}
+          <View style={styles.cardBadgeOverlay}>
+            <Badge
+              label={nftService.getRarityLabel(location.rarity)}
+              backgroundColor={rarityStyle.bg}
+              textColor={rarityStyle.text}
+              size="sm"
+            />
           </View>
+        </View>
 
-          <Text style={styles.cardDescription} numberOfLines={2}>
+        <View style={styles.cardContent}>
+          <Text
+            style={[styles.cardTitle, { color: colors.textPrimary }]}
+            numberOfLines={1}
+          >
+            {location.name}
+          </Text>
+
+          <Text
+            style={[styles.cardDescription, { color: colors.textMuted }]}
+            numberOfLines={2}
+          >
             {location.description}
           </Text>
 
-          <View style={styles.cardFooter}>
-            <Text style={styles.distanceText}>
-              {distance < 1 ? `${Math.round(distance * 1000)}m` : `${distance.toFixed(1)}km`}
-            </Text>
-            {isCollected && (
-              <View style={styles.collectedBadge}>
-                <Text style={styles.collectedText}>수집 완료</Text>
-              </View>
+          <View style={[styles.cardFooter, { borderTopColor: colors.divider }]}>
+            <View style={styles.cardMetaRow}>
+              <Text style={[styles.distanceText, { color: colors.primary }]}>
+                📍 {distanceLabel}
+              </Text>
+              <Text style={[styles.rewardText, { color: colors.textSecondary }]}>
+                +{location.pointReward}P
+              </Text>
+            </View>
+            {isCollected ? (
+              <Badge label="수집 완료" tone="success" size="sm" />
+            ) : (
+              <Badge label="수집 가능" tone="primary" size="sm" />
             )}
           </View>
         </View>
@@ -126,31 +246,58 @@ const HomeScreen: React.FC<Props> = ({ navigation }) => {
     );
   };
 
+  const nftCount = user?.totalNftsCollected || 0;
+  const pointsCount = user?.totalPoints || 0;
+  const notificationA11yLabel =
+    unreadCount > 0 ? `알림, 읽지 않은 알림 ${unreadCount}개` : '알림, 읽지 않은 알림 없음';
+
   return (
     <ScrollView
-      style={styles.container}
+      style={[styles.container, { backgroundColor: colors.background }]}
+      contentContainerStyle={{ paddingBottom: Math.max(insets.bottom, 16) + 20 }}
       refreshControl={
-        <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+        <RefreshControl
+          refreshing={refreshing}
+          onRefresh={onRefresh}
+          tintColor={colors.primary}
+          colors={[colors.primary]}
+        />
       }
+      showsVerticalScrollIndicator={false}
     >
-      {/* Welcome Section */}
-      <View style={styles.welcomeSection}>
+      {/* Welcome Header */}
+      <View
+        style={[
+          styles.welcomeSection,
+          {
+            backgroundColor: colors.primary,
+            paddingTop: insets.top + 16,
+          },
+        ]}
+      >
         <View style={styles.welcomeHeader}>
-          <View>
-            <Text style={styles.welcomeText}>
+          <View style={styles.welcomeTextWrap}>
+            <Text style={[styles.welcomeText, { color: colors.onPrimary }]}>
               안녕하세요, {user?.nickname || '여행자'}님!
             </Text>
-            <Text style={styles.welcomeSubtext}>
+            <Text style={[styles.welcomeSubtext, { color: colors.onPrimaryMuted }]}>
               오늘은 어떤 장소를 수집해볼까요?
             </Text>
           </View>
+
           <TouchableOpacity
+            accessibilityRole="button"
+            accessibilityLabel={notificationA11yLabel}
+            activeOpacity={0.78}
             style={styles.notificationButton}
             onPress={() => navigation.navigate('Notifications')}
+            hitSlop={theme.layout.hitSlop}
           >
-            <Text style={styles.notificationIcon}>🔔</Text>
+            <Text style={styles.notificationIcon} accessibilityElementsHidden>
+              🔔
+            </Text>
             {unreadCount > 0 && (
-              <View style={styles.notificationBadge}>
+              <View style={[styles.notificationBadge, { backgroundColor: colors.error }]}>
                 <Text style={styles.notificationBadgeText}>
                   {unreadCount > 99 ? '99+' : unreadCount}
                 </Text>
@@ -160,97 +307,180 @@ const HomeScreen: React.FC<Props> = ({ navigation }) => {
         </View>
       </View>
 
-      {/* Stats Section */}
+      {/* Interactive Stats Section */}
       <View style={styles.statsSection}>
-        <View style={styles.statCard}>
-          <Text style={styles.statNumber}>{user?.totalNftsCollected || 0}</Text>
-          <Text style={styles.statLabel}>수집 NFT</Text>
-        </View>
-        <View style={styles.statCard}>
-          <Text style={styles.statNumber}>{user?.totalPoints || 0}</Text>
-          <Text style={styles.statLabel}>포인트</Text>
-        </View>
         <TouchableOpacity
-          style={styles.statCard}
-          onPress={() => navigation.navigate('Map' as any)}
+          accessibilityRole="button"
+          accessibilityLabel={`수집 NFT ${nftCount}개, 컬렉션으로 이동`}
+          activeOpacity={0.8}
+          style={[
+            styles.statCard,
+            {
+              backgroundColor: colors.surface,
+              borderColor: colors.border,
+              borderRadius: radii.lg,
+            },
+            !isDark && shadows.md,
+          ]}
+          onPress={() => navigation.navigate('Collection')}
         >
-          <Text style={styles.statNumber}>{nearbyLocations.length}</Text>
-          <Text style={styles.statLabel}>주변 장소</Text>
+          <Text style={[styles.statNumber, { color: colors.textPrimary }]}>
+            {nftCount.toLocaleString()}
+          </Text>
+          <View style={styles.statLabelRow}>
+            <Text style={[styles.statLabel, { color: colors.textMuted }]}>수집 NFT</Text>
+            <Text style={[styles.statArrow, { color: colors.primary }]}>›</Text>
+          </View>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          accessibilityRole="button"
+          accessibilityLabel={`포인트 ${pointsCount}점, 프로필로 이동`}
+          activeOpacity={0.8}
+          style={[
+            styles.statCard,
+            {
+              backgroundColor: colors.surface,
+              borderColor: colors.border,
+              borderRadius: radii.lg,
+            },
+            !isDark && shadows.md,
+          ]}
+          onPress={() => navigation.navigate('Profile')}
+        >
+          <Text style={[styles.statNumber, { color: colors.textPrimary }]}>
+            {pointsCount.toLocaleString()}
+          </Text>
+          <View style={styles.statLabelRow}>
+            <Text style={[styles.statLabel, { color: colors.textMuted }]}>포인트</Text>
+            <Text style={[styles.statArrow, { color: colors.primary }]}>›</Text>
+          </View>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          accessibilityRole="button"
+          accessibilityLabel={`주변 장소 ${nearbyLocations.length}곳, 지도로 이동`}
+          activeOpacity={0.8}
+          style={[
+            styles.statCard,
+            {
+              backgroundColor: colors.surface,
+              borderColor: colors.border,
+              borderRadius: radii.lg,
+            },
+            !isDark && shadows.md,
+          ]}
+          onPress={() => navigation.navigate('Map')}
+        >
+          <Text style={[styles.statNumber, { color: colors.primary }]}>
+            {nearbyLocations.length}
+          </Text>
+          <View style={styles.statLabelRow}>
+            <Text style={[styles.statLabel, { color: colors.textMuted }]}>주변 장소</Text>
+            <Text style={[styles.statArrow, { color: colors.primary }]}>›</Text>
+          </View>
         </TouchableOpacity>
       </View>
 
-      {/* Quick Actions */}
+      {/* Quick Actions — Responsive Wrapping Grid (3+2 or 2xN) */}
       <View style={styles.section}>
-        <Text style={styles.sectionTitle}>빠른 메뉴</Text>
-        <View style={styles.quickActions}>
-          <TouchableOpacity
-            style={styles.actionButton}
-            onPress={() => navigation.navigate('Map' as any)}
-          >
-            <View style={[styles.actionIcon, { backgroundColor: '#DBEAFE' }]}>
-              <Text style={styles.actionEmoji}>🗺️</Text>
-            </View>
-            <Text style={styles.actionText}>지도 보기</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={styles.actionButton}
-            onPress={() => navigation.navigate('Collection' as any)}
-          >
-            <View style={[styles.actionIcon, { backgroundColor: '#FEF3C7' }]}>
-              <Text style={styles.actionEmoji}>🏆</Text>
-            </View>
-            <Text style={styles.actionText}>내 컬렉션</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={styles.actionButton}
-            onPress={() => navigation.navigate('UserSearch')}
-          >
-            <View style={[styles.actionIcon, { backgroundColor: '#E0E7FF' }]}>
-              <Text style={styles.actionEmoji}>🔍</Text>
-            </View>
-            <Text style={styles.actionText}>동행자 찾기</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={styles.actionButton}
-            onPress={() => navigation.navigate('Matching')}
-          >
-            <View style={[styles.actionIcon, { backgroundColor: '#FCE7F3' }]}>
-              <Text style={styles.actionEmoji}>🤝</Text>
-            </View>
-            <Text style={styles.actionText}>매칭 관리</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={styles.actionButton}
-            onPress={() => navigation.navigate('Settings')}
-          >
-            <View style={[styles.actionIcon, { backgroundColor: '#E5E7EB' }]}>
-              <Text style={styles.actionEmoji}>⚙️</Text>
-            </View>
-            <Text style={styles.actionText}>설정</Text>
-          </TouchableOpacity>
+        <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>빠른 메뉴</Text>
+        <View style={[styles.quickActionsGrid, { gap: gridGap }]}>
+          {quickActions.map((action, index) => {
+            const isBottomRow = !useTwoColOnly && index >= 3;
+            const tileWidth = isBottomRow ? bottomRowCardWidth : topRowCardWidth;
+            return (
+              <TouchableOpacity
+                key={action.key}
+                accessibilityRole="button"
+                accessibilityLabel={`${action.label}, ${action.subtitle}`}
+                activeOpacity={0.8}
+                style={[
+                  styles.actionTile,
+                  isBottomRow && styles.actionTileHorizontal,
+                  {
+                    width: tileWidth,
+                    backgroundColor: colors.surface,
+                    borderColor: colors.border,
+                    borderRadius: radii.lg,
+                  },
+                  !isDark && shadows.sm,
+                ]}
+                onPress={action.onPress}
+              >
+                <View
+                  style={[
+                    styles.actionIcon,
+                    { backgroundColor: isDark ? action.darkBg : action.lightBg },
+                  ]}
+                >
+                  <Text style={styles.actionEmoji} accessibilityElementsHidden>
+                    {action.emoji}
+                  </Text>
+                </View>
+                <View style={isBottomRow ? styles.actionTextHorizontal : styles.actionTextCenter}>
+                  <Text
+                    style={[styles.actionLabel, { color: colors.textPrimary }]}
+                    numberOfLines={1}
+                  >
+                    {action.label}
+                  </Text>
+                  <Text
+                    style={[styles.actionSubtitle, { color: colors.textMuted }]}
+                    numberOfLines={1}
+                  >
+                    {action.subtitle}
+                  </Text>
+                </View>
+              </TouchableOpacity>
+            );
+          })}
         </View>
       </View>
 
-      {/* Nearby Locations */}
+      {/* Nearby Locations Section */}
       <View style={styles.section}>
         <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>주변 수집 장소</Text>
-          <TouchableOpacity onPress={() => navigation.navigate('Map' as any)}>
-            <Text style={styles.seeAllText}>전체 보기</Text>
+          <Text style={[styles.sectionTitle, styles.sectionTitleInline, { color: colors.textPrimary }]}>
+            주변 수집 장소
+          </Text>
+          <TouchableOpacity
+            accessibilityRole="button"
+            accessibilityLabel="주변 수집 장소 지도에서 전체 보기"
+            onPress={() => navigation.navigate('Map')}
+            style={styles.seeAllButton}
+            hitSlop={theme.layout.hitSlop}
+          >
+            <Text style={[styles.seeAllText, { color: colors.primary }]}>전체 보기 ›</Text>
           </TouchableOpacity>
         </View>
 
-        {!locationPermission ? (
-          <View style={styles.emptyState}>
-            <Text style={styles.emptyText}>
-              위치 권한이 필요합니다.{'\n'}
-              설정에서 위치 권한을 허용해주세요.
-            </Text>
-          </View>
+        {locationPermission === 'denied' ? (
+          <StateView
+            icon="📍"
+            title="위치 권한이 필요해요"
+            description="주변의 NFT 수집 장소와 거리를 확인하려면 설정에서 위치 권한을 허용해주세요."
+            actionLabel="설정에서 위치 허용"
+            onAction={() => Linking.openSettings()}
+            secondaryActionLabel="다시 확인"
+            onSecondaryAction={() => {
+              setIsLoading(true);
+              fetchNearbyLocations();
+            }}
+            compact
+          />
+        ) : error ? (
+          <StateView
+            icon="⚠️"
+            title="주변 장소를 불러오지 못했어요"
+            description={error}
+            actionLabel="다시 시도"
+            onAction={() => {
+              setIsLoading(true);
+              fetchNearbyLocations();
+            }}
+            compact
+          />
         ) : isLoading ? (
           <ScrollView
             horizontal
@@ -258,35 +488,28 @@ const HomeScreen: React.FC<Props> = ({ navigation }) => {
             contentContainerStyle={styles.nearbyList}
           >
             {[1, 2, 3].map((i) => (
-              <View key={i} style={[styles.nearbyCard, { opacity: 0.5 }]}>
-                <View style={[styles.cardImage, styles.cardImagePlaceholder]} />
-                <View style={styles.cardContent}>
-                  <View style={{ width: '70%', height: 14, backgroundColor: '#E5E7EB', borderRadius: 4 }} />
-                  <View style={{ width: '90%', height: 12, backgroundColor: '#E5E7EB', borderRadius: 4, marginTop: 6 }} />
-                </View>
-              </View>
+              <LocationCardSkeleton key={i} />
             ))}
           </ScrollView>
         ) : nearbyLocations.length === 0 ? (
-          <View style={styles.emptyState}>
-            <Text style={styles.emptyText}>
-              주변에 수집 가능한 장소가 없습니다.{'\n'}
-              다른 지역으로 이동해보세요!
-            </Text>
-          </View>
+          <StateView
+            icon="🧭"
+            title="주변에 수집 가능한 장소가 없어요"
+            description="지도를 둘러보며 다른 지역의 특별한 여행 NFT 장소를 찾아보세요."
+            actionLabel="지도에서 장소 찾기"
+            onAction={() => navigation.navigate('Map')}
+            compact
+          />
         ) : (
           <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
             contentContainerStyle={styles.nearbyList}
           >
-            {nearbyLocations.slice(0, 5).map(renderNearbyCard)}
+            {nearbyLocations.slice(0, 6).map(renderNearbyCard)}
           </ScrollView>
         )}
       </View>
-
-      {/* Bottom Padding */}
-      <View style={styles.bottomPadding} />
     </ScrollView>
   );
 };
@@ -294,227 +517,233 @@ const HomeScreen: React.FC<Props> = ({ navigation }) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F9FAFB',
   },
   welcomeSection: {
-    backgroundColor: '#3B82F6',
-    paddingHorizontal: 24,
-    paddingTop: 60,
-    paddingBottom: 24,
+    paddingHorizontal: 20,
+    paddingBottom: 38,
+    borderBottomLeftRadius: 24,
+    borderBottomRightRadius: 24,
   },
   welcomeHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'flex-start',
+    alignItems: 'center',
+    gap: 12,
+  },
+  welcomeTextWrap: {
+    flex: 1,
+  },
+  welcomeText: {
+    fontSize: 23,
+    fontWeight: '800',
+    letterSpacing: -0.3,
+  },
+  welcomeSubtext: {
+    fontSize: 14,
+    fontWeight: '500',
+    marginTop: 5,
+    lineHeight: 20,
   },
   notificationButton: {
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: 'rgba(255,255,255,0.2)',
+    backgroundColor: 'rgba(255, 255, 255, 0.2)',
     justifyContent: 'center',
     alignItems: 'center',
   },
   notificationIcon: {
-    fontSize: 22,
+    fontSize: 21,
   },
   notificationBadge: {
     position: 'absolute',
-    top: 0,
-    right: 0,
-    backgroundColor: '#EF4444',
+    top: -2,
+    right: -2,
     borderRadius: 10,
     minWidth: 20,
     height: 20,
     justifyContent: 'center',
     alignItems: 'center',
-    paddingHorizontal: 4,
+    paddingHorizontal: 5,
+    borderWidth: 2,
+    borderColor: '#FFFFFF',
   },
   notificationBadgeText: {
-    color: '#fff',
-    fontSize: 10,
-    fontWeight: 'bold',
-  },
-  welcomeText: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    color: '#fff',
-  },
-  welcomeSubtext: {
-    fontSize: 14,
-    color: '#BFDBFE',
-    marginTop: 4,
+    color: '#FFFFFF',
+    fontSize: 11,
+    fontWeight: '800',
   },
   statsSection: {
     flexDirection: 'row',
-    paddingHorizontal: 24,
-    marginTop: -20,
-    gap: 12,
+    paddingHorizontal: 20,
+    marginTop: -24,
+    gap: 10,
   },
   statCard: {
     flex: 1,
-    backgroundColor: '#fff',
-    borderRadius: 12,
-    padding: 16,
+    borderWidth: 1,
+    paddingVertical: 14,
+    paddingHorizontal: 10,
     alignItems: 'center',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.05,
-    shadowRadius: 8,
-    elevation: 2,
+    minHeight: 76,
+    justifyContent: 'center',
   },
   statNumber: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    color: '#111827',
+    fontSize: 22,
+    fontWeight: '800',
+    letterSpacing: -0.3,
+  },
+  statLabelRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 2,
+    marginTop: 4,
   },
   statLabel: {
     fontSize: 12,
-    color: '#6B7280',
-    marginTop: 4,
+    fontWeight: '600',
+  },
+  statArrow: {
+    fontSize: 15,
+    fontWeight: '700',
+    lineHeight: 16,
   },
   section: {
-    marginTop: 24,
-    paddingHorizontal: 24,
+    marginTop: 26,
+    paddingHorizontal: 20,
   },
   sectionHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 16,
+    marginBottom: 14,
   },
   sectionTitle: {
     fontSize: 18,
-    fontWeight: '600',
-    color: '#111827',
-    marginBottom: 16,
+    fontWeight: '700',
+    marginBottom: 14,
+  },
+  sectionTitleInline: {
+    marginBottom: 0,
+  },
+  seeAllButton: {
+    minHeight: 36,
+    justifyContent: 'center',
+    paddingHorizontal: 4,
   },
   seeAllText: {
     fontSize: 14,
-    color: '#3B82F6',
-    fontWeight: '500',
+    fontWeight: '700',
   },
-  quickActions: {
+  quickActionsGrid: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
+  },
+  actionTile: {
+    borderWidth: 1,
+    paddingVertical: 14,
+    paddingHorizontal: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+    minHeight: 104,
+  },
+  actionTileHorizontal: {
+    flexDirection: 'row',
+    justifyContent: 'flex-start',
+    paddingHorizontal: 14,
+    minHeight: 74,
     gap: 12,
   },
-  actionButton: {
-    flex: 1,
-    backgroundColor: '#fff',
-    borderRadius: 12,
-    padding: 16,
-    alignItems: 'center',
-  },
   actionIcon: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
     justifyContent: 'center',
     alignItems: 'center',
-    marginBottom: 8,
   },
   actionEmoji: {
-    fontSize: 24,
+    fontSize: 21,
   },
-  actionText: {
+  actionTextCenter: {
+    alignItems: 'center',
+    marginTop: 8,
+    width: '100%',
+  },
+  actionTextHorizontal: {
+    flex: 1,
+  },
+  actionLabel: {
+    fontSize: 14,
+    fontWeight: '700',
+  },
+  actionSubtitle: {
     fontSize: 12,
-    color: '#374151',
     fontWeight: '500',
+    marginTop: 2,
   },
   nearbyList: {
-    paddingRight: 24,
+    paddingRight: 8,
     gap: 12,
   },
   nearbyCard: {
-    width: CARD_WIDTH * 0.7,
-    backgroundColor: '#fff',
-    borderRadius: 12,
+    borderWidth: 1,
     overflow: 'hidden',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.05,
-    shadowRadius: 8,
-    elevation: 2,
+  },
+  cardImageWrap: {
+    position: 'relative',
   },
   cardImage: {
     width: '100%',
-    height: 120,
+    height: 132,
   },
   cardImagePlaceholder: {
-    backgroundColor: '#E5E7EB',
     justifyContent: 'center',
     alignItems: 'center',
   },
   placeholderText: {
-    fontSize: 32,
-    color: '#9CA3AF',
+    fontSize: 34,
+    fontWeight: '700',
+  },
+  cardBadgeOverlay: {
+    position: 'absolute',
+    top: 10,
+    left: 10,
   },
   cardContent: {
-    padding: 12,
-  },
-  cardHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 4,
+    padding: 14,
   },
   cardTitle: {
     fontSize: 16,
-    fontWeight: '600',
-    color: '#111827',
-    flex: 1,
-  },
-  rarityBadge: {
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-    borderRadius: 4,
-    marginLeft: 8,
-  },
-  rarityText: {
-    fontSize: 10,
-    color: '#fff',
-    fontWeight: '600',
+    fontWeight: '700',
+    marginBottom: 4,
   },
   cardDescription: {
-    fontSize: 12,
-    color: '#6B7280',
-    marginBottom: 8,
+    fontSize: 13,
+    lineHeight: 19,
+    minHeight: 38,
+    marginBottom: 10,
   },
   cardFooter: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+    paddingTop: 10,
+    borderTopWidth: 1,
+    gap: 8,
+  },
+  cardMetaRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    flexShrink: 1,
   },
   distanceText: {
-    fontSize: 12,
-    color: '#3B82F6',
-    fontWeight: '500',
+    fontSize: 13,
+    fontWeight: '700',
   },
-  collectedBadge: {
-    backgroundColor: '#D1FAE5',
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-    borderRadius: 4,
-  },
-  collectedText: {
-    fontSize: 10,
-    color: '#059669',
-    fontWeight: '500',
-  },
-  emptyState: {
-    backgroundColor: '#fff',
-    borderRadius: 12,
-    padding: 24,
-    alignItems: 'center',
-  },
-  emptyText: {
-    fontSize: 14,
-    color: '#6B7280',
-    textAlign: 'center',
-    lineHeight: 20,
-  },
-  bottomPadding: {
-    height: 24,
+  rewardText: {
+    fontSize: 13,
+    fontWeight: '700',
   },
 });
 

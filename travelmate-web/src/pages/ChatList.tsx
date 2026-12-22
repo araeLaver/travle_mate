@@ -2,8 +2,6 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { chatService, ChatRoom } from '../services/chatService';
-import Logo from '../components/Logo';
-import ThemeToggle from '../components/ThemeToggle';
 import SEOHead from '../components/SEOHead';
 import PageBackground from '../components/PageBackground';
 
@@ -92,7 +90,7 @@ const ChatList: React.FC = () => {
   if (isLoading) {
     return (
       <div
-        className="min-h-screen bg-[#fafafa] dark:bg-[#0a0a0b] flex items-center justify-center"
+        className="min-h-[calc(100vh-68px)] bg-[#fafafa] dark:bg-[#0a0a0b] flex items-center justify-center"
         role="status"
         aria-live="polite"
       >
@@ -113,34 +111,25 @@ const ChatList: React.FC = () => {
 
   return (
     <div
-      className="min-h-screen bg-[#fafafa] dark:bg-[#0a0a0b] relative overflow-hidden"
-      role="main"
+      className="min-h-[calc(100vh-68px)] bg-[#fafafa] dark:bg-[#0a0a0b] relative overflow-hidden"
       aria-label="채팅 목록"
     >
       <SEOHead title="채팅 목록" description="Fryndo 채팅 목록" noIndex={true} />
       <PageBackground />
 
-      {/* Navigation */}
-      <nav className="fixed top-0 w-full z-50 px-4 py-3">
-        <div className="max-w-4xl mx-auto bg-white/70 dark:bg-gray-900/70 backdrop-blur-xl rounded-2xl px-6 py-3 border border-gray-200/50 dark:border-gray-800/50 shadow-lg">
-          <div className="flex items-center justify-between">
-            <Logo />
-            <div className="flex items-center gap-3">
-              <ThemeToggle />
-              <button
-                onClick={() => navigate('/dashboard')}
-                className="px-4 py-2 bg-gradient-to-r from-violet-600 to-pink-600 text-white font-semibold rounded-xl hover:shadow-lg hover:shadow-violet-500/25 transition-all duration-300 hover:-translate-y-0.5 text-sm"
-              >
-                대시보드
-              </button>
-            </div>
-          </div>
-        </div>
-      </nav>
-
       {/* Main Content */}
-      <div className="relative z-10 pt-24 pb-8 px-4">
+      <div className="relative z-10 py-6 sm:py-8 px-4 sm:px-6">
         <div className="max-w-4xl mx-auto">
+          {/* Top Action Bar */}
+          <div className="flex items-center justify-end mb-4">
+            <button
+              type="button"
+              onClick={() => navigate('/dashboard')}
+              className="px-4 py-2 bg-gradient-to-r from-violet-600 to-pink-600 text-white font-semibold rounded-xl hover:shadow-lg hover:shadow-violet-500/25 transition-all duration-300 hover:-translate-y-0.5 text-sm"
+            >
+              대시보드
+            </button>
+          </div>
           {/* Header */}
           <motion.header className="text-center mb-8" {...fadeInUp}>
             <div className="inline-flex items-center gap-3 px-4 py-2 bg-white/60 dark:bg-gray-800/60 backdrop-blur-sm rounded-full border border-gray-200/50 dark:border-gray-700/50 mb-4">

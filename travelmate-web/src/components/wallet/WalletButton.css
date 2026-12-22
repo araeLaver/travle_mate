@@ -1,43 +1,106 @@
+/* ===================================
+   WalletButton - Light & Dark Accessible Design
+   =================================== */
+
+.wallet-btn-container,
+.wallet-btn-compact {
+  --wb-surface: #ffffff;
+  --wb-surface-subtle: #f1f5f9;
+  --wb-surface-hover: #e2e8f0;
+  --wb-border: #cbd5e1;
+
+  --wb-text-primary: #0f172a;
+  --wb-text-secondary: #334155;
+  --wb-text-muted: #475569;
+
+  --wb-connected-bg: #eef2ff;
+  --wb-connected-hover: #e0e7ff;
+  --wb-connected-border: rgba(79, 70, 229, 0.38);
+  --wb-balance-text: #3730a3;
+
+  --wb-primary-bg: #4f46e5;
+  --wb-primary-bg-end: #6d28d9;
+  --wb-primary-hover: #4338ca;
+  --wb-primary-hover-end: #5b21b6;
+
+  --wb-focus-ring: #4f46e5;
+}
+
+.dark .wallet-btn-container,
+.dark .wallet-btn-compact {
+  --wb-surface: #1e293b;
+  --wb-surface-subtle: #1e293b;
+  --wb-surface-hover: #334155;
+  --wb-border: rgba(148, 163, 184, 0.34);
+
+  --wb-text-primary: #f8fafc;
+  --wb-text-secondary: #e2e8f0;
+  --wb-text-muted: #cbd5e1;
+
+  --wb-connected-bg: rgba(99, 102, 241, 0.2);
+  --wb-connected-hover: rgba(99, 102, 241, 0.3);
+  --wb-connected-border: rgba(129, 140, 248, 0.48);
+  --wb-balance-text: #c7d2fe;
+
+  --wb-primary-bg: #4f46e5;
+  --wb-primary-bg-end: #7c3aed;
+  --wb-primary-hover: #4338ca;
+  --wb-primary-hover-end: #6d28d9;
+
+  --wb-focus-ring: #818cf8;
+}
+
 .wallet-btn-container {
   display: inline-block;
 }
 
 .wallet-btn {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: 12px;
-  padding: 12px 20px;
-  border: none;
+  min-height: 48px;
+  padding: 10px 20px;
+  border: 1px solid transparent;
   border-radius: 12px;
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.wallet-btn:focus-visible {
+  outline: 2px solid var(--wb-focus-ring);
+  outline-offset: 2px;
 }
 
 .wallet-btn.connected {
-  background: linear-gradient(135deg, #667eea20 0%, #764ba220 100%);
-  border: 1px solid #667eea40;
-  color: #333;
+  background-color: var(--wb-connected-bg);
+  border-color: var(--wb-connected-border);
+  color: var(--wb-text-primary);
 }
 
 .wallet-btn.connected:hover {
-  background: linear-gradient(135deg, #667eea30 0%, #764ba230 100%);
+  background-color: var(--wb-connected-hover);
   transform: translateY(-1px);
 }
 
 .wallet-btn.not-connected {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  color: white;
+  background: linear-gradient(135deg, var(--wb-primary-bg) 0%, var(--wb-primary-bg-end) 100%);
+  color: #ffffff;
 }
 
 .wallet-btn.not-connected:hover:not(:disabled) {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+  background: linear-gradient(135deg, var(--wb-primary-hover) 0%, var(--wb-primary-hover-end) 100%);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(79, 70, 229, 0.35);
 }
 
 .wallet-btn.not-connected:disabled {
-  opacity: 0.7;
+  opacity: 0.65;
   cursor: not-allowed;
 }
 
@@ -50,43 +113,46 @@
 .wallet-icon-img {
   width: 28px;
   height: 28px;
+  flex-shrink: 0;
 }
 
 .wallet-info {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
+  gap: 2px;
 }
 
 .wallet-label {
-  font-size: 11px;
-  color: #888;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--wb-text-muted);
 }
 
 .wallet-address-full {
   font-size: 14px;
-  font-weight: 600;
-  font-family: 'Monaco', 'Menlo', monospace;
-  color: #333;
+  font-weight: 700;
+  font-family: 'Monaco', 'Menlo', ui-monospace, monospace;
+  color: var(--wb-text-primary);
 }
 
 .wallet-balance {
   margin-left: auto;
   font-size: 14px;
-  font-weight: 600;
-  color: #667eea;
+  font-weight: 700;
+  color: var(--wb-balance-text);
 }
 
-.spinner-small {
+.wallet-btn .spinner-small {
   width: 18px;
   height: 18px;
-  border: 2px solid rgba(255, 255, 255, 0.3);
-  border-top-color: white;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-top-color: #ffffff;
   border-radius: 50%;
-  animation: spin 0.8s linear infinite;
+  animation: wb-spin 0.8s linear infinite;
 }
 
-@keyframes spin {
+@keyframes wb-spin {
   to {
     transform: rotate(360deg);
   }
@@ -96,25 +162,45 @@
 .wallet-btn-compact {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
-  padding: 8px 14px;
-  border: none;
-  border-radius: 20px;
-  font-size: 13px;
-  font-weight: 500;
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid var(--wb-border);
+  border-radius: 999px;
+  font-size: 13.5px;
+  font-weight: 600;
   cursor: pointer;
-  background: #f0f0f5;
-  color: #333;
-  transition: all 0.2s;
+  background-color: var(--wb-surface-subtle);
+  color: var(--wb-text-primary);
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
 }
 
-.wallet-btn-compact:hover {
-  background: #e5e5ee;
+.wallet-btn-compact:hover:not(:disabled) {
+  background-color: var(--wb-surface-hover);
+}
+
+.wallet-btn-compact:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.wallet-btn-compact:focus-visible {
+  outline: 2px solid var(--wb-focus-ring);
+  outline-offset: 2px;
 }
 
 .wallet-btn-compact.connected {
-  background: linear-gradient(135deg, #667eea15 0%, #764ba215 100%);
-  border: 1px solid #667eea30;
+  background-color: var(--wb-connected-bg);
+  border-color: var(--wb-connected-border);
+  color: var(--wb-text-primary);
+}
+
+.wallet-btn-compact.connected:hover:not(:disabled) {
+  background-color: var(--wb-connected-hover);
 }
 
 .wallet-btn-compact .wallet-icon {
@@ -122,19 +208,21 @@
 }
 
 .wallet-btn-compact .wallet-address {
-  font-family: 'Monaco', 'Menlo', monospace;
-  font-size: 12px;
+  font-family: 'Monaco', 'Menlo', ui-monospace, monospace;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--wb-text-primary);
 }
 
-.loading-dot {
+.wallet-btn-compact .loading-dot {
   width: 8px;
   height: 8px;
-  background: #667eea;
+  background-color: var(--wb-focus-ring);
   border-radius: 50%;
-  animation: pulse 0.8s ease-in-out infinite;
+  animation: wb-pulse 0.8s ease-in-out infinite;
 }
 
-@keyframes pulse {
+@keyframes wb-pulse {
   0%,
   100% {
     transform: scale(1);
@@ -142,6 +230,6 @@
   }
   50% {
     transform: scale(1.2);
-    opacity: 0.7;
+    opacity: 0.65;
   }
 }

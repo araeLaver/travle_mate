@@ -1,10 +1,25 @@
+/* MintingModal - Light & Dark Accessible Design */
+
 .minting-modal-overlay {
+  --mm-surface: #ffffff;
+  --mm-surface-subtle: #f8fafc;
+  --mm-surface-hover: #f1f5f9;
+  --mm-border: #e2e8f0;
+  --mm-border-accent: rgba(79, 70, 229, 0.35);
+  --mm-text-primary: #0f172a;
+  --mm-text-secondary: #334155;
+  --mm-text-muted: #475569;
+  --mm-step-bg: #e2e8f0;
+  --mm-step-text: #334155;
+  --mm-error-text: #b91c1c;
+  --mm-wallet-text: #047857;
+
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
   bottom: 0;
-  background: rgba(0, 0, 0, 0.8);
+  background: rgba(15, 23, 42, 0.72);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -13,15 +28,31 @@
   backdrop-filter: blur(4px);
 }
 
+.dark .minting-modal-overlay {
+  --mm-surface: #111827;
+  --mm-surface-subtle: #1e293b;
+  --mm-surface-hover: #334155;
+  --mm-border: rgba(148, 163, 184, 0.24);
+  --mm-border-accent: rgba(139, 92, 246, 0.45);
+  --mm-text-primary: #f8fafc;
+  --mm-text-secondary: #e2e8f0;
+  --mm-text-muted: #cbd5e1;
+  --mm-step-bg: #334155;
+  --mm-step-text: #e2e8f0;
+  --mm-error-text: #fca5a5;
+  --mm-wallet-text: #34d399;
+}
+
 .minting-modal {
-  background: linear-gradient(135deg, rgba(26, 11, 46, 0.98) 0%, rgba(45, 20, 80, 0.98) 100%);
+  background-color: var(--mm-surface);
+  color: var(--mm-text-primary);
   border-radius: 24px;
-  border: 1px solid rgba(138, 43, 226, 0.3);
+  border: 1px solid var(--mm-border-accent);
   width: 100%;
   max-width: 420px;
   max-height: 90vh;
   overflow-y: auto;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.4);
 }
 
 .minting-modal-header {
@@ -29,20 +60,20 @@
   justify-content: space-between;
   align-items: center;
   padding: 20px 24px;
-  border-bottom: 1px solid rgba(138, 43, 226, 0.2);
+  border-bottom: 1px solid var(--mm-border);
 }
 
 .minting-modal-header h2 {
   margin: 0;
   font-size: 20px;
-  font-weight: 600;
-  color: #ffffff;
+  font-weight: 700;
+  color: var(--mm-text-primary);
 }
 
 .minting-modal-header .close-btn {
-  background: rgba(255, 255, 255, 0.1);
-  border: none;
-  color: rgba(255, 255, 255, 0.7);
+  background-color: var(--mm-surface-subtle);
+  border: 1px solid var(--mm-border);
+  color: var(--mm-text-primary);
   width: 36px;
   height: 36px;
   border-radius: 50%;
@@ -54,8 +85,7 @@
 }
 
 .minting-modal-header .close-btn:hover {
-  background: rgba(255, 255, 255, 0.2);
-  color: white;
+  background-color: var(--mm-surface-hover);
 }
 
 .minting-modal-header .close-btn svg {
@@ -78,7 +108,7 @@
   height: 200px;
   border-radius: 16px;
   overflow: hidden;
-  border: 2px solid rgba(138, 43, 226, 0.3);
+  border: 2px solid var(--mm-border-accent);
 }
 
 .nft-preview img {
@@ -90,7 +120,7 @@
 .nft-placeholder {
   width: 100%;
   height: 100%;
-  background: linear-gradient(135deg, rgba(138, 43, 226, 0.2), rgba(168, 85, 247, 0.2));
+  background: linear-gradient(135deg, rgba(99, 102, 241, 0.16), rgba(168, 85, 247, 0.18));
   display: flex;
   align-items: center;
   justify-content: center;
@@ -99,7 +129,7 @@
 .nft-placeholder svg {
   width: 48px;
   height: 48px;
-  color: rgba(255, 255, 255, 0.3);
+  color: var(--mm-text-muted);
 }
 
 .rarity-badge {
@@ -109,16 +139,16 @@
   padding: 4px 10px;
   border-radius: 12px;
   font-size: 11px;
-  font-weight: 600;
-  color: white;
+  font-weight: 700;
+  color: #ffffff;
   text-transform: uppercase;
 }
 
 .nft-name {
   margin: 0;
   font-size: 18px;
-  font-weight: 600;
-  color: #ffffff;
+  font-weight: 700;
+  color: var(--mm-text-primary);
   text-align: center;
 }
 
@@ -138,7 +168,7 @@
   left: 40px;
   right: 40px;
   height: 2px;
-  background: rgba(138, 43, 226, 0.3);
+  background: var(--mm-border-accent);
 }
 
 .step {
@@ -154,13 +184,13 @@
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  background: rgba(138, 43, 226, 0.3);
+  background-color: var(--mm-step-bg);
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 12px;
-  font-weight: 600;
-  color: rgba(255, 255, 255, 0.5);
+  font-weight: 700;
+  color: var(--mm-step-text);
   transition: all 0.3s ease;
 }
 
@@ -170,35 +200,37 @@
 }
 
 .step.active .step-indicator {
-  background: linear-gradient(135deg, #8b5cf6, #a855f7);
-  color: white;
-  box-shadow: 0 0 20px rgba(139, 92, 246, 0.5);
+  background: linear-gradient(135deg, #4f46e5, #7c3aed);
+  color: #ffffff;
+  box-shadow: 0 0 16px rgba(79, 70, 229, 0.45);
 }
 
 .step.completed .step-indicator {
-  background: #10b981;
-  color: white;
+  background: #059669;
+  color: #ffffff;
 }
 
 .step-label {
-  font-size: 11px;
-  color: rgba(255, 255, 255, 0.5);
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--mm-text-muted);
   text-align: center;
   white-space: nowrap;
 }
 
 .step.active .step-label,
 .step.completed .step-label {
-  color: white;
+  color: var(--mm-text-primary);
+  font-weight: 600;
 }
 
 /* Status Card */
 .status-card {
   width: 100%;
-  padding: 24px;
+  padding: 20px;
   border-radius: 16px;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(138, 43, 226, 0.2);
+  background-color: var(--mm-surface-subtle);
+  border: 1px solid var(--mm-border);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -209,12 +241,12 @@
 .status-card p {
   margin: 0;
   font-size: 14px;
-  color: rgba(255, 255, 255, 0.8);
+  color: var(--mm-text-secondary);
 }
 
 .status-card .token-id {
-  font-size: 12px;
-  color: rgba(255, 255, 255, 0.5);
+  font-size: 12.5px;
+  color: var(--mm-text-muted);
   font-family: monospace;
 }
 
@@ -222,7 +254,7 @@
 .status-card.confirming .loading-spinner {
   width: 40px;
   height: 40px;
-  border: 3px solid rgba(59, 130, 246, 0.2);
+  border: 3px solid rgba(59, 130, 246, 0.25);
   border-top-color: #3b82f6;
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
@@ -231,19 +263,19 @@
 .status-card.minted .success-icon svg {
   width: 40px;
   height: 40px;
-  color: #10b981;
+  color: #059669;
 }
 
 .status-card.failed .error-icon svg {
   width: 40px;
   height: 40px;
-  color: #ef4444;
+  color: #dc2626;
 }
 
 .status-card.pending .pending-icon svg {
   width: 40px;
   height: 40px;
-  color: rgba(255, 255, 255, 0.5);
+  color: var(--mm-text-muted);
 }
 
 @keyframes spin {
@@ -258,8 +290,8 @@
   align-items: center;
   gap: 8px;
   padding: 12px 16px;
-  background: rgba(239, 68, 68, 0.1);
-  border: 1px solid rgba(239, 68, 68, 0.3);
+  background: rgba(239, 68, 68, 0.12);
+  border: 1px solid rgba(239, 68, 68, 0.35);
   border-radius: 12px;
   width: 100%;
 }
@@ -267,13 +299,14 @@
 .error-message svg {
   width: 18px;
   height: 18px;
-  color: #f87171;
+  color: var(--mm-error-text);
   flex-shrink: 0;
 }
 
 .error-message span {
   font-size: 13px;
-  color: #f87171;
+  font-weight: 500;
+  color: var(--mm-error-text);
 }
 
 /* Transaction Links */
@@ -290,19 +323,19 @@
   align-items: center;
   gap: 6px;
   padding: 8px 14px;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(138, 43, 226, 0.3);
+  background-color: var(--mm-surface-subtle);
+  border: 1px solid var(--mm-border-accent);
   border-radius: 10px;
-  color: rgba(255, 255, 255, 0.8);
+  color: var(--mm-text-primary);
   font-size: 13px;
+  font-weight: 600;
   text-decoration: none;
   transition: all 0.2s ease;
 }
 
 .link-btn:hover {
-  background: rgba(255, 255, 255, 0.1);
-  border-color: rgba(138, 43, 226, 0.5);
-  color: white;
+  background-color: var(--mm-surface-hover);
+  color: var(--mm-text-primary);
 }
 
 .link-btn svg {
@@ -333,24 +366,24 @@
 }
 
 .action-btn.primary {
-  background: linear-gradient(135deg, #8b5cf6, #a855f7);
-  color: white;
+  background: linear-gradient(135deg, #4f46e5, #7c3aed);
+  color: #ffffff;
 }
 
 .action-btn.primary:hover:not(:disabled) {
-  background: linear-gradient(135deg, #7c3aed, #9333ea);
-  transform: translateY(-2px);
-  box-shadow: 0 8px 20px rgba(139, 92, 246, 0.4);
+  background: linear-gradient(135deg, #4338ca, #6d28d9);
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px rgba(79, 70, 229, 0.35);
 }
 
 .action-btn.secondary {
-  background: rgba(255, 255, 255, 0.1);
-  color: white;
-  border: 1px solid rgba(138, 43, 226, 0.3);
+  background-color: var(--mm-surface-subtle);
+  color: var(--mm-text-primary);
+  border: 1px solid var(--mm-border);
 }
 
 .action-btn.secondary:hover {
-  background: rgba(255, 255, 255, 0.15);
+  background-color: var(--mm-surface-hover);
 }
 
 .action-btn:disabled {
@@ -366,8 +399,8 @@
 .btn-spinner {
   width: 18px;
   height: 18px;
-  border: 2px solid rgba(255, 255, 255, 0.3);
-  border-top-color: white;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-top-color: #ffffff;
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
 }
@@ -378,20 +411,21 @@
   align-items: center;
   gap: 8px;
   padding: 10px 16px;
-  background: rgba(16, 185, 129, 0.1);
-  border: 1px solid rgba(16, 185, 129, 0.3);
+  background: rgba(16, 185, 129, 0.12);
+  border: 1px solid rgba(16, 185, 129, 0.35);
   border-radius: 10px;
 }
 
 .wallet-info svg {
   width: 16px;
   height: 16px;
-  color: #10b981;
+  color: var(--mm-wallet-text);
 }
 
 .wallet-info span {
   font-size: 13px;
-  color: #10b981;
+  font-weight: 600;
+  color: var(--mm-wallet-text);
   font-family: monospace;
 }
 
@@ -417,6 +451,6 @@
   }
 
   .step-label {
-    font-size: 10px;
+    font-size: 10.5px;
   }
 }

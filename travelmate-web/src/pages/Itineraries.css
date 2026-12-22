@@ -1,23 +1,48 @@
-/* Itineraries - Modern Travel Design */
+/* Itineraries - Light & Dark Accessible Design */
 
 .itineraries-page {
-  min-height: 100vh;
-  background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #0c1445 100%);
+  --itin-bg: #f8fafc;
+  --itin-surface: #ffffff;
+  --itin-surface-subtle: #f1f5f9;
+  --itin-surface-hover: #e2e8f0;
+  --itin-border: #e2e8f0;
+  --itin-border-hover: rgba(79, 70, 229, 0.45);
+  --itin-text-primary: #0f172a;
+  --itin-text-secondary: #334155;
+  --itin-text-muted: #475569;
+  --itin-accent: #4338ca;
+  --itin-input-bg: #f8fafc;
+  --itin-placeholder: #64748b;
+  --itin-modal-bg: #ffffff;
+  --itin-option-bg: #ffffff;
+  --itin-skeleton-a: #e2e8f0;
+  --itin-skeleton-b: #f1f5f9;
+
+  min-height: calc(100vh - 68px);
+  background-color: var(--itin-bg);
+  color: var(--itin-text-primary);
   position: relative;
   overflow-x: hidden;
-  padding: 32px;
+  padding: 28px 32px;
 }
 
-.itineraries-page::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  background:
-    radial-gradient(at 20% 20%, rgba(99, 102, 241, 0.25) 0px, transparent 50%),
-    radial-gradient(at 80% 10%, rgba(236, 72, 153, 0.2) 0px, transparent 50%),
-    radial-gradient(at 50% 80%, rgba(59, 130, 246, 0.2) 0px, transparent 50%);
-  pointer-events: none;
-  z-index: 0;
+.dark .itineraries-page {
+  --itin-bg: #0b1120;
+  --itin-surface: #111827;
+  --itin-surface-subtle: #1e293b;
+  --itin-surface-hover: #334155;
+  --itin-border: rgba(148, 163, 184, 0.22);
+  --itin-border-hover: rgba(129, 140, 248, 0.6);
+  --itin-text-primary: #f8fafc;
+  --itin-text-secondary: #e2e8f0;
+  --itin-text-muted: #cbd5e1;
+  --itin-accent: #a5b4fc;
+  --itin-input-bg: #1e293b;
+  --itin-placeholder: #94a3b8;
+  --itin-modal-bg: #111827;
+  --itin-option-bg: #1e293b;
+  --itin-skeleton-a: rgba(148, 163, 184, 0.12);
+  --itin-skeleton-b: rgba(148, 163, 184, 0.22);
 }
 
 .itineraries-page > * {
@@ -29,18 +54,21 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 28px;
+  gap: 16px;
+  margin-bottom: 24px;
 }
+
 .itineraries-header h1 {
   font-size: 2rem;
   font-weight: 700;
-  color: #fff;
-  letter-spacing: -0.5px;
+  color: var(--itin-text-primary);
+  letter-spacing: -0.02em;
+  margin: 0;
 }
 
 .itin-btn-primary {
-  background: linear-gradient(135deg, #6366f1, #8b5cf6);
-  color: #fff;
+  background: linear-gradient(135deg, #4f46e5, #7c3aed);
+  color: #ffffff;
   border: none;
   border-radius: 12px;
   padding: 10px 20px;
@@ -51,29 +79,33 @@
     opacity 0.2s,
     transform 0.1s;
 }
+
 .itin-btn-primary:hover:not(:disabled) {
-  opacity: 0.9;
+  opacity: 0.92;
   transform: translateY(-1px);
 }
+
 .itin-btn-primary:disabled {
   opacity: 0.6;
   cursor: not-allowed;
 }
 
 .itin-btn-secondary {
-  background: rgba(255, 255, 255, 0.1);
-  color: rgba(255, 255, 255, 0.85);
-  border: 1px solid rgba(255, 255, 255, 0.15);
+  background-color: var(--itin-surface-subtle);
+  color: var(--itin-text-primary);
+  border: 1px solid var(--itin-border);
   border-radius: 12px;
   padding: 10px 20px;
   font-size: 0.9rem;
-  font-weight: 500;
+  font-weight: 600;
   cursor: pointer;
-  transition: background 0.2s;
+  transition: background-color 0.2s;
 }
+
 .itin-btn-secondary:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.18);
+  background-color: var(--itin-surface-hover);
 }
+
 .itin-create-btn {
   font-size: 0.95rem;
   padding: 12px 24px;
@@ -83,7 +115,8 @@
   display: flex;
   gap: 8px;
   margin-bottom: 28px;
-  background: rgba(255, 255, 255, 0.05);
+  background-color: var(--itin-surface);
+  border: 1px solid var(--itin-border);
   border-radius: 16px;
   padding: 6px;
   width: fit-content;
@@ -92,22 +125,23 @@
 .itin-tab-btn {
   background: transparent;
   border: none;
-  color: rgba(255, 255, 255, 0.55);
+  color: var(--itin-text-muted);
   padding: 10px 20px;
   border-radius: 12px;
   font-size: 0.9rem;
-  font-weight: 500;
+  font-weight: 600;
   cursor: pointer;
   transition: all 0.2s;
 }
+
 .itin-tab-btn.active {
-  background: rgba(99, 102, 241, 0.7);
-  color: #fff;
-  font-weight: 600;
+  background-color: #4f46e5;
+  color: #ffffff;
 }
+
 .itin-tab-btn:hover:not(.active) {
-  background: rgba(255, 255, 255, 0.08);
-  color: rgba(255, 255, 255, 0.8);
+  background-color: var(--itin-surface-subtle);
+  color: var(--itin-text-primary);
 }
 
 .itineraries-grid {
@@ -117,67 +151,76 @@
 }
 
 .itinerary-card {
-  background: rgba(255, 255, 255, 0.07);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background-color: var(--itin-surface);
+  border: 1px solid var(--itin-border);
   border-radius: 20px;
   overflow: hidden;
   cursor: pointer;
   transition:
     border-color 0.2s,
     box-shadow 0.2s;
-  backdrop-filter: blur(12px);
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
 }
+
 .itinerary-card:hover {
-  border-color: rgba(99, 102, 241, 0.5);
-  box-shadow: 0 8px 32px rgba(99, 102, 241, 0.15);
+  border-color: var(--itin-border-hover);
+  box-shadow: 0 10px 28px rgba(79, 70, 229, 0.14);
 }
+
 .itinerary-card-image {
   width: 100%;
   height: 160px;
   object-fit: cover;
 }
+
 .itinerary-card-no-image {
   width: 100%;
   height: 100px;
-  background: linear-gradient(135deg, rgba(99, 102, 241, 0.3), rgba(139, 92, 246, 0.3));
+  background: linear-gradient(135deg, rgba(79, 70, 229, 0.18), rgba(124, 58, 237, 0.22));
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 2.5rem;
 }
+
 .itinerary-card-body {
   padding: 16px;
 }
+
 .itinerary-card-body h3 {
   font-size: 1.05rem;
-  font-weight: 600;
-  color: #fff;
+  font-weight: 700;
+  color: var(--itin-text-primary);
   margin: 0 0 6px 0;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
+
 .itinerary-card-dates {
-  font-size: 0.82rem;
-  color: rgba(255, 255, 255, 0.55);
+  font-size: 0.85rem;
+  color: var(--itin-text-muted);
   margin: 0 0 4px 0;
 }
+
 .itinerary-card-meta {
-  font-size: 0.82rem;
-  color: rgba(99, 102, 241, 0.9);
-  font-weight: 500;
+  font-size: 0.85rem;
+  color: var(--itin-accent);
+  font-weight: 600;
   margin: 0 0 10px 0;
 }
+
 .itinerary-card-stats {
   display: flex;
   gap: 12px;
-  font-size: 0.8rem;
-  color: rgba(255, 255, 255, 0.5);
+  font-size: 0.82rem;
+  color: var(--itin-text-secondary);
   margin-bottom: 8px;
 }
+
 .itinerary-card-owner {
-  font-size: 0.78rem;
-  color: rgba(255, 255, 255, 0.4);
+  font-size: 0.82rem;
+  color: var(--itin-text-muted);
 }
 
 .loading-grid {
@@ -185,18 +228,20 @@
   grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
   gap: 20px;
 }
+
 .card-skeleton {
   height: 220px;
   border-radius: 20px;
   background: linear-gradient(
     90deg,
-    rgba(255, 255, 255, 0.05) 25%,
-    rgba(255, 255, 255, 0.1) 50%,
-    rgba(255, 255, 255, 0.05) 75%
+    var(--itin-skeleton-a) 25%,
+    var(--itin-skeleton-b) 50%,
+    var(--itin-skeleton-a) 75%
   );
   background-size: 200% 100%;
   animation: itin-shimmer 1.5s infinite;
 }
+
 @keyframes itin-shimmer {
   0% {
     background-position: -200% 0;
@@ -209,12 +254,15 @@
 .itin-empty-state {
   text-align: center;
   padding: 80px 20px;
-  color: rgba(255, 255, 255, 0.5);
+  color: var(--itin-text-secondary);
 }
+
 .itin-empty-state p {
   font-size: 1.05rem;
+  color: var(--itin-text-secondary);
   margin-bottom: 20px;
 }
+
 .itin-load-more {
   display: flex;
   justify-content: center;
@@ -224,7 +272,7 @@
 .itin-modal-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.65);
+  background: rgba(15, 23, 42, 0.65);
   backdrop-filter: blur(4px);
   display: flex;
   align-items: center;
@@ -232,68 +280,113 @@
   z-index: 1000;
   padding: 20px;
 }
+
 .itin-modal-content {
-  background: linear-gradient(135deg, #1e1b4b, #0f172a);
-  border: 1px solid rgba(99, 102, 241, 0.3);
+  background-color: var(--itin-modal-bg, #ffffff);
+  color: var(--itin-text-primary, #0f172a);
+  border: 1px solid var(--itin-border, #e2e8f0);
   border-radius: 24px;
   padding: 32px;
   width: 100%;
   max-width: 520px;
   max-height: 90vh;
   overflow-y: auto;
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.25);
 }
+
+.dark .itin-modal-content {
+  background-color: #111827;
+  color: #f8fafc;
+  border-color: rgba(148, 163, 184, 0.25);
+}
+
 .itin-modal-content h2 {
   font-size: 1.4rem;
   font-weight: 700;
-  color: #fff;
+  color: var(--itin-text-primary, #0f172a);
   margin: 0 0 24px 0;
 }
+
+.dark .itin-modal-content h2 {
+  color: #f8fafc;
+}
+
 .itin-form-group {
   margin-bottom: 18px;
 }
+
 .itin-form-group label {
   display: block;
-  font-size: 0.85rem;
-  font-weight: 500;
-  color: rgba(255, 255, 255, 0.7);
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--itin-text-secondary, #334155);
   margin-bottom: 6px;
 }
+
+.dark .itin-form-group label {
+  color: #e2e8f0;
+}
+
 .itin-form-group input,
 .itin-form-group textarea,
 .itin-form-group select {
   width: 100%;
-  background: rgba(255, 255, 255, 0.07);
-  border: 1px solid rgba(255, 255, 255, 0.15);
+  background-color: var(--itin-input-bg, #f8fafc);
+  border: 1px solid var(--itin-border, #cbd5e1);
   border-radius: 12px;
   padding: 10px 14px;
   font-size: 0.9rem;
-  color: #fff;
+  color: var(--itin-text-primary, #0f172a);
   outline: none;
   transition: border-color 0.2s;
   box-sizing: border-box;
 }
+
+.dark .itin-form-group input,
+.dark .itin-form-group textarea,
+.dark .itin-form-group select {
+  background-color: #1e293b;
+  border-color: rgba(148, 163, 184, 0.3);
+  color: #f8fafc;
+}
+
 .itin-form-group input:focus,
 .itin-form-group textarea:focus,
 .itin-form-group select:focus {
-  border-color: rgba(99, 102, 241, 0.7);
+  border-color: #4f46e5;
 }
+
 .itin-form-group input::placeholder,
 .itin-form-group textarea::placeholder {
-  color: rgba(255, 255, 255, 0.3);
+  color: var(--itin-placeholder, #64748b);
 }
+
+.dark .itin-form-group input::placeholder,
+.dark .itin-form-group textarea::placeholder {
+  color: #94a3b8;
+}
+
 .itin-form-group textarea {
   resize: vertical;
   min-height: 80px;
 }
+
 .itin-form-group select option {
-  background: #1e1b4b;
-  color: #fff;
+  background-color: var(--itin-option-bg, #ffffff);
+  color: var(--itin-text-primary, #0f172a);
 }
+
+.dark .itin-form-group select option {
+  background-color: #1e293b;
+  color: #f8fafc;
+}
+
 .itin-form-row {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 12px;
 }
+
 .itin-modal-actions {
   display: flex;
   gap: 12px;
@@ -305,19 +398,24 @@
   .itineraries-page {
     padding: 16px;
   }
+
   .itineraries-header h1 {
     font-size: 1.4rem;
   }
+
   .itineraries-grid,
   .loading-grid {
     grid-template-columns: 1fr;
   }
+
   .itin-form-row {
     grid-template-columns: 1fr;
   }
+
   .itineraries-tabs {
     width: 100%;
   }
+
   .itin-tab-btn {
     flex: 1;
     text-align: center;

@@ -5,8 +5,6 @@ import { useToast } from '../components/Toast';
 import { useGeolocation } from '../hooks/useGeolocation';
 import { nftService } from '../services/nftService';
 import { pointService } from '../services/pointService';
-import Logo from '../components/Logo';
-import ThemeToggle from '../components/ThemeToggle';
 import {
   CollectibleLocationResponse,
   CollectNftResponse,
@@ -16,15 +14,12 @@ import {
 } from '../types';
 import PageBackground from '../components/PageBackground';
 
-// Rarity 색상 및 라벨 매핑
-const rarityConfig: Record<
-  Rarity,
-  { color: string; darkColor: string; label: string; emoji: string }
-> = {
-  COMMON: { color: '#9ca3af', darkColor: '#6b7280', label: '일반', emoji: '⚪' },
-  RARE: { color: '#3b82f6', darkColor: '#60a5fa', label: '레어', emoji: '🔵' },
-  EPIC: { color: '#8b5cf6', darkColor: '#a78bfa', label: '에픽', emoji: '🟣' },
-  LEGENDARY: { color: '#f59e0b', darkColor: '#fbbf24', label: '전설', emoji: '🟡' },
+// Rarity 색상 및 라벨 매핑 (WCAG AA 고대비)
+const rarityConfig: Record<Rarity, { badgeClass: string; label: string; emoji: string }> = {
+  COMMON: { badgeClass: 'bg-slate-700 text-white', label: '일반', emoji: '⚪' },
+  RARE: { badgeClass: 'bg-blue-700 text-white', label: '레어', emoji: '🔵' },
+  EPIC: { badgeClass: 'bg-violet-700 text-white', label: '에픽', emoji: '🟣' },
+  LEGENDARY: { badgeClass: 'bg-amber-700 text-white', label: '전설', emoji: '🟡' },
 };
 
 const categoryLabels: Record<LocationCategory, { label: string; emoji: string }> = {
@@ -180,9 +175,15 @@ const NFTMap: React.FC = () => {
   // 로딩 상태
   if (geoLoading) {
     return (
-      <div className="min-h-screen bg-[#fafafa] dark:bg-[#0a0a0b] flex flex-col items-center justify-center">
-        <div className="w-16 h-16 border-4 border-violet-500 border-t-transparent rounded-full animate-spin mb-4" />
-        <p className="text-gray-600 dark:text-gray-400">위치 정보를 가져오는 중...</p>
+      <div
+        className="min-h-[calc(100vh-68px)] bg-[#fafafa] dark:bg-[#0a0a0b] flex flex-col items-center justify-center"
+        role="status"
+      >
+        <div
+          className="w-16 h-16 border-4 border-violet-600 border-t-transparent rounded-full animate-spin mb-4"
+          aria-hidden="true"
+        />
+        <p className="text-gray-700 dark:text-gray-200 font-medium">위치 정보를 가져오는 중...</p>
       </div>
     );
   }
@@ -190,60 +191,72 @@ const NFTMap: React.FC = () => {
   // 위치 오류 상태
   if (geoError) {
     return (
-      <div className="min-h-screen bg-[#fafafa] dark:bg-[#0a0a0b] flex flex-col items-center justify-center px-4">
-        <span className="text-6xl mb-4">📍</span>
-        <h2 className="text-xl font-bold text-gray-800 dark:text-white mb-2">위치 정보 필요</h2>
-        <p className="text-gray-500 dark:text-gray-400 text-center mb-6">{geoError}</p>
+      <div
+        className="min-h-[calc(100vh-68px)] bg-[#fafafa] dark:bg-[#0a0a0b] flex flex-col items-center justify-center px-4"
+        role="alert"
+      >
+        <span className="text-6xl mb-4" aria-hidden="true">
+          📍
+        </span>
+        <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-2">위치 정보 필요</h2>
+        <p className="text-gray-600 dark:text-gray-300 text-center mb-6">{geoError}</p>
         <button
+          type="button"
           onClick={refresh}
-          className="px-6 py-3 bg-gradient-to-r from-violet-600 to-pink-600 text-white font-semibold rounded-xl flex items-center gap-2"
+          className="min-h-[44px] px-6 py-3 bg-gradient-to-r from-violet-600 to-pink-600 text-white font-semibold rounded-xl flex items-center gap-2 hover:opacity-90 transition-opacity"
         >
-          🔄 다시 시도
+          <span aria-hidden="true">🔄</span> 다시 시도
         </button>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-[#fafafa] dark:bg-[#0a0a0b] relative overflow-hidden pb-20">
+    <div className="min-h-[calc(100vh-68px)] bg-[#fafafa] dark:bg-[#0a0a0b] relative overflow-hidden pb-24">
       <PageBackground />
 
-      {/* Navigation */}
-      <motion.nav
-        initial={{ y: -20, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        className="sticky top-0 z-50 bg-white/70 dark:bg-gray-900/70 backdrop-blur-xl border-b border-gray-200/50 dark:border-gray-700/50"
-      >
-        <div className="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between">
-          <Logo size="sm" onClick={() => navigate('/')} />
-          <h1 className="text-lg font-bold text-gray-800 dark:text-white">NFT 수집</h1>
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => navigate('/nft/collection')}
-              className="p-2 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
-            >
-              <span className="text-xl">🖼️</span>
-            </button>
-            <ThemeToggle />
+      <div className="max-w-4xl mx-auto px-4 py-6 relative z-10 space-y-6">
+        {/* 페이지 헤더 */}
+        <motion.header
+          initial={{ y: -12, opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          className="flex items-center justify-between gap-3"
+        >
+          <div>
+            <h1 className="text-2xl font-bold text-gray-900 dark:text-white">NFT 수집</h1>
+            <p className="text-sm text-gray-600 dark:text-gray-300">
+              주변 명소를 방문해 한정 NFT와 포인트를 획득하세요
+            </p>
           </div>
-        </div>
-      </motion.nav>
+          <button
+            type="button"
+            onClick={() => navigate('/nft/collection')}
+            aria-label="내 NFT 컬렉션 보기"
+            className="min-h-[44px] px-4 py-2 rounded-xl bg-white/90 dark:bg-gray-900/90 border border-gray-200 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-800 text-sm font-semibold text-gray-800 dark:text-gray-100 flex items-center gap-2 transition-colors"
+          >
+            <span className="text-lg" aria-hidden="true">
+              🖼️
+            </span>
+            <span>내 컬렉션</span>
+          </button>
+        </motion.header>
 
-      <main className="max-w-4xl mx-auto px-4 py-6 relative z-10 space-y-6">
         {/* 포인트 배너 */}
         {pointBalance && (
           <motion.div
             {...fadeInUp}
-            className="bg-gradient-to-r from-yellow-500 to-orange-500 rounded-2xl p-4 text-white shadow-lg flex items-center gap-3"
+            className="bg-gradient-to-r from-amber-700 to-orange-700 rounded-2xl p-4 text-white shadow-lg flex items-center gap-3"
           >
-            <span className="text-3xl">💰</span>
+            <span className="text-3xl" aria-hidden="true">
+              💰
+            </span>
             <div>
               <span className="text-2xl font-bold">
                 {pointBalance.totalPoints.toLocaleString()}
               </span>
-              <span className="text-sm ml-1 opacity-80">P</span>
+              <span className="text-sm ml-1 text-white/95 font-medium">P</span>
             </div>
-            <span className="ml-auto text-sm opacity-80">보유 포인트</span>
+            <span className="ml-auto text-sm text-white/95 font-medium">보유 포인트</span>
           </motion.div>
         )}
 
@@ -251,36 +264,47 @@ const NFTMap: React.FC = () => {
         <motion.div
           {...fadeInUp}
           transition={{ delay: 0.1 }}
-          className="bg-white/80 dark:bg-gray-900/80 backdrop-blur-xl rounded-2xl p-4 border border-gray-200/50 dark:border-gray-700/50 flex items-center gap-4"
+          className="bg-white/90 dark:bg-gray-900/90 backdrop-blur-xl rounded-2xl p-4 border border-gray-200/80 dark:border-gray-700/80 flex items-center gap-4"
         >
-          <div className="w-12 h-12 rounded-full bg-green-100 dark:bg-green-900/30 flex items-center justify-center text-2xl">
+          <div
+            className="w-12 h-12 rounded-full bg-emerald-100 dark:bg-emerald-900/40 flex items-center justify-center text-2xl"
+            aria-hidden="true"
+          >
             📍
           </div>
           <div className="flex-1">
-            <p className="text-sm text-gray-500 dark:text-gray-400">현재 위치</p>
-            <p className="font-mono text-gray-800 dark:text-white">
+            <p className="text-sm font-medium text-gray-600 dark:text-gray-300">현재 위치</p>
+            <p className="font-mono font-medium text-gray-900 dark:text-white">
               {latitude?.toFixed(5)}, {longitude?.toFixed(5)}
             </p>
-            <p className="text-xs text-gray-400 dark:text-gray-500">
+            <p className="text-xs text-gray-600 dark:text-gray-300">
               정확도: {accuracy ? `${Math.round(accuracy)}m` : '측정 중'}
             </p>
           </div>
           <button
+            type="button"
             onClick={refresh}
-            className="p-3 rounded-xl bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors"
+            aria-label="현재 위치 새로고침"
+            className="min-w-[44px] min-h-[44px] p-3 rounded-xl bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-gray-100 hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors flex items-center justify-center"
           >
-            🔄
+            <span aria-hidden="true">🔄</span>
           </button>
         </motion.div>
 
         {/* 검색 옵션 */}
         <motion.div {...fadeInUp} transition={{ delay: 0.15 }} className="flex gap-3">
           <div className="flex-1">
-            <label className="block text-xs text-gray-500 dark:text-gray-400 mb-1">검색 반경</label>
+            <label
+              htmlFor="nft-search-radius"
+              className="block text-xs font-semibold text-gray-700 dark:text-gray-200 mb-1.5"
+            >
+              검색 반경
+            </label>
             <select
+              id="nft-search-radius"
               value={searchRadius}
               onChange={e => setSearchRadius(Number(e.target.value))}
-              className="w-full bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl px-4 py-3 text-gray-800 dark:text-white outline-none focus:ring-2 focus:ring-violet-500/50"
+              className="w-full min-h-[44px] bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-xl px-4 py-3 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-violet-600/50"
             >
               <option value={1}>1km</option>
               <option value={3}>3km</option>
@@ -290,11 +314,17 @@ const NFTMap: React.FC = () => {
             </select>
           </div>
           <div className="flex-1">
-            <label className="block text-xs text-gray-500 dark:text-gray-400 mb-1">카테고리</label>
+            <label
+              htmlFor="nft-category-filter"
+              className="block text-xs font-semibold text-gray-700 dark:text-gray-200 mb-1.5"
+            >
+              카테고리
+            </label>
             <select
+              id="nft-category-filter"
               value={selectedCategory}
               onChange={e => setSelectedCategory(e.target.value as LocationCategory | 'ALL')}
-              className="w-full bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl px-4 py-3 text-gray-800 dark:text-white outline-none focus:ring-2 focus:ring-violet-500/50"
+              className="w-full min-h-[44px] bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-xl px-4 py-3 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-violet-600/50"
             >
               <option value="ALL">전체</option>
               {Object.entries(categoryLabels).map(([key, { label, emoji }]) => (
@@ -312,25 +342,30 @@ const NFTMap: React.FC = () => {
           transition={{ delay: 0.2 }}
           className="flex items-center justify-between"
         >
-          <h2 className="text-lg font-semibold text-gray-800 dark:text-white">주변 수집 장소</h2>
-          <span className="px-3 py-1 bg-violet-100 dark:bg-violet-900/30 text-violet-600 dark:text-violet-400 rounded-full text-sm font-medium">
+          <h2 className="text-lg font-semibold text-gray-900 dark:text-white">주변 수집 장소</h2>
+          <span className="px-3 py-1 bg-violet-100 dark:bg-violet-900/40 text-violet-800 dark:text-violet-200 rounded-full text-sm font-semibold">
             {filteredLocations.length}개
           </span>
         </motion.div>
 
         {/* 장소 목록 */}
         {isLoading ? (
-          <div className="flex flex-col items-center justify-center py-16">
-            <div className="w-12 h-12 border-4 border-violet-500 border-t-transparent rounded-full animate-spin mb-4" />
-            <p className="text-gray-500 dark:text-gray-400">장소를 검색하는 중...</p>
+          <div className="flex flex-col items-center justify-center py-16" role="status">
+            <div
+              className="w-12 h-12 border-4 border-violet-600 border-t-transparent rounded-full animate-spin mb-4"
+              aria-hidden="true"
+            />
+            <p className="text-gray-600 dark:text-gray-300 font-medium">장소를 검색하는 중...</p>
           </div>
         ) : filteredLocations.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-16 text-center">
-            <span className="text-6xl mb-4">📍</span>
-            <h3 className="text-xl font-semibold text-gray-800 dark:text-white mb-2">
+            <span className="text-6xl mb-4" aria-hidden="true">
+              📍
+            </span>
+            <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">
               주변에 수집 가능한 장소가 없습니다
             </h3>
-            <p className="text-gray-500 dark:text-gray-400">
+            <p className="text-gray-600 dark:text-gray-300">
               검색 반경을 넓히거나 다른 지역으로 이동해보세요
             </p>
           </div>
@@ -345,9 +380,9 @@ const NFTMap: React.FC = () => {
               <motion.article
                 key={location.id}
                 variants={fadeInUp}
-                className={`bg-white/80 dark:bg-gray-900/80 backdrop-blur-xl rounded-2xl border border-gray-200/50 dark:border-gray-700/50 overflow-hidden ${
-                  location.isCollected ? 'opacity-60' : ''
-                } ${canCollect(location) ? 'ring-2 ring-green-500/50' : ''}`}
+                className={`bg-white/90 dark:bg-gray-900/90 backdrop-blur-xl rounded-2xl border border-gray-200/80 dark:border-gray-700/80 overflow-hidden ${
+                  location.isCollected ? 'opacity-75' : ''
+                } ${canCollect(location) ? 'ring-2 ring-emerald-600/60' : ''}`}
               >
                 <div className="flex">
                   {/* 이미지 */}
@@ -359,18 +394,20 @@ const NFTMap: React.FC = () => {
                         className="w-full h-full object-cover"
                       />
                     ) : (
-                      <div className="w-full h-full bg-gradient-to-br from-violet-400 to-pink-400 flex items-center justify-center text-4xl">
+                      <div
+                        className="w-full h-full bg-gradient-to-br from-violet-600 to-pink-600 flex items-center justify-center text-4xl"
+                        aria-hidden="true"
+                      >
                         📍
                       </div>
                     )}
                     <span
-                      className="absolute top-2 left-2 px-2 py-1 rounded-lg text-xs font-bold text-white"
-                      style={{ backgroundColor: rarityConfig[location.rarity].color }}
+                      className={`absolute top-2 left-2 px-2 py-1 rounded-lg text-xs font-bold shadow-sm ${rarityConfig[location.rarity].badgeClass}`}
                     >
                       {rarityConfig[location.rarity].emoji} {rarityConfig[location.rarity].label}
                     </span>
                     {location.isCollected && (
-                      <span className="absolute top-2 right-2 px-2 py-1 bg-green-500 rounded-lg text-xs font-bold text-white">
+                      <span className="absolute top-2 right-2 px-2 py-1 bg-emerald-700 rounded-lg text-xs font-bold text-white shadow-sm">
                         ✓ 수집완료
                       </span>
                     )}
@@ -378,36 +415,38 @@ const NFTMap: React.FC = () => {
 
                   {/* 콘텐츠 */}
                   <div className="flex-1 p-4 flex flex-col">
-                    <div className="flex items-start justify-between mb-2">
-                      <h3 className="font-semibold text-gray-800 dark:text-white">
+                    <div className="flex items-start justify-between gap-2 mb-2">
+                      <h3 className="font-semibold text-gray-900 dark:text-white">
                         {location.name}
                       </h3>
-                      <span className="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded-lg text-xs text-gray-600 dark:text-gray-400">
+                      <span className="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded-lg text-xs font-medium text-gray-700 dark:text-gray-200 whitespace-nowrap">
                         {categoryLabels[location.category]?.emoji}{' '}
                         {categoryLabels[location.category]?.label}
                       </span>
                     </div>
 
                     {location.description && (
-                      <p className="text-sm text-gray-500 dark:text-gray-400 line-clamp-2 mb-2">
+                      <p className="text-sm text-gray-600 dark:text-gray-300 line-clamp-2 mb-2">
                         {location.description}
                       </p>
                     )}
 
                     <div className="flex items-center gap-4 text-sm mt-auto">
-                      <span className="flex items-center gap-1 text-gray-500 dark:text-gray-400">
+                      <span className="flex items-center gap-1 text-gray-600 dark:text-gray-300">
                         📍 {formatDistance(location.distance)}
                         {canCollect(location) && (
-                          <span className="text-green-500 font-medium">(수집 가능)</span>
+                          <span className="text-emerald-700 dark:text-emerald-300 font-semibold">
+                            (수집 가능)
+                          </span>
                         )}
                       </span>
-                      <span className="flex items-center gap-1 text-yellow-600 dark:text-yellow-400">
+                      <span className="flex items-center gap-1 font-semibold text-amber-700 dark:text-amber-300">
                         ⭐ {location.pointReward}P
                       </span>
                     </div>
 
                     {location.isSeasonalEvent && (
-                      <div className="mt-2 px-2 py-1 bg-pink-100 dark:bg-pink-900/30 rounded-lg text-xs text-pink-600 dark:text-pink-400 inline-flex items-center gap-1 w-fit">
+                      <div className="mt-2 px-2.5 py-1 bg-pink-100 dark:bg-pink-900/40 rounded-lg text-xs font-semibold text-pink-800 dark:text-pink-200 inline-flex items-center gap-1 w-fit">
                         ✨ 시즌 이벤트
                         {location.eventEndAt && (
                           <span> (~{new Date(location.eventEndAt).toLocaleDateString()})</span>
@@ -421,20 +460,25 @@ const NFTMap: React.FC = () => {
                 <div className="px-4 pb-4">
                   {location.isCollected ? (
                     <button
+                      type="button"
                       disabled
-                      className="w-full py-3 bg-gray-100 dark:bg-gray-800 text-gray-400 dark:text-gray-500 font-medium rounded-xl"
+                      className="w-full min-h-[44px] py-3 bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300 font-medium rounded-xl cursor-not-allowed"
                     >
                       ✓ 수집 완료
                     </button>
                   ) : canCollect(location) ? (
                     <button
+                      type="button"
                       onClick={() => handleCollect(location)}
                       disabled={isCollecting === location.id}
-                      className="w-full py-3 bg-gradient-to-r from-violet-600 to-pink-600 text-white font-semibold rounded-xl hover:opacity-90 transition-opacity disabled:opacity-50 flex items-center justify-center gap-2"
+                      className="w-full min-h-[44px] py-3 bg-gradient-to-r from-violet-600 to-pink-600 text-white font-semibold rounded-xl hover:opacity-90 transition-opacity disabled:opacity-50 flex items-center justify-center gap-2"
                     >
                       {isCollecting === location.id ? (
                         <>
-                          <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                          <div
+                            className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"
+                            aria-hidden="true"
+                          />
                           수집 중...
                         </>
                       ) : (
@@ -443,8 +487,9 @@ const NFTMap: React.FC = () => {
                     </button>
                   ) : (
                     <button
+                      type="button"
                       disabled
-                      className="w-full py-3 bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400 font-medium rounded-xl flex items-center justify-center gap-2"
+                      className="w-full min-h-[44px] py-3 bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300 font-medium rounded-xl flex items-center justify-center gap-2 cursor-not-allowed"
                     >
                       📍 {location.collectRadius}m 이내로 이동
                     </button>
@@ -454,34 +499,52 @@ const NFTMap: React.FC = () => {
             ))}
           </motion.div>
         )}
-      </main>
+      </div>
 
       {/* 하단 네비게이션 */}
-      <nav className="fixed bottom-0 left-0 right-0 bg-white/90 dark:bg-gray-900/90 backdrop-blur-xl border-t border-gray-200/50 dark:border-gray-700/50 z-50">
+      <nav
+        aria-label="NFT 빠른 이동"
+        className="fixed bottom-0 left-0 right-0 bg-white/95 dark:bg-gray-900/95 backdrop-blur-xl border-t border-gray-200 dark:border-gray-700 z-40"
+      >
         <div className="max-w-4xl mx-auto flex">
-          <button className="flex-1 py-4 flex flex-col items-center gap-1 text-violet-600 dark:text-violet-400">
-            <span className="text-xl">📍</span>
-            <span className="text-xs font-medium">수집</span>
+          <button
+            type="button"
+            aria-current="page"
+            className="flex-1 min-h-[56px] py-3 flex flex-col items-center justify-center gap-1 text-violet-700 dark:text-violet-300 font-semibold"
+          >
+            <span className="text-xl" aria-hidden="true">
+              📍
+            </span>
+            <span className="text-xs">수집</span>
           </button>
           <button
+            type="button"
             onClick={() => navigate('/nft/collection')}
-            className="flex-1 py-4 flex flex-col items-center gap-1 text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300"
+            className="flex-1 min-h-[56px] py-3 flex flex-col items-center justify-center gap-1 text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white transition-colors"
           >
-            <span className="text-xl">🖼️</span>
+            <span className="text-xl" aria-hidden="true">
+              🖼️
+            </span>
             <span className="text-xs font-medium">컬렉션</span>
           </button>
           <button
+            type="button"
             onClick={() => navigate('/points')}
-            className="flex-1 py-4 flex flex-col items-center gap-1 text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300"
+            className="flex-1 min-h-[56px] py-3 flex flex-col items-center justify-center gap-1 text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white transition-colors"
           >
-            <span className="text-xl">💰</span>
+            <span className="text-xl" aria-hidden="true">
+              💰
+            </span>
             <span className="text-xs font-medium">포인트</span>
           </button>
           <button
+            type="button"
             onClick={() => navigate('/leaderboard')}
-            className="flex-1 py-4 flex flex-col items-center gap-1 text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300"
+            className="flex-1 min-h-[56px] py-3 flex flex-col items-center justify-center gap-1 text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white transition-colors"
           >
-            <span className="text-xl">🏆</span>
+            <span className="text-xl" aria-hidden="true">
+              🏆
+            </span>
             <span className="text-xs font-medium">랭킹</span>
           </button>
         </div>

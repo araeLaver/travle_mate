@@ -1,26 +1,32 @@
 /**
  * Collection Screen for TravelMate Mobile
- * Displays user's NFT collection
+ * Responsive 2-column NFT grid with rarity filter chips, high-contrast badges,
+ * theme support, and unified loading/empty/error states
  */
 
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { useEffect, useState, useCallback, useMemo } from 'react';
 import {
   View,
   Text,
   StyleSheet,
   FlatList,
+  ScrollView,
   TouchableOpacity,
   RefreshControl,
   Image,
   ActivityIndicator,
-  Dimensions,
+  useWindowDimensions,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { CompositeNavigationProp } from '@react-navigation/native';
 import { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
 import { RootStackParamList, MainTabParamList } from '../navigation/AppNavigator';
 import { nftService, NftCollection } from '../services/nftService';
-import { ListSkeleton } from '../components/SkeletonLoader';
+import { useTheme } from '../contexts/ThemeContext';
+import { getRarityStyle } from '../theme';
+import { Badge, BadgeTone, StateView } from '../components/ui';
+import { GridCardSkeleton } from '../components/SkeletonLoader';
 
 type CollectionScreenNavigationProp = CompositeNavigationProp<
   BottomTabNavigationProp<MainTabParamList, 'Collection'>,
@@ -31,19 +37,39 @@ interface Props {
   navigation: CollectionScreenNavigationProp;
 }
 
-const { width } = Dimensions.get('window');
-const CARD_WIDTH = (width - 48 - 12) / 2;
+type RarityFilter = 'ALL' | 'COMMON' | 'UNCOMMON' | 'RARE' | 'EPIC' | 'LEGENDARY';
+
+const RARITY_FILTERS: { key: RarityFilter; label: string }[] = [
+  { key: 'ALL', label: '전체' },
+  { key: 'COMMON', label: '일반' },
+  { key: 'UNCOMMON', label: '고급' },
+  { key: 'RARE', label: '희귀' },
+  { key: 'EPIC', label: '영웅' },
+  { key: 'LEGENDARY', label: '전설' },
+];
 
 const CollectionScreen: React.FC<Props> = ({ navigation }) => {
+  const { theme, isDark } = useTheme();
+  const { colors, radii, shadows } = theme;
+  const insets = useSafeAreaInsets();
+  const { width } = useWindowDimensions();
+
   const [collections, setCollections] = useState<NftCollection[]>([]);
+  const [selectedRarity, setSelectedRarity] = useState<RarityFilter>('ALL');
   const [isLoading, setIsLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [page, setPage] = useState(0);
   const [totalPages, setTotalPages] = useState(0);
   const [totalElements, setTotalElements] = useState(0);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
 
+  const horizontalPadding = 20;
+  const columnGap = 12;
+  const cardWidth = Math.max(Math.floor((width - horizontalPadding * 2 - columnGap) / 2), 132);
+
   const fetchCollections = useCallback(async (pageNum: number = 0, isRefresh: boolean = false) => {
+    setError(null);
     try {
       const response = await nftService.getMyCollection(pageNum, 20);
 
@@ -56,8 +82,10 @@ const CollectionScreen: React.FC<Props> = ({ navigation }) => {
       setTotalPages(response.totalPages);
       setTotalElements(response.totalElements);
       setPage(pageNum);
-    } catch (error) {
-      console.log('Failed to fetch collections:', error);
+    } catch (err: any) {
+      if (pageNum === 0) {
+        setError(err?.message || '컬렉션 정보를 불러오지 못했습니다. 잠시 후 다시 시도해주세요.');
+      }
     } finally {
       setIsLoading(false);
       setRefreshing(false);
@@ -85,136 +113,297 @@ const CollectionScreen: React.FC<Props> = ({ navigation }) => {
     navigation.navigate('LocationDetail', { locationId: collection.locationId });
   };
 
+  const rarityCounts = useMemo(() => {
+    const counts: Record<RarityFilter, number> = {
+      ALL: totalElements || collections.length,
+      COMMON: 0,
+      UNCOMMON: 0,
+      RARE: 0,
+      EPIC: 0,
+      LEGENDARY: 0,
+    };
+    for (const item of collections) {
+      const key = item.rarity?.toUpperCase() as RarityFilter;
+      if (key in counts) {
+        counts[key] += 1;
+      }
+    }
+    return counts;
+  }, [collections, totalElements]);
+
+  const filteredCollections = useMemo(() => {
+    if (selectedRarity === 'ALL') return collections;
+    return collections.filter((item) => item.rarity?.toUpperCase() === selectedRarity);
+  }, [collections, selectedRarity]);
+
+  const getMintStatusTone = (status: string): BadgeTone => {
+    const toneMap: Record<string, BadgeTone> = {
+      NOT_MINTED: 'neutral',
+      MINTING: 'warning',
+      MINTED: 'success',
+      FAILED: 'error',
+    };
+    return toneMap[status] || 'neutral';
+  };
+
   const renderItem = ({ item }: { item: NftCollection }) => {
-    const rarityColor = nftService.getRarityColor(item.rarity);
-    const mintStatusColor = getMintStatusColor(item.mintStatus);
+    const rarityStyle = getRarityStyle(item.rarity, isDark);
+    const collectedDate = new Date(item.collectedAt).toLocaleDateString('ko-KR');
 
     return (
       <TouchableOpacity
-        style={styles.card}
+        activeOpacity={0.82}
+        accessibilityRole="button"
+        accessibilityLabel={`${item.locationName}, ${nftService.getRarityLabel(item.rarity)}, ${nftService.getMintStatusLabel(item.mintStatus)}, 수집일 ${collectedDate}`}
+        style={[
+          styles.card,
+          {
+            width: cardWidth,
+            backgroundColor: colors.surface,
+            borderColor: colors.border,
+            borderRadius: radii.lg,
+          },
+          !isDark && shadows.sm,
+        ]}
         onPress={() => handleItemPress(item)}
       >
-        {item.imageUrl ? (
-          <Image source={{ uri: item.imageUrl }} style={styles.cardImage} />
-        ) : (
-          <View style={[styles.cardImage, styles.cardImagePlaceholder]}>
-            <Text style={styles.placeholderText}>{item.locationName[0]}</Text>
+        <View style={styles.cardImageWrap}>
+          {item.imageUrl ? (
+            <Image
+              source={{ uri: item.imageUrl }}
+              style={[styles.cardImage, { height: Math.round(cardWidth * 0.9) }]}
+            />
+          ) : (
+            <View
+              style={[
+                styles.cardImage,
+                styles.cardImagePlaceholder,
+                {
+                  height: Math.round(cardWidth * 0.9),
+                  backgroundColor: colors.surfaceMuted,
+                },
+              ]}
+            >
+              <Text style={[styles.placeholderText, { color: colors.textMuted }]}>
+                {item.locationName[0]}
+              </Text>
+            </View>
+          )}
+          <View style={styles.rarityOverlay}>
+            <Badge
+              label={nftService.getRarityLabel(item.rarity)}
+              backgroundColor={rarityStyle.bg}
+              textColor={rarityStyle.text}
+              size="sm"
+            />
           </View>
-        )}
+        </View>
 
         <View style={styles.cardContent}>
-          <Text style={styles.cardTitle} numberOfLines={1}>
+          <Text
+            style={[styles.cardTitle, { color: colors.textPrimary }]}
+            numberOfLines={1}
+          >
             {item.locationName}
           </Text>
 
           <View style={styles.badgeRow}>
-            <View style={[styles.badge, { backgroundColor: rarityColor }]}>
-              <Text style={styles.badgeText}>
-                {nftService.getRarityLabel(item.rarity)}
-              </Text>
-            </View>
-            <View style={[styles.badge, { backgroundColor: mintStatusColor }]}>
-              <Text style={styles.badgeText}>
-                {nftService.getMintStatusLabel(item.mintStatus)}
-              </Text>
-            </View>
+            <Badge
+              label={nftService.getMintStatusLabel(item.mintStatus)}
+              tone={getMintStatusTone(item.mintStatus)}
+              size="sm"
+            />
           </View>
 
-          <Text style={styles.dateText}>
-            {new Date(item.collectedAt).toLocaleDateString('ko-KR')}
+          <Text style={[styles.dateText, { color: colors.textMuted }]}>
+            {collectedDate}
           </Text>
         </View>
       </TouchableOpacity>
     );
   };
 
-  const getMintStatusColor = (status: string): string => {
-    const colors: Record<string, string> = {
-      NOT_MINTED: '#6B7280',
-      MINTING: '#F59E0B',
-      MINTED: '#10B981',
-      FAILED: '#EF4444',
-    };
-    return colors[status] || '#6B7280';
-  };
-
   const renderHeader = () => (
-    <View style={styles.header}>
-      <Text style={styles.headerTitle}>내 컬렉션</Text>
-      <Text style={styles.headerSubtitle}>
-        총 {totalElements}개의 NFT를 수집했어요
+    <View style={[styles.header, { paddingTop: insets.top + 16 }]}>
+      <Text style={[styles.headerTitle, { color: colors.textPrimary }]}>내 컬렉션</Text>
+      <Text style={[styles.headerSubtitle, { color: colors.textSecondary }]}>
+        총 {totalElements.toLocaleString()}개의 여행 NFT를 수집했어요
       </Text>
 
-      {/* Stats */}
-      <View style={styles.statsContainer}>
-        {['COMMON', 'UNCOMMON', 'RARE', 'EPIC', 'LEGENDARY'].map((rarity) => {
-          const count = collections.filter((c) => c.rarity === rarity).length;
+      {/* Rarity Filter Chips */}
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={styles.filterRow}
+        style={styles.filterScroll}
+      >
+        {RARITY_FILTERS.map((filter) => {
+          const isSelected = selectedRarity === filter.key;
+          const count = rarityCounts[filter.key];
+          const rarityStyle =
+            filter.key !== 'ALL' ? getRarityStyle(filter.key, isDark) : null;
+
           return (
-            <View key={rarity} style={styles.statItem}>
-              <View
+            <TouchableOpacity
+              key={filter.key}
+              accessibilityRole="button"
+              accessibilityState={{ selected: isSelected }}
+              accessibilityLabel={`${filter.label} 필터, ${count}개`}
+              activeOpacity={0.78}
+              onPress={() => setSelectedRarity(filter.key)}
+              style={[
+                styles.filterChip,
+                {
+                  backgroundColor: isSelected
+                    ? rarityStyle
+                      ? rarityStyle.bg
+                      : colors.primary
+                    : colors.surface,
+                  borderColor: isSelected
+                    ? rarityStyle
+                      ? rarityStyle.bg
+                      : colors.primary
+                    : colors.borderStrong,
+                  borderRadius: radii.full,
+                },
+              ]}
+            >
+              {rarityStyle && !isSelected ? (
+                <View style={[styles.filterDot, { backgroundColor: rarityStyle.dot }]} />
+              ) : null}
+              <Text
                 style={[
-                  styles.statDot,
-                  { backgroundColor: nftService.getRarityColor(rarity) },
+                  styles.filterChipText,
+                  {
+                    color: isSelected ? colors.onPrimary : colors.textPrimary,
+                  },
                 ]}
-              />
-              <Text style={styles.statCount}>{count}</Text>
-            </View>
+              >
+                {filter.label}
+              </Text>
+              <Text
+                style={[
+                  styles.filterChipCount,
+                  {
+                    color: isSelected ? colors.onPrimaryMuted : colors.textMuted,
+                  },
+                ]}
+              >
+                {count}
+              </Text>
+            </TouchableOpacity>
           );
         })}
-      </View>
+      </ScrollView>
     </View>
   );
 
-  const renderEmpty = () => (
-    <View style={styles.emptyContainer}>
-      <Text style={styles.emptyEmoji}>🗺️</Text>
-      <Text style={styles.emptyTitle}>아직 수집한 NFT가 없어요</Text>
-      <Text style={styles.emptySubtitle}>
-        지도에서 주변 장소를 찾아{'\n'}NFT를 수집해보세요!
-      </Text>
-      <TouchableOpacity
-        style={styles.emptyButton}
-        onPress={() => navigation.navigate('Map' as any)}
-      >
-        <Text style={styles.emptyButtonText}>지도로 이동</Text>
-      </TouchableOpacity>
-    </View>
-  );
+  const renderEmpty = () => {
+    if (error) {
+      return (
+        <StateView
+          icon="⚠️"
+          title="컬렉션을 불러오지 못했어요"
+          description={error}
+          actionLabel="다시 시도"
+          onAction={() => {
+            setIsLoading(true);
+            fetchCollections(0, true);
+          }}
+        />
+      );
+    }
+
+    if (collections.length > 0 && selectedRarity !== 'ALL') {
+      const selectedLabel =
+        RARITY_FILTERS.find((f) => f.key === selectedRarity)?.label || selectedRarity;
+      return (
+        <StateView
+          icon="🔎"
+          title={`${selectedLabel} 등급 NFT가 아직 없어요`}
+          description="다른 희귀도 필터를 선택하거나 지도에서 새로운 장소를 수집해보세요."
+          actionLabel="전체 컬렉션 보기"
+          onAction={() => setSelectedRarity('ALL')}
+          secondaryActionLabel="지도에서 장소 찾기"
+          onSecondaryAction={() => navigation.navigate('Map')}
+        />
+      );
+    }
+
+    return (
+      <StateView
+        icon="🗺️"
+        title="아직 수집한 NFT가 없어요"
+        description="지도에서 주변 여행 장소를 찾아 첫 번째 NFT를 수집해보세요!"
+        actionLabel="지도에서 장소 찾기"
+        onAction={() => navigation.navigate('Map')}
+      />
+    );
+  };
 
   const renderFooter = () => {
     if (!isLoadingMore) return null;
     return (
       <View style={styles.footer}>
-        <ActivityIndicator size="small" color="#3B82F6" />
+        <ActivityIndicator size="small" color={colors.primary} />
       </View>
     );
   };
 
   if (isLoading) {
     return (
-      <View style={styles.loadingContainer}>
-        <ListSkeleton count={6} />
+      <View
+        style={[
+          styles.container,
+          {
+            backgroundColor: colors.background,
+            paddingTop: insets.top + 16,
+            paddingHorizontal: horizontalPadding,
+          },
+        ]}
+      >
+        <Text style={[styles.headerTitle, { color: colors.textPrimary }]}>내 컬렉션</Text>
+        <Text style={[styles.headerSubtitle, { color: colors.textSecondary, marginBottom: 20 }]}>
+          컬렉션을 불러오는 중...
+        </Text>
+        <View style={styles.skeletonGrid}>
+          {[0, 1, 2].map((rowIndex) => (
+            <View key={rowIndex} style={styles.skeletonRow}>
+              <GridCardSkeleton />
+              <GridCardSkeleton />
+            </View>
+          ))}
+        </View>
       </View>
     );
   }
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { backgroundColor: colors.background }]}>
       <FlatList
-        data={collections}
+        data={error ? [] : filteredCollections}
         renderItem={renderItem}
         keyExtractor={(item) => item.id.toString()}
         numColumns={2}
         columnWrapperStyle={styles.row}
-        contentContainerStyle={styles.listContent}
+        contentContainerStyle={[
+          styles.listContent,
+          { paddingBottom: Math.max(insets.bottom, 16) + 20 },
+        ]}
         ListHeaderComponent={renderHeader}
         ListEmptyComponent={renderEmpty}
         ListFooterComponent={renderFooter}
         refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={onRefresh}
+            tintColor={colors.primary}
+            colors={[colors.primary]}
+          />
         }
-        onEndReached={loadMore}
+        onEndReached={selectedRarity === 'ALL' ? loadMore : undefined}
         onEndReachedThreshold={0.5}
+        showsVerticalScrollIndicator={false}
       />
     </View>
   );
@@ -223,149 +412,107 @@ const CollectionScreen: React.FC<Props> = ({ navigation }) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F9FAFB',
-  },
-  loadingContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: '#F9FAFB',
-  },
-  loadingText: {
-    marginTop: 16,
-    fontSize: 16,
-    color: '#6B7280',
   },
   listContent: {
-    paddingHorizontal: 24,
-    paddingBottom: 24,
+    paddingHorizontal: 20,
+    flexGrow: 1,
   },
   header: {
-    paddingTop: 60,
-    paddingBottom: 24,
+    paddingBottom: 18,
   },
   headerTitle: {
     fontSize: 28,
-    fontWeight: 'bold',
-    color: '#111827',
+    fontWeight: '800',
+    letterSpacing: -0.4,
   },
   headerSubtitle: {
     fontSize: 14,
-    color: '#6B7280',
-    marginTop: 4,
+    fontWeight: '500',
+    marginTop: 5,
   },
-  statsContainer: {
-    flexDirection: 'row',
+  filterScroll: {
     marginTop: 16,
-    gap: 16,
+    marginHorizontal: -20,
   },
-  statItem: {
+  filterRow: {
+    paddingHorizontal: 20,
+    gap: 8,
+  },
+  filterChip: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    gap: 6,
+    borderWidth: 1,
+    paddingHorizontal: 14,
+    minHeight: 38,
   },
-  statDot: {
-    width: 12,
-    height: 12,
-    borderRadius: 6,
+  filterDot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
   },
-  statCount: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#374151',
+  filterChipText: {
+    fontSize: 13,
+    fontWeight: '700',
+  },
+  filterChipCount: {
+    fontSize: 12,
+    fontWeight: '700',
   },
   row: {
     justifyContent: 'space-between',
     marginBottom: 12,
   },
   card: {
-    width: CARD_WIDTH,
-    backgroundColor: '#fff',
-    borderRadius: 12,
+    borderWidth: 1,
     overflow: 'hidden',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.05,
-    shadowRadius: 8,
-    elevation: 2,
+  },
+  cardImageWrap: {
+    position: 'relative',
   },
   cardImage: {
     width: '100%',
-    height: CARD_WIDTH,
   },
   cardImagePlaceholder: {
-    backgroundColor: '#E5E7EB',
     justifyContent: 'center',
     alignItems: 'center',
   },
   placeholderText: {
     fontSize: 32,
-    color: '#9CA3AF',
+    fontWeight: '700',
+  },
+  rarityOverlay: {
+    position: 'absolute',
+    top: 8,
+    left: 8,
   },
   cardContent: {
     padding: 12,
+    gap: 8,
   },
   cardTitle: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#111827',
-    marginBottom: 8,
+    fontSize: 15,
+    fontWeight: '700',
   },
   badgeRow: {
     flexDirection: 'row',
-    gap: 4,
-    marginBottom: 8,
     flexWrap: 'wrap',
-  },
-  badge: {
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-    borderRadius: 4,
-  },
-  badgeText: {
-    fontSize: 10,
-    color: '#fff',
-    fontWeight: '500',
+    gap: 6,
   },
   dateText: {
-    fontSize: 11,
-    color: '#9CA3AF',
-  },
-  emptyContainer: {
-    alignItems: 'center',
-    paddingVertical: 48,
-  },
-  emptyEmoji: {
-    fontSize: 48,
-    marginBottom: 16,
-  },
-  emptyTitle: {
-    fontSize: 18,
-    fontWeight: '600',
-    color: '#111827',
-    marginBottom: 8,
-  },
-  emptySubtitle: {
-    fontSize: 14,
-    color: '#6B7280',
-    textAlign: 'center',
-    lineHeight: 20,
-    marginBottom: 24,
-  },
-  emptyButton: {
-    backgroundColor: '#3B82F6',
-    paddingHorizontal: 24,
-    paddingVertical: 12,
-    borderRadius: 8,
-  },
-  emptyButtonText: {
-    color: '#fff',
-    fontSize: 14,
-    fontWeight: '600',
+    fontSize: 12,
+    fontWeight: '500',
   },
   footer: {
     paddingVertical: 16,
     alignItems: 'center',
+  },
+  skeletonGrid: {
+    gap: 10,
+  },
+  skeletonRow: {
+    flexDirection: 'row',
+    gap: 8,
   },
 });
 

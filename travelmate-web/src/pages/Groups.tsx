@@ -1,14 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { groupService, TravelGroup } from '../services/groupService';
 import { useToast } from '../components/Toast';
 import { getErrorMessage, logError } from '../utils/errorHandler';
-import Logo from '../components/Logo';
-import ThemeToggle from '../components/ThemeToggle';
 import AdBanner from '../components/ads/AdBanner';
 import SEOHead from '../components/SEOHead';
 import PageBackground from '../components/PageBackground';
+import ShareButton from '../components/ShareButton';
 
 const fadeInUp = {
   initial: { opacity: 0, y: 20 },
@@ -26,10 +25,11 @@ const staggerContainer = {
 
 const Groups: React.FC = () => {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const toast = useToast();
   const [groups, setGroups] = useState<TravelGroup[]>([]);
   const [filteredGroups, setFilteredGroups] = useState<TravelGroup[]>([]);
-  const [searchQuery, setSearchQuery] = useState('');
+  const [searchQuery, setSearchQuery] = useState(() => searchParams.get('q') || '');
   const [selectedTab, setSelectedTab] = useState<'all' | 'my' | 'recommended'>('all');
   const [filters, setFilters] = useState({
     destination: '',
@@ -62,6 +62,13 @@ const Groups: React.FC = () => {
     active: 'bg-blue-500',
     completed: 'bg-gray-500',
   };
+
+  useEffect(() => {
+    const queryParam = searchParams.get('q');
+    if (queryParam !== null) {
+      setSearchQuery(queryParam);
+    }
+  }, [searchParams]);
 
   useEffect(() => {
     loadGroups();
@@ -102,6 +109,7 @@ const Groups: React.FC = () => {
     let filtered = [...groups];
 
     if (searchQuery.trim()) {
+      const normalizedQuery = searchQuery.trim().toLowerCase();
       try {
         filtered = await groupService.searchGroups(searchQuery.trim(), {
           destination: filters.destination || undefined,
@@ -111,6 +119,13 @@ const Groups: React.FC = () => {
         });
       } catch {
         // 에러 발생 시 로컬 필터링 사용
+        filtered = filtered.filter(
+          group =>
+            group.name.toLowerCase().includes(normalizedQuery) ||
+            group.destination.toLowerCase().includes(normalizedQuery) ||
+            group.description.toLowerCase().includes(normalizedQuery) ||
+            group.tags.some(tag => tag.toLowerCase().includes(normalizedQuery))
+        );
       }
     } else {
       if (filters.destination) {
@@ -190,37 +205,28 @@ const Groups: React.FC = () => {
   ] as const;
 
   return (
-    <div className="min-h-screen bg-[#fafafa] dark:bg-[#0a0a0b] relative overflow-hidden">
+    <div className="min-h-[calc(100vh-68px)] bg-[#fafafa] dark:bg-[#0a0a0b] relative overflow-hidden">
       <SEOHead
         title="여행 그룹 - 함께하는 여행"
         description="Fryndo 여행 그룹에서 마음이 맞는 여행 메이트를 찾아보세요. 목적지별, 여행 스타일별 그룹을 검색하고 새로운 여행 동반자와 특별한 추억을 만드세요."
         canonical="https://fryndo.com/groups"
+        ogType="website"
+        ogUrl="https://fryndo.com/groups"
       />
       <PageBackground />
 
-      {/* Navigation */}
-      <nav className="fixed top-0 w-full z-50 px-4 py-3">
-        <div className="max-w-6xl mx-auto bg-white/70 dark:bg-gray-900/70 backdrop-blur-xl rounded-2xl px-6 py-3 border border-gray-200/50 dark:border-gray-800/50 shadow-lg">
-          <div className="flex items-center justify-between">
-            <button onClick={() => navigate('/')} className="flex items-center gap-2">
-              <Logo size="md" />
-              <span className="font-bold text-gray-900 dark:text-white">Fryndo</span>
-            </button>
-            <div className="flex items-center gap-3">
-              <button
-                onClick={() => navigate('/dashboard')}
-                className="px-4 py-2 text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors"
-              >
-                대시보드
-              </button>
-              <ThemeToggle />
-            </div>
-          </div>
-        </div>
-      </nav>
-
       {/* Main Content */}
-      <main className="relative z-10 max-w-6xl mx-auto px-4 pt-24 pb-12">
+      <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 py-8">
+        {/* Top Action Bar */}
+        <div className="flex items-center justify-end mb-4">
+          <button
+            type="button"
+            onClick={() => navigate('/dashboard')}
+            className="px-4 py-2 text-sm font-medium rounded-xl bg-white/80 dark:bg-gray-900/80 border border-gray-200 dark:border-gray-800 text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+          >
+            대시보드
+          </button>
+        </div>
         {/* Header */}
         <motion.header
           className="text-center mb-12"
@@ -248,7 +254,7 @@ const Groups: React.FC = () => {
 
         {/* Tabs */}
         <motion.nav
-          className="flex justify-center gap-2 mb-8"
+          className="flex justify-center flex-wrap gap-2 mb-8"
           {...fadeInUp}
           transition={{ delay: 0.1 }}
           role="tablist"
@@ -258,16 +264,16 @@ const Groups: React.FC = () => {
             <button
               key={tab.id}
               onClick={() => setSelectedTab(tab.id)}
-              className={`px-6 py-3 rounded-xl font-medium transition-all duration-300 flex items-center gap-2 ${
+              className={`min-h-[44px] px-3.5 sm:px-6 py-2.5 sm:py-3 rounded-xl text-sm sm:text-base font-semibold transition-all duration-300 flex items-center gap-1.5 sm:gap-2 ${
                 selectedTab === tab.id
                   ? 'bg-gradient-to-r from-violet-600 to-pink-600 text-white shadow-lg shadow-violet-500/30'
-                  : 'bg-white/80 dark:bg-gray-900/80 text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 border border-gray-200/50 dark:border-gray-800/50'
+                  : 'bg-white/95 dark:bg-gray-900/90 text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 border border-gray-300/80 dark:border-gray-700'
               }`}
               role="tab"
               aria-selected={selectedTab === tab.id}
             >
-              <span>{tab.icon}</span>
-              <span className="hidden sm:inline">{tab.label}</span>
+              <span aria-hidden="true">{tab.icon}</span>
+              <span>{tab.label}</span>
             </button>
           ))}
         </motion.nav>
@@ -433,12 +439,12 @@ const Groups: React.FC = () => {
                   </div>
 
                   {/* Actions */}
-                  <div className="flex gap-3">
+                  <div className="flex flex-wrap items-center gap-2">
                     {isMyGroup(group) ? (
                       <>
                         <button
                           onClick={() => navigate(`/groups/${group.id}`)}
-                          className="flex-1 py-2.5 bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 rounded-xl font-medium border border-gray-200 dark:border-gray-700 hover:bg-gray-200 dark:hover:bg-gray-700 transition-all"
+                          className="flex-1 min-h-[44px] py-2.5 px-3 bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-gray-200 rounded-xl font-medium border border-gray-200 dark:border-gray-700 hover:bg-gray-200 dark:hover:bg-gray-700 transition-all"
                         >
                           그룹 보기
                         </button>
@@ -447,7 +453,7 @@ const Groups: React.FC = () => {
                           <button
                             onClick={() => handleLeaveGroup(group.id)}
                             disabled={actionLoading === `leave-${group.id}`}
-                            className="px-4 py-2.5 bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400 rounded-xl font-medium hover:bg-red-200 dark:hover:bg-red-900/50 transition-all disabled:opacity-50"
+                            className="min-h-[44px] px-4 py-2.5 bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300 rounded-xl font-medium hover:bg-red-200 dark:hover:bg-red-900/50 transition-all disabled:opacity-50"
                           >
                             {actionLoading === `leave-${group.id}` ? '...' : '탈퇴'}
                           </button>
@@ -457,7 +463,7 @@ const Groups: React.FC = () => {
                       <>
                         <button
                           onClick={() => navigate(`/groups/${group.id}`)}
-                          className="flex-1 py-2.5 bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 rounded-xl font-medium border border-gray-200 dark:border-gray-700 hover:bg-gray-200 dark:hover:bg-gray-700 transition-all"
+                          className="flex-1 min-h-[44px] py-2.5 px-3 bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-gray-200 rounded-xl font-medium border border-gray-200 dark:border-gray-700 hover:bg-gray-200 dark:hover:bg-gray-700 transition-all"
                         >
                           상세보기
                         </button>
@@ -465,13 +471,21 @@ const Groups: React.FC = () => {
                           <button
                             onClick={() => handleJoinGroup(group.id)}
                             disabled={actionLoading === `join-${group.id}`}
-                            className="flex-1 py-2.5 bg-gradient-to-r from-violet-600 to-pink-600 text-white rounded-xl font-medium hover:shadow-lg hover:shadow-violet-500/30 transition-all disabled:opacity-50"
+                            className="flex-1 min-h-[44px] py-2.5 px-3 bg-gradient-to-r from-violet-600 to-pink-600 text-white rounded-xl font-medium hover:shadow-lg hover:shadow-violet-500/30 transition-all disabled:opacity-50"
                           >
                             {actionLoading === `join-${group.id}` ? '가입중...' : '가입하기'}
                           </button>
                         )}
                       </>
                     )}
+                    <ShareButton
+                      title={`[Fryndo] ${group.name} 같이 갈 여행 동행 구해요!`}
+                      text={`${group.destination} 여행 그룹 '${group.name}'에 함께해요 (${group.currentMembers}/${group.maxMembers}명)`}
+                      url={`${typeof window !== 'undefined' ? window.location.origin : 'https://fryndo.com'}/groups?q=${encodeURIComponent(group.name)}`}
+                      utmCampaign={`group_${group.id}`}
+                      size="sm"
+                      variant="button"
+                    />
                   </div>
                 </div>
               </motion.article>
@@ -482,7 +496,7 @@ const Groups: React.FC = () => {
         <div className="mt-8">
           <AdBanner adSlot="GROUPS_BOTTOM" adFormat="horizontal" />
         </div>
-      </main>
+      </div>
     </div>
   );
 };

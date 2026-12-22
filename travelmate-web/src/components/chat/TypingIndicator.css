@@ -1,3 +1,5 @@
+/* TypingIndicator - Light & Dark Accessible Design */
+
 .typing-indicator {
   display: flex;
   align-items: center;
@@ -17,8 +19,12 @@
   height: 24px;
   border-radius: 50%;
   overflow: hidden;
-  border: 2px solid #0a0a0f;
+  border: 2px solid #ffffff;
   margin-left: -8px;
+}
+
+.dark .typing-avatar {
+  border-color: #0b1120;
 }
 
 .typing-avatar:last-child {
@@ -34,13 +40,13 @@
 .typing-avatar .avatar-placeholder {
   width: 100%;
   height: 100%;
-  background: linear-gradient(135deg, #8b5cf6, #a855f7);
+  background: linear-gradient(135deg, #4f46e5, #7c3aed);
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 10px;
-  font-weight: 600;
-  color: white;
+  font-weight: 700;
+  color: #ffffff;
 }
 
 /* Typing Content */
@@ -48,10 +54,15 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  background: rgba(255, 255, 255, 0.05);
+  background-color: #f1f5f9;
   padding: 8px 12px;
   border-radius: 16px;
-  border: 1px solid rgba(138, 43, 226, 0.15);
+  border: 1px solid #e2e8f0;
+}
+
+.dark .typing-content {
+  background-color: #1e293b;
+  border-color: rgba(148, 163, 184, 0.24);
 }
 
 /* Typing Dots Animation */
@@ -64,9 +75,13 @@
 .typing-dots .dot {
   width: 6px;
   height: 6px;
-  background: rgba(168, 85, 247, 0.8);
+  background-color: #4f46e5;
   border-radius: 50%;
   animation: typingBounce 1.4s infinite ease-in-out;
+}
+
+.dark .typing-dots .dot {
+  background-color: #a5b4fc;
 }
 
 .typing-dots .dot:nth-child(1) {
@@ -86,7 +101,7 @@
   60%,
   100% {
     transform: translateY(0);
-    opacity: 0.5;
+    opacity: 0.55;
   }
   30% {
     transform: translateY(-4px);
@@ -96,12 +111,17 @@
 
 /* Typing Text */
 .typing-text {
-  font-size: 12px;
-  color: rgba(255, 255, 255, 0.5);
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #334155;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
   max-width: 200px;
+}
+
+.dark .typing-text {
+  color: #cbd5e1;
 }
 
 /* Responsive */
@@ -126,7 +146,7 @@
   }
 
   .typing-text {
-    font-size: 11px;
+    font-size: 11.5px;
     max-width: 150px;
   }
 }

@@ -1,10 +1,40 @@
-import React, { ReactNode } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import React, { ReactNode, useEffect, useState } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import NotificationCenter from '../components/NotificationCenter';
+import ThemeToggle from '../components/ThemeToggle';
 import { authService } from '../services/authService';
 import './Layout.css';
 
 // SVG Icons
+const MenuIcon = () => (
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    <line x1="3" y1="6" x2="21" y2="6" />
+    <line x1="3" y1="12" x2="21" y2="12" />
+    <line x1="3" y1="18" x2="21" y2="18" />
+  </svg>
+);
+
+const CloseIcon = () => (
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    <line x1="18" y1="6" x2="6" y2="18" />
+    <line x1="6" y1="6" x2="18" y2="18" />
+  </svg>
+);
+
 const SearchIcon = () => (
   <svg
     viewBox="0 0 24 24"
@@ -16,6 +46,38 @@ const SearchIcon = () => (
   >
     <circle cx="11" cy="11" r="8" />
     <line x1="21" y1="21" x2="16.65" y2="16.65" />
+  </svg>
+);
+
+const CalendarIcon = () => (
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+    <line x1="16" y1="2" x2="16" y2="6" />
+    <line x1="8" y1="2" x2="8" y2="6" />
+    <line x1="3" y1="10" x2="21" y2="10" />
+  </svg>
+);
+
+const UsersIcon = () => (
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+    <circle cx="9" cy="7" r="4" />
+    <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+    <path d="M16 3.13a4 4 0 0 1 0 7.75" />
   </svg>
 );
 
@@ -171,18 +233,64 @@ const WalletIcon = () => (
   </svg>
 );
 
+const LogoutIcon = () => (
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+    <polyline points="16 17 21 12 16 7" />
+    <line x1="21" y1="12" x2="9" y2="12" />
+  </svg>
+);
+
 interface LayoutProps {
   children: ReactNode;
 }
 
 const Layout: React.FC<LayoutProps> = ({ children }) => {
   const location = useLocation();
+  const navigate = useNavigate();
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+
+  const isAuthenticated = authService.isAuthenticated();
+
+  // 라우트 변경 시 모바일 사이드바 자동 닫기
+  useEffect(() => {
+    setIsSidebarOpen(false);
+  }, [location.pathname]);
+
+  // ESC 키로 모바일 사이드바 닫기
+  useEffect(() => {
+    if (!isSidebarOpen) return;
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setIsSidebarOpen(false);
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isSidebarOpen]);
+
+  const handleLogout = async () => {
+    await authService.logout();
+    setIsSidebarOpen(false);
+    navigate('/login');
+  };
 
   const navItems = [
     { path: '/dashboard', label: '여행 메이트 찾기', icon: <SearchIcon /> },
-    { path: '/itineraries', label: '여행 일정', icon: <MapIcon /> },
+    { path: '/itineraries', label: '여행 일정', icon: <CalendarIcon /> },
     { path: '/chat', label: '채팅', icon: <MessageIcon /> },
-    { path: '/groups', label: '여행 그룹', icon: <MapIcon /> },
+    { path: '/groups', label: '여행 그룹', icon: <UsersIcon /> },
     { path: '/nft/map', label: 'NFT 지도', icon: <MapIcon /> },
     { path: '/nft/collection', label: '내 NFT', icon: <NftIcon /> },
     { path: '/marketplace', label: 'NFT 마켓', icon: <StoreIcon /> },
@@ -202,14 +310,27 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
       {/* 헤더 */}
       <header className="header" data-testid="navbar">
         <div className="header-content">
-          <Link to="/dashboard" className="logo" aria-label="Fryndo 홈으로 이동">
-            <span className="logo-icon" aria-hidden="true">
-              <GlobeIcon />
-            </span>
-            Fryndo
-          </Link>
+          <div className="header-left">
+            <button
+              type="button"
+              className="menu-toggle"
+              onClick={() => setIsSidebarOpen(prev => !prev)}
+              aria-expanded={isSidebarOpen}
+              aria-controls="main-sidebar"
+              aria-label={isSidebarOpen ? '메뉴 닫기' : '메뉴 열기'}
+            >
+              {isSidebarOpen ? <CloseIcon /> : <MenuIcon />}
+            </button>
+            <Link to="/dashboard" className="logo" aria-label="Fryndo 홈으로 이동">
+              <span className="logo-icon" aria-hidden="true">
+                <GlobeIcon />
+              </span>
+              <span className="logo-text">Fryndo</span>
+            </Link>
+          </div>
           <div className="header-actions">
-            {authService.isAuthenticated() ? (
+            <ThemeToggle />
+            {isAuthenticated ? (
               <div className="user-actions" data-testid="user-menu">
                 <NotificationCenter />
                 <Link to="/settings/notifications" className="settings-link" aria-label="알림 설정">
@@ -221,6 +342,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
                     strokeLinecap="round"
                     strokeLinejoin="round"
                     className="settings-icon"
+                    aria-hidden="true"
                   >
                     <circle cx="12" cy="12" r="3" />
                     <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z" />
@@ -242,8 +364,19 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
       </header>
 
       <div className="layout-body">
+        {/* 모바일 백드롭 오버레이 */}
+        <div
+          className={`sidebar-overlay ${isSidebarOpen ? 'visible' : ''}`}
+          onClick={() => setIsSidebarOpen(false)}
+          aria-hidden="true"
+        />
+
         {/* 사이드바 */}
-        <aside className="sidebar" aria-label="주요 네비게이션">
+        <aside
+          id="main-sidebar"
+          className={`sidebar ${isSidebarOpen ? 'open' : ''}`}
+          aria-label="주요 네비게이션"
+        >
           <nav className="nav" aria-label="메인 메뉴">
             {navItems.map(item => {
               const isActive =
@@ -257,6 +390,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
                   to={item.path}
                   className={`nav-item ${isActive ? 'active' : ''}`}
                   aria-current={isActive ? 'page' : undefined}
+                  onClick={() => setIsSidebarOpen(false)}
                 >
                   <span className="nav-icon" aria-hidden="true">
                     {item.icon}
@@ -268,17 +402,42 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
           </nav>
 
           <div className="sidebar-footer">
-            <div className="guest-notice" role="complementary" aria-label="회원가입 안내">
-              <div className="notice-icon" aria-hidden="true">
-                <InfoIcon />
-              </div>
-              <div className="notice-text">
-                <p>더 많은 기능을 원한다면</p>
-                <Link to="/register" className="register-link">
-                  회원가입하기
+            {isAuthenticated ? (
+              <div className="auth-sidebar-footer">
+                <Link
+                  to="/profile"
+                  className="account-shortcut-link"
+                  onClick={() => setIsSidebarOpen(false)}
+                >
+                  <span className="nav-icon" aria-hidden="true">
+                    <UserIcon />
+                  </span>
+                  <span>내 계정 관리</span>
                 </Link>
+                <button type="button" className="logout-btn" onClick={handleLogout}>
+                  <span className="nav-icon" aria-hidden="true">
+                    <LogoutIcon />
+                  </span>
+                  <span>로그아웃</span>
+                </button>
               </div>
-            </div>
+            ) : (
+              <div className="guest-notice" role="complementary" aria-label="회원가입 안내">
+                <div className="notice-icon" aria-hidden="true">
+                  <InfoIcon />
+                </div>
+                <div className="notice-text">
+                  <p>더 많은 기능을 원한다면</p>
+                  <Link
+                    to="/register"
+                    className="register-link"
+                    onClick={() => setIsSidebarOpen(false)}
+                  >
+                    회원가입하기
+                  </Link>
+                </div>
+              </div>
+            )}
           </div>
         </aside>
 

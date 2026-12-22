@@ -9,11 +9,9 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useToast } from '../components/Toast';
 import { nftService } from '../services/nftService';
 import { achievementService } from '../services/achievementService';
-import { mintingService, getMintStatusLabel, getMintStatusColor } from '../services/mintingService';
+import { mintingService, getMintStatusLabel } from '../services/mintingService';
 import { useWallet } from '../hooks/useWallet';
 import MintingModal from '../components/nft/MintingModal';
-import Logo from '../components/Logo';
-import ThemeToggle from '../components/ThemeToggle';
 import {
   UserNftCollectionResponse,
   CollectionBookResponse,
@@ -23,15 +21,43 @@ import {
 } from '../types';
 import PageBackground from '../components/PageBackground';
 
-// Rarity config
+// Rarity config (WCAG AA 고대비)
 const rarityConfig: Record<
   Rarity,
-  { color: string; darkColor: string; label: string; emoji: string }
+  { badgeClass: string; borderClass: string; label: string; emoji: string }
 > = {
-  COMMON: { color: '#9ca3af', darkColor: '#6b7280', label: '일반', emoji: '⚪' },
-  RARE: { color: '#3b82f6', darkColor: '#60a5fa', label: '레어', emoji: '🔵' },
-  EPIC: { color: '#8b5cf6', darkColor: '#a78bfa', label: '에픽', emoji: '🟣' },
-  LEGENDARY: { color: '#f59e0b', darkColor: '#fbbf24', label: '전설', emoji: '🟡' },
+  COMMON: {
+    badgeClass: 'bg-slate-700 text-white',
+    borderClass: 'border-slate-400 dark:border-slate-500',
+    label: '일반',
+    emoji: '⚪',
+  },
+  RARE: {
+    badgeClass: 'bg-blue-700 text-white',
+    borderClass: 'border-blue-600 dark:border-blue-400',
+    label: '레어',
+    emoji: '🔵',
+  },
+  EPIC: {
+    badgeClass: 'bg-violet-700 text-white',
+    borderClass: 'border-violet-600 dark:border-violet-400',
+    label: '에픽',
+    emoji: '🟣',
+  },
+  LEGENDARY: {
+    badgeClass: 'bg-amber-700 text-white',
+    borderClass: 'border-amber-600 dark:border-amber-400',
+    label: '전설',
+    emoji: '🟡',
+  },
+};
+
+const mintStatusBadgeClass: Record<MintStatus, string> = {
+  PENDING: 'bg-amber-700 text-white',
+  MINTING: 'bg-blue-700 text-white',
+  CONFIRMING: 'bg-blue-700 text-white',
+  MINTED: 'bg-emerald-700 text-white',
+  FAILED: 'bg-red-700 text-white',
 };
 
 type TabType = 'collection' | 'book' | 'achievements';
@@ -173,45 +199,46 @@ const NFTCollection: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#fafafa] dark:bg-[#0a0a0b] relative overflow-hidden">
+    <div className="min-h-[calc(100vh-68px)] bg-[#fafafa] dark:bg-[#0a0a0b] relative overflow-hidden">
       <PageBackground />
 
-      {/* Navigation */}
-      <motion.nav
-        initial={{ y: -20, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        className="sticky top-0 z-50 bg-white/70 dark:bg-gray-900/70 backdrop-blur-xl border-b border-gray-200/50 dark:border-gray-700/50"
-      >
-        <div className="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <button
-              onClick={() => navigate(-1)}
-              className="p-2 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
-            >
-              <span className="text-xl">←</span>
-            </button>
-            <Logo size="sm" />
-          </div>
-          <h1 className="text-lg font-bold text-gray-800 dark:text-white">내 NFT</h1>
-          <ThemeToggle />
+      {/* Page Header */}
+      <div className="bg-white/85 dark:bg-gray-900/85 backdrop-blur-xl border-b border-gray-200/80 dark:border-gray-700/80 relative z-20">
+        <div className="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between gap-3">
+          <button
+            type="button"
+            onClick={() => navigate(-1)}
+            aria-label="뒤로 가기"
+            className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-xl bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 text-sm font-medium text-gray-800 dark:text-gray-100 transition-colors"
+          >
+            <span aria-hidden="true">←</span>
+            <span>뒤로</span>
+          </button>
+          <h1 className="text-xl font-bold text-gray-900 dark:text-white">내 NFT</h1>
+          <div className="w-[72px]" aria-hidden="true" />
         </div>
-      </motion.nav>
 
-      {/* Tabs */}
-      <div className="sticky top-[60px] z-40 bg-white/80 dark:bg-gray-900/80 backdrop-blur-xl border-b border-gray-200/50 dark:border-gray-700/50 shadow-sm">
+        {/* Tabs */}
         <div className="max-w-6xl mx-auto px-4">
-          <div className="flex overflow-x-auto scrollbar-hide">
+          <div
+            role="tablist"
+            aria-label="NFT 컬렉션 탭"
+            className="flex overflow-x-auto scrollbar-hide"
+          >
             {tabs.map(tab => (
               <button
                 key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={activeTab === tab.id}
                 onClick={() => setActiveTab(tab.id)}
-                className={`flex items-center gap-2 px-6 py-4 text-sm font-medium whitespace-nowrap border-b-2 transition-colors ${
+                className={`flex items-center gap-2 min-h-[44px] px-6 py-3.5 text-sm font-semibold whitespace-nowrap border-b-2 transition-colors ${
                   activeTab === tab.id
-                    ? 'text-violet-600 dark:text-violet-400 border-violet-600 dark:border-violet-400'
-                    : 'text-gray-600 dark:text-gray-400 border-transparent hover:text-gray-900 dark:hover:text-gray-200'
+                    ? 'text-violet-700 dark:text-violet-300 border-violet-700 dark:border-violet-400'
+                    : 'text-gray-700 dark:text-gray-300 border-transparent hover:text-gray-900 dark:hover:text-white'
                 }`}
               >
-                <span>{tab.icon}</span>
+                <span aria-hidden="true">{tab.icon}</span>
                 {tab.label}
               </button>
             ))}
@@ -220,19 +247,21 @@ const NFTCollection: React.FC = () => {
       </div>
 
       {/* Content */}
-      <main className="max-w-6xl mx-auto px-4 py-8 relative z-10">
+      <div className="max-w-6xl mx-auto px-4 py-8 relative z-10">
         <AnimatePresence mode="wait">
           {/* Collection Tab */}
           {activeTab === 'collection' && (
-            <motion.div key="collection" {...fadeInUp}>
+            <motion.div key="collection" role="tabpanel" {...fadeInUp}>
               {/* Rarity Filter */}
-              <div className="mb-6 flex flex-wrap gap-2">
+              <div className="mb-6 flex flex-wrap gap-2" role="group" aria-label="희귀도 필터">
                 <button
+                  type="button"
+                  aria-pressed={selectedRarity === 'ALL'}
                   onClick={() => setSelectedRarity('ALL')}
-                  className={`px-4 py-2 rounded-xl text-sm font-medium transition-all ${
+                  className={`min-h-[40px] px-4 py-2 rounded-xl text-sm font-semibold transition-all ${
                     selectedRarity === 'ALL'
                       ? 'bg-gradient-to-r from-violet-600 to-pink-600 text-white shadow-lg'
-                      : 'bg-white/80 dark:bg-gray-800/80 text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-gray-700 hover:border-violet-300 dark:hover:border-violet-600'
+                      : 'bg-white/90 dark:bg-gray-800/90 text-gray-700 dark:text-gray-200 border border-gray-300 dark:border-gray-600 hover:border-violet-400 dark:hover:border-violet-500'
                   }`}
                 >
                   전체
@@ -240,19 +269,16 @@ const NFTCollection: React.FC = () => {
                 {(Object.keys(rarityConfig) as Rarity[]).map(rarity => (
                   <button
                     key={rarity}
+                    type="button"
+                    aria-pressed={selectedRarity === rarity}
                     onClick={() => setSelectedRarity(rarity)}
-                    className={`px-4 py-2 rounded-xl text-sm font-medium transition-all flex items-center gap-2 ${
+                    className={`min-h-[40px] px-4 py-2 rounded-xl text-sm font-semibold transition-all flex items-center gap-2 ${
                       selectedRarity === rarity
-                        ? 'text-white shadow-lg'
-                        : 'bg-white/80 dark:bg-gray-800/80 text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-gray-700 hover:border-violet-300 dark:hover:border-violet-600'
+                        ? `${rarityConfig[rarity].badgeClass} shadow-lg`
+                        : 'bg-white/90 dark:bg-gray-800/90 text-gray-700 dark:text-gray-200 border border-gray-300 dark:border-gray-600 hover:border-violet-400 dark:hover:border-violet-500'
                     }`}
-                    style={
-                      selectedRarity === rarity
-                        ? { backgroundColor: rarityConfig[rarity].color }
-                        : {}
-                    }
                   >
-                    <span>{rarityConfig[rarity].emoji}</span>
+                    <span aria-hidden="true">{rarityConfig[rarity].emoji}</span>
                     {rarityConfig[rarity].label}
                   </button>
                 ))}
@@ -262,18 +288,21 @@ const NFTCollection: React.FC = () => {
               {filteredCollections.length === 0 && !isLoading ? (
                 <motion.div
                   {...fadeInUp}
-                  className="bg-white/80 dark:bg-gray-900/80 backdrop-blur-xl rounded-2xl p-12 border border-gray-200/50 dark:border-gray-700/50 text-center"
+                  className="bg-white/90 dark:bg-gray-900/90 backdrop-blur-xl rounded-2xl p-12 border border-gray-200/80 dark:border-gray-700/80 text-center"
                 >
-                  <span className="text-6xl mb-4 block">🎨</span>
-                  <h3 className="text-xl font-bold text-gray-800 dark:text-white mb-2">
+                  <span className="text-6xl mb-4 block" aria-hidden="true">
+                    🎨
+                  </span>
+                  <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-2">
                     수집한 NFT가 없습니다
                   </h3>
-                  <p className="text-gray-500 dark:text-gray-400 mb-6">
+                  <p className="text-gray-600 dark:text-gray-300 mb-6">
                     주변 장소를 방문하여 NFT를 수집해보세요!
                   </p>
                   <button
-                    onClick={() => navigate('/nft')}
-                    className="px-6 py-3 bg-gradient-to-r from-violet-600 to-pink-600 text-white font-semibold rounded-xl hover:opacity-90 transition-opacity"
+                    type="button"
+                    onClick={() => navigate('/nft/map')}
+                    className="min-h-[44px] px-6 py-3 bg-gradient-to-r from-violet-600 to-pink-600 text-white font-semibold rounded-xl hover:opacity-90 transition-opacity"
                   >
                     NFT 수집하러 가기
                   </button>
@@ -292,7 +321,7 @@ const NFTCollection: React.FC = () => {
                         key={nft.id}
                         variants={fadeInUp}
                         transition={{ delay: index * 0.05 }}
-                        className="bg-white/80 dark:bg-gray-900/80 backdrop-blur-xl rounded-2xl border border-gray-200/50 dark:border-gray-700/50 overflow-hidden hover:shadow-xl transition-shadow"
+                        className="bg-white/90 dark:bg-gray-900/90 backdrop-blur-xl rounded-2xl border border-gray-200/80 dark:border-gray-700/80 overflow-hidden hover:shadow-xl transition-shadow"
                         data-testid="nft-card"
                       >
                         {/* NFT Image */}
@@ -304,14 +333,16 @@ const NFTCollection: React.FC = () => {
                               className="w-full h-full object-cover"
                             />
                           ) : (
-                            <div className="w-full h-full bg-gradient-to-br from-violet-100 to-pink-100 dark:from-violet-900/30 dark:to-pink-900/30 flex items-center justify-center">
+                            <div
+                              className="w-full h-full bg-gradient-to-br from-violet-100 to-pink-100 dark:from-violet-900/30 dark:to-pink-900/30 flex items-center justify-center"
+                              aria-hidden="true"
+                            >
                               <span className="text-6xl">📍</span>
                             </div>
                           )}
                           {/* Rarity Badge */}
                           <span
-                            className="absolute top-3 left-3 px-3 py-1 rounded-full text-xs font-bold text-white"
-                            style={{ backgroundColor: rarityConfig[nft.location.rarity].color }}
+                            className={`absolute top-3 left-3 px-3 py-1 rounded-full text-xs font-bold shadow-sm ${rarityConfig[nft.location.rarity].badgeClass}`}
                           >
                             {rarityConfig[nft.location.rarity].emoji}{' '}
                             {rarityConfig[nft.location.rarity].label}
@@ -319,8 +350,7 @@ const NFTCollection: React.FC = () => {
                           {/* Mint Status Badge */}
                           {nft.mintStatus !== 'PENDING' && (
                             <span
-                              className="absolute top-3 right-3 px-3 py-1 rounded-full text-xs font-bold text-white flex items-center gap-1"
-                              style={{ backgroundColor: getMintStatusColor(nft.mintStatus) }}
+                              className={`absolute top-3 right-3 px-3 py-1 rounded-full text-xs font-bold shadow-sm flex items-center gap-1 ${mintStatusBadgeClass[nft.mintStatus]}`}
                             >
                               {nft.mintStatus === 'MINTED' && '🔗'}
                               {getMintStatusLabel(nft.mintStatus)}
@@ -330,22 +360,22 @@ const NFTCollection: React.FC = () => {
 
                         {/* NFT Info */}
                         <div className="p-4">
-                          <h3 className="font-bold text-gray-800 dark:text-white mb-1 truncate">
+                          <h3 className="font-bold text-gray-900 dark:text-white mb-1 truncate">
                             {nft.location.name}
                           </h3>
-                          <p className="text-sm text-gray-500 dark:text-gray-400 mb-2">
+                          <p className="text-sm text-gray-600 dark:text-gray-300 mb-2">
                             📍 {nft.location.city}, {nft.location.country}
                           </p>
                           <div className="flex items-center justify-between text-sm mb-3">
-                            <span className="text-violet-600 dark:text-violet-400 font-semibold">
+                            <span className="text-violet-700 dark:text-violet-300 font-semibold">
                               💰 {nft.earnedPoints}P
                             </span>
-                            <span className="text-gray-400 dark:text-gray-500">
+                            <span className="text-gray-600 dark:text-gray-300">
                               {new Date(nft.collectedAt).toLocaleDateString()}
                             </span>
                           </div>
                           {nft.tokenId && (
-                            <p className="text-xs text-gray-400 dark:text-gray-500 mb-3 font-mono">
+                            <p className="text-xs text-gray-600 dark:text-gray-300 mb-3 font-mono">
                               #{nft.tokenId}
                             </p>
                           )}
@@ -356,17 +386,18 @@ const NFTCollection: React.FC = () => {
                               href={mintingService.getPolygonscanTxUrl(nft.tokenId || '')}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="w-full flex items-center justify-center gap-2 py-2.5 bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 font-medium rounded-xl hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors text-sm"
+                              className="w-full min-h-[44px] flex items-center justify-center gap-2 py-2.5 bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-gray-100 font-semibold rounded-xl hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors text-sm"
                             >
                               🔗 Polygonscan
                             </a>
                           ) : (
                             <button
+                              type="button"
                               onClick={() => handleOpenMintingModal(nft)}
                               disabled={mintButton.disabled}
-                              className={`w-full flex items-center justify-center gap-2 py-2.5 font-medium rounded-xl text-sm transition-all ${
+                              className={`w-full min-h-[44px] flex items-center justify-center gap-2 py-2.5 font-semibold rounded-xl text-sm transition-all ${
                                 mintButton.disabled
-                                  ? 'bg-gray-100 dark:bg-gray-800 text-gray-400 cursor-not-allowed'
+                                  ? 'bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300 cursor-not-allowed'
                                   : 'bg-gradient-to-r from-violet-600 to-pink-600 text-white hover:opacity-90'
                               }`}
                             >
@@ -384,8 +415,9 @@ const NFTCollection: React.FC = () => {
               {hasMore && !isLoading && (
                 <div className="mt-8 text-center">
                   <button
+                    type="button"
                     onClick={loadMore}
-                    className="px-8 py-3 bg-white/80 dark:bg-gray-800/80 text-gray-700 dark:text-gray-300 font-medium rounded-xl border border-gray-200 dark:border-gray-700 hover:border-violet-300 dark:hover:border-violet-600 transition-colors"
+                    className="min-h-[44px] px-8 py-3 bg-white/90 dark:bg-gray-800/90 text-gray-800 dark:text-gray-100 font-semibold rounded-xl border border-gray-300 dark:border-gray-600 hover:border-violet-400 dark:hover:border-violet-500 transition-colors"
                   >
                     더 보기
                   </button>
@@ -394,8 +426,11 @@ const NFTCollection: React.FC = () => {
 
               {/* Loading */}
               {isLoading && (
-                <div className="flex justify-center py-12">
-                  <div className="w-10 h-10 border-4 border-violet-200 dark:border-violet-800 border-t-violet-600 rounded-full animate-spin" />
+                <div className="flex justify-center py-12" role="status" aria-label="불러오는 중">
+                  <div
+                    className="w-10 h-10 border-4 border-violet-200 dark:border-violet-800 border-t-violet-600 rounded-full animate-spin"
+                    aria-hidden="true"
+                  />
                 </div>
               )}
             </motion.div>
@@ -403,21 +438,25 @@ const NFTCollection: React.FC = () => {
 
           {/* Book Tab */}
           {activeTab === 'book' && collectionBook && (
-            <motion.div key="book" {...fadeInUp} className="space-y-6">
+            <motion.div key="book" role="tabpanel" {...fadeInUp} className="space-y-6">
               {/* Stats Card */}
-              <div className="bg-gradient-to-br from-violet-600 to-pink-600 rounded-2xl p-6 text-white shadow-xl">
+              <div className="bg-gradient-to-br from-violet-700 to-pink-700 rounded-2xl p-6 text-white shadow-xl">
                 <h2 className="text-xl font-bold mb-6 text-center">수집 현황</h2>
 
                 {/* Progress Circle */}
                 <div className="flex justify-center mb-6">
                   <div className="relative w-40 h-40">
-                    <svg viewBox="0 0 100 100" className="transform -rotate-90 w-full h-full">
+                    <svg
+                      viewBox="0 0 100 100"
+                      className="transform -rotate-90 w-full h-full"
+                      aria-hidden="true"
+                    >
                       <circle
                         cx="50"
                         cy="50"
                         r="45"
                         fill="none"
-                        stroke="rgba(255,255,255,0.2)"
+                        stroke="rgba(255,255,255,0.25)"
                         strokeWidth="8"
                       />
                       <circle
@@ -435,7 +474,7 @@ const NFTCollection: React.FC = () => {
                       <span className="text-3xl font-bold">
                         {collectionBook.stats.completionRate.toFixed(1)}%
                       </span>
-                      <span className="text-sm opacity-80">완료율</span>
+                      <span className="text-sm text-white/95">완료율</span>
                     </div>
                   </div>
                 </div>
@@ -446,65 +485,63 @@ const NFTCollection: React.FC = () => {
                     <span className="block text-3xl font-bold">
                       {collectionBook.stats.collectedLocations}
                     </span>
-                    <span className="text-sm opacity-80">수집</span>
+                    <span className="text-sm text-white/95">수집</span>
                   </div>
-                  <span className="text-2xl opacity-50">/</span>
+                  <span className="text-2xl text-white/80" aria-hidden="true">
+                    /
+                  </span>
                   <div>
                     <span className="block text-3xl font-bold">
                       {collectionBook.stats.totalLocations}
                     </span>
-                    <span className="text-sm opacity-80">전체</span>
+                    <span className="text-sm text-white/95">전체</span>
                   </div>
                 </div>
               </div>
 
               {/* Rarity Stats */}
-              <div className="bg-white/80 dark:bg-gray-900/80 backdrop-blur-xl rounded-2xl p-6 border border-gray-200/50 dark:border-gray-700/50">
-                <h3 className="text-lg font-bold text-gray-800 dark:text-white mb-4">
+              <div className="bg-white/90 dark:bg-gray-900/90 backdrop-blur-xl rounded-2xl p-6 border border-gray-200/80 dark:border-gray-700/80">
+                <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-4">
                   희귀도별 수집
                 </h3>
-                <div className="grid grid-cols-4 gap-3">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                   <div
-                    className="text-center p-4 rounded-xl border-2"
-                    style={{ borderColor: rarityConfig.COMMON.color }}
+                    className={`text-center p-4 rounded-xl border-2 ${rarityConfig.COMMON.borderClass}`}
                   >
-                    <span className="block text-2xl font-bold text-gray-800 dark:text-white">
+                    <span className="block text-2xl font-bold text-gray-900 dark:text-white">
                       {collectionBook.stats.commonCollected}
                     </span>
-                    <span className="text-sm text-gray-500 dark:text-gray-400">
+                    <span className="text-sm font-medium text-gray-700 dark:text-gray-200">
                       {rarityConfig.COMMON.emoji} 일반
                     </span>
                   </div>
                   <div
-                    className="text-center p-4 rounded-xl border-2"
-                    style={{ borderColor: rarityConfig.RARE.color }}
+                    className={`text-center p-4 rounded-xl border-2 ${rarityConfig.RARE.borderClass}`}
                   >
-                    <span className="block text-2xl font-bold text-gray-800 dark:text-white">
+                    <span className="block text-2xl font-bold text-gray-900 dark:text-white">
                       {collectionBook.stats.rareCollected}
                     </span>
-                    <span className="text-sm text-gray-500 dark:text-gray-400">
+                    <span className="text-sm font-medium text-gray-700 dark:text-gray-200">
                       {rarityConfig.RARE.emoji} 레어
                     </span>
                   </div>
                   <div
-                    className="text-center p-4 rounded-xl border-2"
-                    style={{ borderColor: rarityConfig.EPIC.color }}
+                    className={`text-center p-4 rounded-xl border-2 ${rarityConfig.EPIC.borderClass}`}
                   >
-                    <span className="block text-2xl font-bold text-gray-800 dark:text-white">
+                    <span className="block text-2xl font-bold text-gray-900 dark:text-white">
                       {collectionBook.stats.epicCollected}
                     </span>
-                    <span className="text-sm text-gray-500 dark:text-gray-400">
+                    <span className="text-sm font-medium text-gray-700 dark:text-gray-200">
                       {rarityConfig.EPIC.emoji} 에픽
                     </span>
                   </div>
                   <div
-                    className="text-center p-4 rounded-xl border-2"
-                    style={{ borderColor: rarityConfig.LEGENDARY.color }}
+                    className={`text-center p-4 rounded-xl border-2 ${rarityConfig.LEGENDARY.borderClass}`}
                   >
-                    <span className="block text-2xl font-bold text-gray-800 dark:text-white">
+                    <span className="block text-2xl font-bold text-gray-900 dark:text-white">
                       {collectionBook.stats.legendaryCollected}
                     </span>
-                    <span className="text-sm text-gray-500 dark:text-gray-400">
+                    <span className="text-sm font-medium text-gray-700 dark:text-gray-200">
                       {rarityConfig.LEGENDARY.emoji} 전설
                     </span>
                   </div>
@@ -512,18 +549,18 @@ const NFTCollection: React.FC = () => {
               </div>
 
               {/* Region Progress */}
-              <div className="bg-white/80 dark:bg-gray-900/80 backdrop-blur-xl rounded-2xl p-6 border border-gray-200/50 dark:border-gray-700/50">
-                <h3 className="text-lg font-bold text-gray-800 dark:text-white mb-4">
+              <div className="bg-white/90 dark:bg-gray-900/90 backdrop-blur-xl rounded-2xl p-6 border border-gray-200/80 dark:border-gray-700/80">
+                <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-4">
                   지역별 수집
                 </h3>
                 <div className="space-y-4">
                   {collectionBook.regions.map(region => (
                     <div key={region.region}>
                       <div className="flex justify-between items-center mb-2">
-                        <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                        <span className="text-sm font-semibold text-gray-800 dark:text-gray-100">
                           📍 {region.region}, {region.country}
                         </span>
-                        <span className="text-sm text-gray-500 dark:text-gray-400">
+                        <span className="text-sm font-medium text-gray-600 dark:text-gray-300">
                           {region.collected}/{region.total}
                         </span>
                       </div>
@@ -542,14 +579,16 @@ const NFTCollection: React.FC = () => {
 
           {/* Achievements Tab */}
           {activeTab === 'achievements' && (
-            <motion.div key="achievements" {...fadeInUp}>
+            <motion.div key="achievements" role="tabpanel" {...fadeInUp}>
               {achievements.length === 0 ? (
-                <div className="bg-white/80 dark:bg-gray-900/80 backdrop-blur-xl rounded-2xl p-12 border border-gray-200/50 dark:border-gray-700/50 text-center">
-                  <span className="text-6xl mb-4 block">🏆</span>
-                  <h3 className="text-xl font-bold text-gray-800 dark:text-white mb-2">
+                <div className="bg-white/90 dark:bg-gray-900/90 backdrop-blur-xl rounded-2xl p-12 border border-gray-200/80 dark:border-gray-700/80 text-center">
+                  <span className="text-6xl mb-4 block" aria-hidden="true">
+                    🏆
+                  </span>
+                  <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-2">
                     아직 업적이 없습니다
                   </h3>
-                  <p className="text-gray-500 dark:text-gray-400">
+                  <p className="text-gray-600 dark:text-gray-300">
                     NFT를 수집하여 업적을 달성해보세요!
                   </p>
                 </div>
@@ -565,31 +604,35 @@ const NFTCollection: React.FC = () => {
                       key={achievement.id}
                       variants={fadeInUp}
                       transition={{ delay: index * 0.05 }}
-                      className={`bg-white/80 dark:bg-gray-900/80 backdrop-blur-xl rounded-2xl p-5 border border-gray-200/50 dark:border-gray-700/50 flex items-center gap-4 ${
-                        achievement.isCompleted ? 'ring-2 ring-green-400 dark:ring-green-600' : ''
+                      className={`relative bg-white/90 dark:bg-gray-900/90 backdrop-blur-xl rounded-2xl p-5 border border-gray-200/80 dark:border-gray-700/80 flex items-center gap-4 ${
+                        achievement.isCompleted
+                          ? 'ring-2 ring-emerald-500 dark:ring-emerald-500'
+                          : ''
                       }`}
                     >
                       {/* Icon */}
                       <div
                         className={`w-16 h-16 rounded-xl flex items-center justify-center flex-shrink-0 ${
                           achievement.isCompleted
-                            ? 'bg-gradient-to-br from-green-400 to-emerald-500'
+                            ? 'bg-gradient-to-br from-emerald-600 to-emerald-700'
                             : 'bg-gray-100 dark:bg-gray-800'
                         }`}
                       >
                         {achievement.iconUrl ? (
                           <img src={achievement.iconUrl} alt="" className="w-10 h-10" />
                         ) : (
-                          <span className="text-3xl">{achievement.isCompleted ? '✅' : '🏆'}</span>
+                          <span className="text-3xl" aria-hidden="true">
+                            {achievement.isCompleted ? '✅' : '🏆'}
+                          </span>
                         )}
                       </div>
 
                       {/* Info */}
                       <div className="flex-1 min-w-0">
-                        <h3 className="font-bold text-gray-800 dark:text-white mb-1">
+                        <h3 className="font-bold text-gray-900 dark:text-white mb-1">
                           {achievement.name}
                         </h3>
-                        <p className="text-sm text-gray-500 dark:text-gray-400 mb-2">
+                        <p className="text-sm text-gray-600 dark:text-gray-300 mb-2">
                           {achievement.description}
                         </p>
 
@@ -599,7 +642,7 @@ const NFTCollection: React.FC = () => {
                             <div
                               className={`h-full rounded-full transition-all duration-500 ${
                                 achievement.isCompleted
-                                  ? 'bg-green-500'
+                                  ? 'bg-emerald-600'
                                   : 'bg-gradient-to-r from-violet-600 to-pink-600'
                               }`}
                               style={{
@@ -607,7 +650,7 @@ const NFTCollection: React.FC = () => {
                               }}
                             />
                           </div>
-                          <span className="text-sm font-medium text-gray-600 dark:text-gray-400 whitespace-nowrap">
+                          <span className="text-sm font-medium text-gray-700 dark:text-gray-200 whitespace-nowrap">
                             {achievement.currentProgress}/{achievement.targetProgress}
                           </span>
                         </div>
@@ -615,16 +658,23 @@ const NFTCollection: React.FC = () => {
 
                       {/* Reward */}
                       <div className="text-center flex-shrink-0">
-                        <span className="text-2xl">⭐</span>
-                        <p className="text-sm font-bold text-violet-600 dark:text-violet-400">
+                        <span className="text-2xl" aria-hidden="true">
+                          ⭐
+                        </span>
+                        <p className="text-sm font-bold text-violet-700 dark:text-violet-300">
                           {achievement.pointReward}P
                         </p>
                       </div>
 
                       {/* Completed Badge */}
                       {achievement.isCompleted && (
-                        <div className="absolute top-2 right-2 w-8 h-8 bg-green-500 rounded-full flex items-center justify-center">
-                          <span className="text-white text-lg">✓</span>
+                        <div
+                          className="absolute top-2 right-2 w-8 h-8 bg-emerald-700 rounded-full flex items-center justify-center"
+                          aria-label="달성 완료"
+                        >
+                          <span className="text-white text-sm font-bold" aria-hidden="true">
+                            ✓
+                          </span>
                         </div>
                       )}
                     </motion.article>
@@ -634,7 +684,7 @@ const NFTCollection: React.FC = () => {
             </motion.div>
           )}
         </AnimatePresence>
-      </main>
+      </div>
 
       {/* Minting Modal */}
       {showMintingModal && mintingNft && (

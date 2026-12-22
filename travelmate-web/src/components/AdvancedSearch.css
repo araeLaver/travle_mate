@@ -1,62 +1,92 @@
 /* ===================================
-   AdvancedSearch - Modern Glassmorphism Design
+   AdvancedSearch - Light & Dark Accessible Design
    =================================== */
 
 .advanced-search {
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.05) 100%);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
+  --as-surface: #ffffff;
+  --as-surface-subtle: #f8fafc;
+  --as-surface-hover: #f1f5f9;
+  --as-border: #cbd5e1;
+  --as-text-primary: #0f172a;
+  --as-text-secondary: #334155;
+  --as-text-muted: #475569;
+  --as-placeholder: #64748b;
+  --as-accent: #4f46e5;
+  --as-accent-soft: #eef2ff;
+  --as-accent-border: rgba(79, 70, 229, 0.35);
+  --as-option-bg: #ffffff;
+  --as-error-bg: #fef2f2;
+  --as-error-border: #fecaca;
+  --as-error-text: #b91c1c;
+
+  background-color: var(--as-surface);
+  color: var(--as-text-primary);
   padding: 28px;
   border-radius: 24px;
-  border: 1px solid rgba(255, 255, 255, 0.15);
+  border: 1px solid var(--as-border);
+  box-shadow: 0 8px 30px rgba(15, 23, 42, 0.08);
   max-width: 800px;
   margin: 0 auto;
 }
 
+.dark .advanced-search {
+  --as-surface: #111827;
+  --as-surface-subtle: #1e293b;
+  --as-surface-hover: #334155;
+  --as-border: rgba(148, 163, 184, 0.28);
+  --as-text-primary: #f8fafc;
+  --as-text-secondary: #e2e8f0;
+  --as-text-muted: #cbd5e1;
+  --as-placeholder: #94a3b8;
+  --as-accent: #a5b4fc;
+  --as-accent-soft: rgba(99, 102, 241, 0.22);
+  --as-accent-border: rgba(129, 140, 248, 0.45);
+  --as-option-bg: #1e293b;
+  --as-error-bg: rgba(239, 68, 68, 0.18);
+  --as-error-border: rgba(248, 113, 113, 0.45);
+  --as-error-text: #fca5a5;
+}
+
 .advanced-search h2 {
-  font-size: 26px;
+  font-size: 24px;
   font-weight: 700;
-  background: linear-gradient(135deg, #fff 0%, #c4b5fd 50%, #a78bfa 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  margin-bottom: 28px;
+  color: var(--as-text-primary);
+  margin-bottom: 24px;
   text-align: center;
 }
 
 .search-section {
-  margin-bottom: 24px;
+  margin-bottom: 22px;
 }
 
 .search-section label {
   display: block;
   font-size: 14px;
   font-weight: 600;
-  color: rgba(255, 255, 255, 0.9);
+  color: var(--as-text-secondary);
   margin-bottom: 10px;
 }
 
 .search-section input[type='text'],
 .search-section input[type='number'] {
   width: 100%;
-  padding: 14px 18px;
-  border: 1px solid rgba(255, 255, 255, 0.15);
+  padding: 12px 16px;
+  border: 1px solid var(--as-border);
   border-radius: 12px;
   font-size: 15px;
-  background: rgba(255, 255, 255, 0.08);
-  color: white;
-  transition: all 0.3s ease;
+  background-color: var(--as-surface-subtle);
+  color: var(--as-text-primary);
+  transition: all 0.2s ease;
 }
 
 .search-section input::placeholder {
-  color: rgba(255, 255, 255, 0.4);
+  color: var(--as-placeholder);
 }
 
 .search-section input:focus {
   outline: none;
-  border-color: rgba(139, 92, 246, 0.5);
-  background: rgba(255, 255, 255, 0.12);
-  box-shadow: 0 0 20px rgba(139, 92, 246, 0.2);
+  border-color: #4f46e5;
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.18);
 }
 
 .style-buttons,
@@ -68,29 +98,30 @@
 
 .style-button,
 .tag-button {
-  padding: 10px 20px;
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  background: rgba(255, 255, 255, 0.08);
+  padding: 9px 18px;
+  border: 1px solid var(--as-border);
+  background-color: var(--as-surface-subtle);
   border-radius: 20px;
   font-size: 14px;
+  font-weight: 500;
   cursor: pointer;
-  transition: all 0.3s ease;
-  color: rgba(255, 255, 255, 0.8);
+  transition: all 0.2s ease;
+  color: var(--as-text-secondary);
 }
 
 .style-button:hover,
 .tag-button:hover {
-  border-color: rgba(139, 92, 246, 0.5);
-  background: rgba(139, 92, 246, 0.2);
-  color: white;
+  border-color: var(--as-accent-border);
+  background-color: var(--as-accent-soft);
+  color: var(--as-text-primary);
 }
 
 .style-button.active,
 .tag-button.active {
-  background: linear-gradient(135deg, #8b5cf6 0%, #ec4899 100%);
-  color: white;
+  background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+  color: #ffffff;
   border-color: transparent;
-  box-shadow: 0 4px 15px rgba(139, 92, 246, 0.4);
+  box-shadow: 0 4px 12px rgba(79, 70, 229, 0.35);
 }
 
 .range-inputs {
@@ -101,24 +132,24 @@
 
 .range-inputs input {
   width: 120px;
-  padding: 14px 18px;
-  border: 1px solid rgba(255, 255, 255, 0.15);
+  padding: 12px 16px;
+  border: 1px solid var(--as-border);
   border-radius: 12px;
   font-size: 15px;
-  background: rgba(255, 255, 255, 0.08);
-  color: white;
-  transition: all 0.3s ease;
+  background-color: var(--as-surface-subtle);
+  color: var(--as-text-primary);
+  transition: all 0.2s ease;
 }
 
 .range-inputs input:focus {
   outline: none;
-  border-color: rgba(139, 92, 246, 0.5);
-  background: rgba(255, 255, 255, 0.12);
+  border-color: #4f46e5;
 }
 
 .range-inputs span {
-  color: rgba(255, 255, 255, 0.6);
+  color: var(--as-text-muted);
   font-size: 14px;
+  font-weight: 500;
 }
 
 .sort-controls {
@@ -128,112 +159,115 @@
 
 .sort-controls select {
   flex: 1;
-  padding: 14px 18px;
-  border: 1px solid rgba(255, 255, 255, 0.15);
+  padding: 12px 16px;
+  border: 1px solid var(--as-border);
   border-radius: 12px;
   font-size: 15px;
-  background: rgba(255, 255, 255, 0.08);
-  color: white;
+  background-color: var(--as-surface-subtle);
+  color: var(--as-text-primary);
   cursor: pointer;
-  transition: all 0.3s ease;
+  transition: all 0.2s ease;
   appearance: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='rgba(255,255,255,0.6)'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%23475569'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 14px center;
   background-size: 18px;
   padding-right: 40px;
 }
 
+.dark .sort-controls select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%23cbd5e1'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E");
+}
+
 .sort-controls select option {
-  background: #312e81;
-  color: white;
+  background-color: var(--as-option-bg);
+  color: var(--as-text-primary);
 }
 
 .sort-controls select:focus {
   outline: none;
-  border-color: rgba(139, 92, 246, 0.5);
-  background-color: rgba(255, 255, 255, 0.12);
+  border-color: #4f46e5;
 }
 
 .search-actions {
   display: flex;
   gap: 16px;
-  margin-top: 32px;
+  margin-top: 28px;
 }
 
 .reset-button,
 .search-button {
   flex: 1;
-  padding: 16px 28px;
+  padding: 14px 24px;
   border: none;
   border-radius: 14px;
   font-size: 16px;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.3s ease;
+  transition: all 0.2s ease;
 }
 
 .reset-button {
-  background: rgba(255, 255, 255, 0.1);
-  color: rgba(255, 255, 255, 0.8);
-  border: 1px solid rgba(255, 255, 255, 0.15);
+  background-color: var(--as-surface-subtle);
+  color: var(--as-text-primary);
+  border: 1px solid var(--as-border);
 }
 
 .reset-button:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.15);
-  color: white;
+  background-color: var(--as-surface-hover);
 }
 
 .search-button {
-  background: linear-gradient(135deg, #8b5cf6 0%, #ec4899 100%);
-  color: white;
+  background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+  color: #ffffff;
 }
 
 .search-button:hover:not(:disabled) {
-  transform: translateY(-2px);
-  box-shadow: 0 10px 30px rgba(139, 92, 246, 0.4);
+  transform: translateY(-1px);
+  box-shadow: 0 8px 24px rgba(79, 70, 229, 0.35);
 }
 
 .reset-button:disabled,
 .search-button:disabled {
-  opacity: 0.5;
+  opacity: 0.55;
   cursor: not-allowed;
   transform: none;
 }
 
 .search-results-info {
-  margin-top: 28px;
-  padding: 20px;
-  background: linear-gradient(135deg, rgba(139, 92, 246, 0.2) 0%, rgba(236, 72, 153, 0.15) 100%);
-  border: 1px solid rgba(139, 92, 246, 0.3);
+  margin-top: 24px;
+  padding: 18px;
+  background-color: var(--as-accent-soft);
+  border: 1px solid var(--as-accent-border);
   border-radius: 16px;
   text-align: center;
 }
 
 .search-results-info p {
   margin: 6px 0;
-  color: rgba(255, 255, 255, 0.9);
+  color: var(--as-text-primary);
   font-size: 15px;
 }
 
 .search-results-info strong {
-  color: #c4b5fd;
+  color: var(--as-accent);
   font-size: 20px;
   font-weight: 700;
 }
 
 .search-time {
-  color: rgba(255, 255, 255, 0.5) !important;
+  color: var(--as-text-muted) !important;
   font-size: 13px !important;
 }
 
 .search-error {
   margin-top: 24px;
-  padding: 18px;
-  background: rgba(244, 63, 94, 0.2);
-  border: 1px solid rgba(244, 63, 94, 0.4);
+  padding: 16px;
+  background-color: var(--as-error-bg);
+  border: 1px solid var(--as-error-border);
   border-radius: 12px;
-  color: #fda4af;
+  color: var(--as-error-text);
+  font-weight: 500;
   text-align: center;
 }
 
@@ -245,11 +279,11 @@
   }
 
   .advanced-search h2 {
-    font-size: 22px;
+    font-size: 21px;
   }
 
   .search-section {
-    margin-bottom: 20px;
+    margin-bottom: 18px;
   }
 
   .range-inputs {
@@ -271,7 +305,7 @@
 
   .reset-button,
   .search-button {
-    padding: 14px 24px;
+    padding: 14px 20px;
     font-size: 15px;
   }
 }
@@ -282,8 +316,8 @@
   }
 
   .advanced-search h2 {
-    font-size: 20px;
-    margin-bottom: 20px;
+    font-size: 19px;
+    margin-bottom: 18px;
   }
 
   .search-section input[type='text'],
@@ -294,7 +328,7 @@
 
   .style-button,
   .tag-button {
-    padding: 8px 16px;
+    padding: 8px 14px;
     font-size: 13px;
   }
 }

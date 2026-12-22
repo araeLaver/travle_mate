@@ -1,5 +1,6 @@
 /**
  * Profile Screen for TravelMate Mobile
+ * Theme-aware, SafeArea-compliant, accessible profile hub
  */
 
 import React, { useState, useCallback } from 'react';
@@ -13,12 +14,17 @@ import {
   RefreshControl,
   Alert,
   ActivityIndicator,
+  Linking,
 } from 'react-native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { CompositeNavigationProp, useFocusEffect } from '@react-navigation/native';
 import { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { RootStackParamList, MainTabParamList } from '../navigation/AppNavigator';
 import { useAuth } from '../contexts/AuthContext';
+import { useTheme } from '../contexts/ThemeContext';
+import { Button, Badge } from '../components/ui';
+import { ProfileSkeleton, StatsSkeleton } from '../components/SkeletonLoader';
 import { takePhoto, pickImage, showImageSourcePicker } from '../services/cameraService';
 import apiClient from '../services/apiClient';
 
@@ -31,12 +37,56 @@ interface Props {
   navigation: ProfileScreenNavigationProp;
 }
 
+interface MenuItemProps {
+  icon: string;
+  title: string;
+  subtitle?: string;
+  badgeLabel?: string;
+  badgeTone?: 'primary' | 'warning' | 'success' | 'info' | 'neutral';
+  onPress: () => void;
+  accessibilityHint?: string;
+}
+
 const ProfileScreen: React.FC<Props> = ({ navigation }) => {
   const { user, logout, refreshUser } = useAuth();
+  const { theme } = useTheme();
+  const { colors, radii, layout, shadows } = theme;
+  const insets = useSafeAreaInsets();
+
   const [refreshing, setRefreshing] = useState(false);
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
 
-  const handleChangeProfilePhoto = () => {
+  const openExternalUrl = useCallback(async (url: string, fallbackMessage: string) => {
+    try {
+      await Linking.openURL(url);
+    } catch {
+      Alert.alert('연결 실패', fallbackMessage);
+    }
+  }, []);
+
+  const uploadProfileImage = useCallback(
+    async (uri: string) => {
+      setUploadingPhoto(true);
+      try {
+        const fileName = `profile_${Date.now()}.jpg`;
+        await apiClient.uploadFile('/files/upload/profile', {
+          uri,
+          name: fileName,
+          type: 'image/jpeg',
+        });
+        await refreshUser();
+        Alert.alert('완료', '프로필 사진이 변경되었습니다.');
+      } catch {
+        Alert.alert('오류', '프로필 사진 변경에 실패했습니다.');
+      } finally {
+        setUploadingPhoto(false);
+      }
+    },
+    [refreshUser]
+  );
+
+  const handleChangeProfilePhoto = useCallback(() => {
     showImageSourcePicker(
       async () => {
         const photo = await takePhoto();
@@ -45,27 +95,9 @@ const ProfileScreen: React.FC<Props> = ({ navigation }) => {
       async () => {
         const photo = await pickImage();
         if (photo) await uploadProfileImage(photo.uri);
-      },
+      }
     );
-  };
-
-  const uploadProfileImage = async (uri: string) => {
-    setUploadingPhoto(true);
-    try {
-      const fileName = `profile_${Date.now()}.jpg`;
-      await apiClient.uploadFile('/files/upload/profile', {
-        uri,
-        name: fileName,
-        type: 'image/jpeg',
-      });
-      await refreshUser();
-      Alert.alert('완료', '프로필 사진이 변경되었습니다.');
-    } catch (error) {
-      Alert.alert('오류', '프로필 사진 변경에 실패했습니다.');
-    } finally {
-      setUploadingPhoto(false);
-    }
-  };
+  }, [uploadProfileImage]);
 
   useFocusEffect(
     useCallback(() => {
@@ -79,26 +111,59 @@ const ProfileScreen: React.FC<Props> = ({ navigation }) => {
     setRefreshing(false);
   }, [refreshUser]);
 
-  const handleLogout = () => {
+  const handlePointsInfo = useCallback(() => {
+    if (!user) return;
     Alert.alert(
-      '로그아웃',
-      '정말 로그아웃 하시겠습니까?',
+      '포인트 내역 안내',
+      `현재 보유 포인트: ${user.totalPoints.toLocaleString()} P\n\n장소 방문, NFT 수집, 동행 리뷰 작성으로 포인트를 적립할 수 있습니다. 적립된 포인트는 프리미엄 혜택 및 컬렉션 활동에 활용됩니다.`,
       [
-        { text: '취소', style: 'cancel' },
+        { text: '닫기', style: 'cancel' },
         {
-          text: '로그아웃',
-          style: 'destructive',
-          onPress: async () => {
-            try {
-              await logout();
-            } catch (error) {
-              console.log('Logout error:', error);
-            }
-          },
+          text: '컬렉션 보기',
+          onPress: () => navigation.navigate('Collection' as any),
+        },
+        {
+          text: '프리미엄 보기',
+          onPress: () => navigation.navigate('Premium'),
         },
       ]
     );
-  };
+  }, [user, navigation]);
+
+  const handleEditProfile = useCallback(() => {
+    Alert.alert(
+      '프로필 편집',
+      '프로필 사진을 지금 변경할 수 있습니다. 닉네임과 자기소개 편집 기능은 곧 추가될 예정입니다.',
+      [
+        { text: '닫기', style: 'cancel' },
+        {
+          text: '프로필 사진 변경',
+          onPress: handleChangeProfilePhoto,
+        },
+      ]
+    );
+  }, [handleChangeProfilePhoto]);
+
+  const handleLogout = useCallback(() => {
+    Alert.alert('로그아웃', '정말 로그아웃 하시겠습니까?', [
+      { text: '취소', style: 'cancel' },
+      {
+        text: '로그아웃',
+        style: 'destructive',
+        onPress: async () => {
+          setLoggingOut(true);
+          try {
+            await logout();
+          } catch (error) {
+            console.log('Logout error:', error);
+            Alert.alert('오류', '로그아웃 중 문제가 발생했습니다.');
+          } finally {
+            setLoggingOut(false);
+          }
+        },
+      },
+    ]);
+  }, [logout]);
 
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);
@@ -109,180 +174,318 @@ const ProfileScreen: React.FC<Props> = ({ navigation }) => {
     });
   };
 
+  const renderMenuItem = ({
+    icon,
+    title,
+    subtitle,
+    badgeLabel,
+    badgeTone = 'primary',
+    onPress,
+    accessibilityHint,
+  }: MenuItemProps) => (
+    <TouchableOpacity
+      style={[
+        styles.menuItem,
+        {
+          backgroundColor: colors.surface,
+          borderColor: colors.border,
+          borderRadius: radii.md,
+        },
+        shadows.sm,
+      ]}
+      onPress={onPress}
+      activeOpacity={0.75}
+      accessibilityRole="button"
+      accessibilityLabel={subtitle ? `${title}, ${subtitle}` : title}
+      accessibilityHint={accessibilityHint}
+    >
+      <View
+        style={[
+          styles.menuIconWrap,
+          { backgroundColor: colors.surfaceMuted, borderRadius: radii.sm },
+        ]}
+      >
+        <Text style={styles.menuIcon} accessibilityElementsHidden>
+          {icon}
+        </Text>
+      </View>
+      <View style={styles.menuContent}>
+        <View style={styles.menuTitleRow}>
+          <Text style={[styles.menuText, { color: colors.textPrimary }]} numberOfLines={1}>
+            {title}
+          </Text>
+          {badgeLabel ? (
+            <Badge label={badgeLabel} tone={badgeTone} size="sm" style={styles.menuBadge} />
+          ) : null}
+        </View>
+        {subtitle ? (
+          <Text style={[styles.menuSubtext, { color: colors.textMuted }]} numberOfLines={1}>
+            {subtitle}
+          </Text>
+        ) : null}
+      </View>
+      <Text
+        style={[styles.menuArrow, { color: colors.textSecondary }]}
+        accessibilityElementsHidden
+      >
+        ›
+      </Text>
+    </TouchableOpacity>
+  );
+
   if (!user) {
     return (
-      <View style={styles.loadingContainer}>
-        <Text style={styles.loadingText}>로딩 중...</Text>
+      <View
+        style={[
+          styles.loadingContainer,
+          { backgroundColor: colors.background, paddingTop: insets.top + 16 },
+        ]}
+      >
+        <ProfileSkeleton />
+        <StatsSkeleton />
       </View>
     );
   }
 
   return (
     <ScrollView
-      style={styles.container}
+      style={[styles.container, { backgroundColor: colors.background }]}
+      contentContainerStyle={{ paddingBottom: Math.max(insets.bottom, 16) + 24 }}
       refreshControl={
-        <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+        <RefreshControl
+          refreshing={refreshing}
+          onRefresh={onRefresh}
+          tintColor={colors.primary}
+          colors={[colors.primary]}
+        />
       }
+      showsVerticalScrollIndicator={false}
     >
       {/* Profile Header */}
-      <View style={styles.header}>
+      <View
+        style={[
+          styles.header,
+          {
+            paddingTop: insets.top + 16,
+            backgroundColor: colors.surface,
+            borderBottomColor: colors.border,
+          },
+        ]}
+      >
         <View style={styles.profileSection}>
-          <TouchableOpacity onPress={handleChangeProfilePhoto} disabled={uploadingPhoto}>
+          <TouchableOpacity
+            onPress={handleChangeProfilePhoto}
+            disabled={uploadingPhoto}
+            activeOpacity={0.8}
+            hitSlop={layout.hitSlop}
+            style={styles.avatarTouchable}
+            accessibilityRole="button"
+            accessibilityLabel="프로필 사진 변경"
+            accessibilityHint="카메라 또는 앨범에서 새 프로필 사진을 선택합니다"
+            accessibilityState={{ disabled: uploadingPhoto, busy: uploadingPhoto }}
+          >
             {user.profileImageUrl ? (
               <Image
                 source={{ uri: user.profileImageUrl }}
-                style={styles.profileImage}
+                style={[styles.profileImage, { borderColor: colors.border }]}
               />
             ) : (
-              <View style={styles.profileImagePlaceholder}>
-                <Text style={styles.profileInitial}>
+              <View
+                style={[
+                  styles.profileImagePlaceholder,
+                  { backgroundColor: colors.primary },
+                ]}
+              >
+                <Text style={[styles.profileInitial, { color: colors.onPrimary }]}>
                   {user.nickname?.[0]?.toUpperCase() || 'U'}
                 </Text>
               </View>
             )}
-            <View style={styles.cameraButton}>
+            <View
+              style={[
+                styles.cameraBadge,
+                {
+                  backgroundColor: colors.primary,
+                  borderColor: colors.surface,
+                },
+              ]}
+              pointerEvents="none"
+            >
               {uploadingPhoto ? (
-                <ActivityIndicator size="small" color="#fff" />
+                <ActivityIndicator size="small" color={colors.onPrimary} />
               ) : (
-                <Text style={styles.cameraIcon}>📷</Text>
+                <Text style={styles.cameraIcon} accessibilityElementsHidden>
+                  📷
+                </Text>
               )}
             </View>
           </TouchableOpacity>
 
           <View style={styles.profileInfo}>
-            <Text style={styles.nickname}>{user.nickname}</Text>
-            <Text style={styles.email}>{user.email}</Text>
-            {user.bio && <Text style={styles.bio}>{user.bio}</Text>}
+            <Text style={[styles.nickname, { color: colors.textPrimary }]} numberOfLines={1}>
+              {user.nickname}
+            </Text>
+            <Text style={[styles.email, { color: colors.textMuted }]} numberOfLines={1}>
+              {user.email}
+            </Text>
+            {user.bio ? (
+              <Text style={[styles.bio, { color: colors.textSecondary }]} numberOfLines={2}>
+                {user.bio}
+              </Text>
+            ) : null}
           </View>
         </View>
 
         {/* Stats */}
-        <View style={styles.statsRow}>
+        <View
+          style={[
+            styles.statsRow,
+            {
+              backgroundColor: colors.surfaceMuted,
+              borderColor: colors.border,
+              borderRadius: radii.md,
+            },
+          ]}
+        >
           <View style={styles.statItem}>
-            <Text style={styles.statValue}>{user.totalNftsCollected}</Text>
-            <Text style={styles.statLabel}>수집 NFT</Text>
+            <Text style={[styles.statValue, { color: colors.textPrimary }]}>
+              {user.totalNftsCollected}
+            </Text>
+            <Text style={[styles.statLabel, { color: colors.textMuted }]}>수집 NFT</Text>
           </View>
-          <View style={styles.statDivider} />
+          <View style={[styles.statDivider, { backgroundColor: colors.divider }]} />
           <View style={styles.statItem}>
-            <Text style={styles.statValue}>{user.totalPoints.toLocaleString()}</Text>
-            <Text style={styles.statLabel}>포인트</Text>
+            <Text style={[styles.statValue, { color: colors.textPrimary }]}>
+              {user.totalPoints.toLocaleString()}
+            </Text>
+            <Text style={[styles.statLabel, { color: colors.textMuted }]}>포인트</Text>
           </View>
-          <View style={styles.statDivider} />
+          <View style={[styles.statDivider, { backgroundColor: colors.divider }]} />
           <View style={styles.statItem}>
-            <Text style={styles.statValue}>
+            <Text style={[styles.statValue, { color: colors.textPrimary }]}>
               {formatDate(user.createdAt).split(' ')[0]}
             </Text>
-            <Text style={styles.statLabel}>가입일</Text>
+            <Text style={[styles.statLabel, { color: colors.textMuted }]}>가입일</Text>
           </View>
         </View>
       </View>
 
-      {/* Menu Section */}
+      {/* Activity & Membership Section */}
       <View style={styles.menuSection}>
-        <Text style={styles.menuTitle}>내 활동</Text>
+        <Text style={[styles.menuTitle, { color: colors.textMuted }]}>내 활동</Text>
 
-        <TouchableOpacity
-          style={styles.menuItem}
-          onPress={() => navigation.navigate('Collection' as any)}
-        >
-          <Text style={styles.menuIcon}>🏆</Text>
-          <View style={styles.menuContent}>
-            <Text style={styles.menuText}>내 컬렉션</Text>
-            <Text style={styles.menuSubtext}>{user.totalNftsCollected}개의 NFT</Text>
-          </View>
-          <Text style={styles.menuArrow}>›</Text>
-        </TouchableOpacity>
+        {renderMenuItem({
+          icon: '🏆',
+          title: '내 컬렉션',
+          subtitle: `${user.totalNftsCollected}개의 NFT`,
+          onPress: () => navigation.navigate('Collection' as any),
+          accessibilityHint: '수집한 NFT 컬렉션 화면으로 이동합니다',
+        })}
 
-        <TouchableOpacity
-          style={styles.menuItem}
-          onPress={() => {/* 포인트 내역 페이지 */}}
-        >
-          <Text style={styles.menuIcon}>💰</Text>
-          <View style={styles.menuContent}>
-            <Text style={styles.menuText}>포인트 내역</Text>
-            <Text style={styles.menuSubtext}>{user.totalPoints.toLocaleString()} P</Text>
-          </View>
-          <Text style={styles.menuArrow}>›</Text>
-        </TouchableOpacity>
+        {renderMenuItem({
+          icon: '💰',
+          title: '포인트 내역',
+          subtitle: `${user.totalPoints.toLocaleString()} P 보유 중`,
+          onPress: handlePointsInfo,
+          accessibilityHint: '현재 보유 포인트와 적립 안내를 확인합니다',
+        })}
+
+        {renderMenuItem({
+          icon: '👑',
+          title: '프리미엄 멤버십',
+          subtitle: '무제한 컬렉션 · 광고 제거 · 특별 장소',
+          badgeLabel: 'PRO',
+          badgeTone: 'warning',
+          onPress: () => navigation.navigate('Premium'),
+          accessibilityHint: '프리미엄 구독 혜택 화면으로 이동합니다',
+        })}
       </View>
 
       {/* Settings Section */}
       <View style={styles.menuSection}>
-        <Text style={styles.menuTitle}>설정</Text>
+        <Text style={[styles.menuTitle, { color: colors.textMuted }]}>설정</Text>
 
-        <TouchableOpacity
-          style={styles.menuItem}
-          onPress={() => navigation.navigate('Settings')}
-        >
-          <Text style={styles.menuIcon}>⚙️</Text>
-          <View style={styles.menuContent}>
-            <Text style={styles.menuText}>앱 설정</Text>
-          </View>
-          <Text style={styles.menuArrow}>›</Text>
-        </TouchableOpacity>
+        {renderMenuItem({
+          icon: '⚙️',
+          title: '앱 설정',
+          subtitle: '화면 테마 · 보안 · 위치 설정',
+          onPress: () => navigation.navigate('Settings'),
+          accessibilityHint: '앱 설정 화면으로 이동합니다',
+        })}
 
-        <TouchableOpacity
-          style={styles.menuItem}
-          onPress={() => {/* 프로필 편집 페이지 */}}
-        >
-          <Text style={styles.menuIcon}>✏️</Text>
-          <View style={styles.menuContent}>
-            <Text style={styles.menuText}>프로필 편집</Text>
-          </View>
-          <Text style={styles.menuArrow}>›</Text>
-        </TouchableOpacity>
+        {renderMenuItem({
+          icon: '✏️',
+          title: '프로필 편집',
+          subtitle: '프로필 사진 변경',
+          onPress: handleEditProfile,
+          accessibilityHint: '프로필 사진 변경 옵션을 엽니다',
+        })}
 
-        <TouchableOpacity
-          style={styles.menuItem}
-          onPress={() => {/* 알림 설정 */}}
-        >
-          <Text style={styles.menuIcon}>🔔</Text>
-          <View style={styles.menuContent}>
-            <Text style={styles.menuText}>알림 설정</Text>
-          </View>
-          <Text style={styles.menuArrow}>›</Text>
-        </TouchableOpacity>
+        {renderMenuItem({
+          icon: '🔔',
+          title: '알림 설정',
+          subtitle: '푸시 · 주변 장소 · 수집 완료 알림',
+          onPress: () => navigation.navigate('Settings'),
+          accessibilityHint: '알림 설정을 변경할 수 있는 설정 화면으로 이동합니다',
+        })}
       </View>
 
       {/* Support Section */}
       <View style={styles.menuSection}>
-        <Text style={styles.menuTitle}>지원</Text>
+        <Text style={[styles.menuTitle, { color: colors.textMuted }]}>지원</Text>
 
-        <TouchableOpacity style={styles.menuItem}>
-          <Text style={styles.menuIcon}>❓</Text>
-          <View style={styles.menuContent}>
-            <Text style={styles.menuText}>도움말</Text>
-          </View>
-          <Text style={styles.menuArrow}>›</Text>
-        </TouchableOpacity>
+        {renderMenuItem({
+          icon: '❓',
+          title: '도움말',
+          subtitle: 'support@fryndo.com으로 문의하기',
+          onPress: () =>
+            openExternalUrl(
+              'mailto:support@fryndo.com?subject=Fryndo 앱 문의',
+              '이메일 앱을 열 수 없습니다. support@fryndo.com으로 문의해 주세요.'
+            ),
+          accessibilityHint: '고객 지원 이메일 작성 화면을 엽니다',
+        })}
 
-        <TouchableOpacity style={styles.menuItem}>
-          <Text style={styles.menuIcon}>📝</Text>
-          <View style={styles.menuContent}>
-            <Text style={styles.menuText}>이용약관</Text>
-          </View>
-          <Text style={styles.menuArrow}>›</Text>
-        </TouchableOpacity>
+        {renderMenuItem({
+          icon: '📝',
+          title: '이용약관',
+          onPress: () =>
+            openExternalUrl(
+              'https://travelmate.com/terms',
+              '이용약관 페이지를 열 수 없습니다.'
+            ),
+          accessibilityHint: '브라우저에서 이용약관을 엽니다',
+        })}
 
-        <TouchableOpacity style={styles.menuItem}>
-          <Text style={styles.menuIcon}>🔒</Text>
-          <View style={styles.menuContent}>
-            <Text style={styles.menuText}>개인정보처리방침</Text>
-          </View>
-          <Text style={styles.menuArrow}>›</Text>
-        </TouchableOpacity>
+        {renderMenuItem({
+          icon: '🔒',
+          title: '개인정보처리방침',
+          onPress: () =>
+            openExternalUrl(
+              'https://travelmate.com/privacy',
+              '개인정보처리방침 페이지를 열 수 없습니다.'
+            ),
+          accessibilityHint: '브라우저에서 개인정보처리방침을 엽니다',
+        })}
       </View>
 
       {/* Logout Button */}
       <View style={styles.logoutSection}>
-        <TouchableOpacity style={styles.logoutButton} onPress={handleLogout}>
-          <Text style={styles.logoutText}>로그아웃</Text>
-        </TouchableOpacity>
+        <Button
+          title="로그아웃"
+          variant="danger"
+          size="md"
+          fullWidth
+          loading={loggingOut}
+          onPress={handleLogout}
+          accessibilityLabel="로그아웃"
+          accessibilityHint="현재 계정에서 로그아웃합니다"
+        />
 
-        <Text style={styles.versionText}>Fryndo v1.0.0</Text>
+        <Text style={[styles.versionText, { color: colors.textMuted }]}>
+          Fryndo v1.0.0
+        </Text>
       </View>
-
-      <View style={styles.bottomPadding} />
     </ScrollView>
   );
 };
@@ -290,61 +493,53 @@ const ProfileScreen: React.FC<Props> = ({ navigation }) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F9FAFB',
   },
   loadingContainer: {
     flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: '#F9FAFB',
-  },
-  loadingText: {
-    fontSize: 16,
-    color: '#6B7280',
   },
   header: {
-    backgroundColor: '#fff',
-    paddingTop: 60,
     paddingBottom: 24,
-    paddingHorizontal: 24,
+    paddingHorizontal: 20,
     borderBottomWidth: 1,
-    borderBottomColor: '#E5E7EB',
   },
   profileSection: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 24,
+    marginBottom: 20,
+  },
+  avatarTouchable: {
+    minWidth: 76,
+    minHeight: 76,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   profileImage: {
-    width: 72,
-    height: 72,
-    borderRadius: 36,
+    width: 76,
+    height: 76,
+    borderRadius: 38,
+    borderWidth: 1,
   },
   profileImagePlaceholder: {
-    width: 72,
-    height: 72,
-    borderRadius: 36,
-    backgroundColor: '#3B82F6',
+    width: 76,
+    height: 76,
+    borderRadius: 38,
     justifyContent: 'center',
     alignItems: 'center',
   },
   profileInitial: {
     fontSize: 28,
-    fontWeight: 'bold',
-    color: '#fff',
+    fontWeight: '700',
   },
-  cameraButton: {
+  cameraBadge: {
     position: 'absolute',
     bottom: 0,
     right: 0,
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    backgroundColor: '#3B82F6',
+    width: 30,
+    height: 30,
+    borderRadius: 15,
     justifyContent: 'center',
     alignItems: 'center',
     borderWidth: 2,
-    borderColor: '#fff',
   },
   cameraIcon: {
     fontSize: 14,
@@ -355,24 +550,22 @@ const styles = StyleSheet.create({
   },
   nickname: {
     fontSize: 20,
-    fontWeight: 'bold',
-    color: '#111827',
+    fontWeight: '700',
   },
   email: {
     fontSize: 14,
-    color: '#6B7280',
     marginTop: 2,
   },
   bio: {
     fontSize: 13,
-    color: '#374151',
-    marginTop: 4,
+    lineHeight: 19,
+    marginTop: 6,
   },
   statsRow: {
     flexDirection: 'row',
-    backgroundColor: '#F9FAFB',
-    borderRadius: 12,
-    padding: 16,
+    borderWidth: 1,
+    paddingVertical: 14,
+    paddingHorizontal: 12,
   },
   statItem: {
     flex: 1,
@@ -380,80 +573,81 @@ const styles = StyleSheet.create({
   },
   statValue: {
     fontSize: 18,
-    fontWeight: 'bold',
-    color: '#111827',
+    fontWeight: '700',
   },
   statLabel: {
     fontSize: 12,
-    color: '#6B7280',
+    fontWeight: '500',
     marginTop: 4,
   },
   statDivider: {
     width: 1,
-    backgroundColor: '#E5E7EB',
     marginHorizontal: 8,
   },
   menuSection: {
     marginTop: 24,
-    paddingHorizontal: 24,
+    paddingHorizontal: 20,
   },
   menuTitle: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#6B7280',
-    marginBottom: 12,
+    fontSize: 13,
+    fontWeight: '700',
+    letterSpacing: 0.3,
+    marginBottom: 10,
+    marginLeft: 2,
   },
   menuItem: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#fff',
-    padding: 16,
-    borderRadius: 12,
+    minHeight: 56,
+    paddingVertical: 12,
+    paddingHorizontal: 14,
+    borderWidth: 1,
     marginBottom: 8,
   },
-  menuIcon: {
-    fontSize: 20,
+  menuIconWrap: {
+    width: 36,
+    height: 36,
+    justifyContent: 'center',
+    alignItems: 'center',
     marginRight: 12,
+  },
+  menuIcon: {
+    fontSize: 18,
   },
   menuContent: {
     flex: 1,
+    marginRight: 8,
+  },
+  menuTitleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
   },
   menuText: {
     fontSize: 16,
-    color: '#111827',
+    fontWeight: '600',
+  },
+  menuBadge: {
+    alignSelf: 'center',
   },
   menuSubtext: {
-    fontSize: 12,
-    color: '#6B7280',
+    fontSize: 13,
     marginTop: 2,
   },
   menuArrow: {
-    fontSize: 20,
-    color: '#9CA3AF',
+    fontSize: 22,
+    fontWeight: '600',
+    lineHeight: 24,
   },
   logoutSection: {
-    marginTop: 32,
-    paddingHorizontal: 24,
+    marginTop: 28,
+    paddingHorizontal: 20,
     alignItems: 'center',
-  },
-  logoutButton: {
-    backgroundColor: '#FEE2E2',
-    paddingVertical: 14,
-    paddingHorizontal: 32,
-    borderRadius: 12,
-  },
-  logoutText: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#DC2626',
   },
   versionText: {
     fontSize: 12,
-    color: '#9CA3AF',
+    fontWeight: '500',
     marginTop: 16,
-  },
-  bottomPadding: {
-    height: 48,
   },
 });
 

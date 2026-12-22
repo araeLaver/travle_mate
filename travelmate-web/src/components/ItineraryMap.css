@@ -1,4 +1,4 @@
-/* ItineraryMap */
+/* ItineraryMap - Light & Dark Accessible Design */
 
 .itin-map-container {
   position: relative;
@@ -6,7 +6,11 @@
   height: 520px;
   border-radius: 20px;
   overflow: hidden;
-  border: 1px solid rgba(99, 102, 241, 0.2);
+  border: 1px solid #cbd5e1;
+}
+
+.dark .itin-map-container {
+  border-color: rgba(148, 163, 184, 0.28);
 }
 
 .itin-map-leaflet {
@@ -14,23 +18,46 @@
   height: 100%;
 }
 
-/* Leaflet overrides for dark theme */
+/* Leaflet overrides for light/dark themes */
 .itin-map-leaflet .leaflet-control-attribution {
-  background: rgba(15, 23, 42, 0.75) !important;
-  color: rgba(255, 255, 255, 0.5) !important;
-  font-size: 0.7rem;
+  background: rgba(255, 255, 255, 0.92) !important;
+  color: #334155 !important;
+  font-size: 0.72rem;
 }
+
 .itin-map-leaflet .leaflet-control-attribution a {
-  color: rgba(99, 102, 241, 0.8) !important;
+  color: #4338ca !important;
 }
+
+.dark .itin-map-leaflet .leaflet-control-attribution {
+  background: rgba(15, 23, 42, 0.9) !important;
+  color: #cbd5e1 !important;
+}
+
+.dark .itin-map-leaflet .leaflet-control-attribution a {
+  color: #a5b4fc !important;
+}
+
 .itin-map-leaflet .leaflet-control-zoom a {
-  background: rgba(30, 27, 75, 0.9) !important;
-  border-color: rgba(99, 102, 241, 0.3) !important;
-  color: rgba(255, 255, 255, 0.8) !important;
+  background: #ffffff !important;
+  border-color: #cbd5e1 !important;
+  color: #0f172a !important;
 }
+
 .itin-map-leaflet .leaflet-control-zoom a:hover {
-  background: rgba(99, 102, 241, 0.4) !important;
-  color: #fff !important;
+  background: #eef2ff !important;
+  color: #4338ca !important;
+}
+
+.dark .itin-map-leaflet .leaflet-control-zoom a {
+  background: #111827 !important;
+  border-color: rgba(148, 163, 184, 0.35) !important;
+  color: #f8fafc !important;
+}
+
+.dark .itin-map-leaflet .leaflet-control-zoom a:hover {
+  background: #4f46e5 !important;
+  color: #ffffff !important;
 }
 
 /* Custom marker */
@@ -42,10 +69,11 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 2px solid rgba(255, 255, 255, 0.6);
+  border: 2px solid rgba(255, 255, 255, 0.85);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
   font-size: 1rem;
 }
+
 .itin-map-marker > * {
   transform: rotate(45deg);
 }
@@ -53,13 +81,14 @@
 /* Popup */
 .itin-map-popup strong {
   font-size: 0.9rem;
-  color: #1e293b;
+  color: #0f172a;
   display: block;
   margin-bottom: 2px;
 }
+
 .itin-map-popup small {
-  color: #475569;
-  font-size: 0.78rem;
+  color: #334155;
+  font-size: 0.8rem;
   line-height: 1.6;
 }
 
@@ -72,17 +101,30 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  background: rgba(15, 23, 42, 0.85);
-  color: rgba(255, 255, 255, 0.6);
+  background: rgba(248, 250, 252, 0.94);
+  color: #0f172a;
   text-align: center;
   gap: 8px;
   padding: 20px;
 }
+
+.dark .itin-map-empty {
+  background: rgba(15, 23, 42, 0.92);
+  color: #f8fafc;
+}
+
 .itin-map-empty p {
   font-size: 1rem;
+  font-weight: 600;
+  color: inherit;
   margin: 0;
 }
+
 .itin-map-empty small {
-  font-size: 0.82rem;
-  color: rgba(255, 255, 255, 0.35);
+  font-size: 0.85rem;
+  color: #475569;
+}
+
+.dark .itin-map-empty small {
+  color: #cbd5e1;
 }

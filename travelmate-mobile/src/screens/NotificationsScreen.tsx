@@ -1,9 +1,10 @@
 /**
  * Notifications Screen for TravelMate Mobile
- * Displays user notifications list
+ * Uses native stack header (no duplicate header), high-contrast read/unread states,
+ * direct delete action, and unified StateView error/empty states
  */
 
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useCallback } from 'react';
 import {
   View,
   Text,
@@ -15,11 +16,14 @@ import {
   Alert,
 } from 'react-native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { RootStackParamList } from '../navigation/AppNavigator';
+import { useTheme } from '../contexts/ThemeContext';
+import { StateView, Badge } from '../components/ui';
+import { ListSkeleton } from '../components/SkeletonLoader';
 import {
   notificationService,
   PushNotification,
-  NotificationType,
 } from '../services/notificationService';
 
 type NotificationsScreenNavigationProp = NativeStackNavigationProp<
@@ -32,36 +36,89 @@ interface Props {
 }
 
 const NotificationsScreen: React.FC<Props> = ({ navigation }) => {
+  const { theme } = useTheme();
+  const { colors, radii, layout, shadows } = theme;
+  const insets = useSafeAreaInsets();
+
   const [notifications, setNotifications] = useState<PushNotification[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [page, setPage] = useState(0);
   const [hasMore, setHasMore] = useState(true);
 
-  const loadNotifications = useCallback(async (pageNum: number = 0, append: boolean = false) => {
-    try {
-      const response = await notificationService.getNotifications(pageNum);
-
+  const loadNotifications = useCallback(
+    async (pageNum: number = 0, append: boolean = false) => {
       if (append) {
-        setNotifications(prev => [...prev, ...response.content]);
+        setIsLoadingMore(true);
       } else {
-        setNotifications(response.content);
+        setError(null);
       }
 
-      setHasMore(pageNum < response.totalPages - 1);
-      setPage(pageNum);
-    } catch (error) {
-      console.error('Failed to load notifications:', error);
-    } finally {
-      setIsLoading(false);
-      setRefreshing(false);
+      try {
+        const response = await notificationService.getNotifications(pageNum);
+
+        if (append) {
+          setNotifications((prev) => [...prev, ...response.content]);
+        } else {
+          setNotifications(response.content);
+        }
+
+        setError(null);
+        setHasMore(pageNum < response.totalPages - 1);
+        setPage(pageNum);
+      } catch (err) {
+        console.error('Failed to load notifications:', err);
+        if (!append) {
+          setError('알림 목록을 불러오지 못했습니다. 네트워크를 확인한 뒤 다시 시도해 주세요.');
+        }
+      } finally {
+        setIsLoading(false);
+        setIsLoadingMore(false);
+        setRefreshing(false);
+      }
+    },
+    []
+  );
+
+  useEffect(() => {
+    loadNotifications(0, false);
+    notificationService.clearBadge();
+  }, [loadNotifications]);
+
+  const unreadCount = notifications.filter((n) => !n.isRead).length;
+
+  const handleMarkAllRead = useCallback(async () => {
+    try {
+      await notificationService.markAllAsRead();
+      setNotifications((prev) => prev.map((n) => ({ ...n, isRead: true })));
+    } catch {
+      Alert.alert('오류', '모든 알림을 읽음 처리하지 못했습니다.');
     }
   }, []);
 
-  useEffect(() => {
-    loadNotifications();
-    notificationService.clearBadge();
-  }, [loadNotifications]);
+  useLayoutEffect(() => {
+    navigation.setOptions({
+      headerRight:
+        unreadCount > 0
+          ? () => (
+              <TouchableOpacity
+                onPress={handleMarkAllRead}
+                style={styles.headerActionButton}
+                hitSlop={layout.hitSlop}
+                activeOpacity={0.75}
+                accessibilityRole="button"
+                accessibilityLabel={`읽지 않은 알림 ${unreadCount}개 모두 읽음 처리`}
+              >
+                <Text style={[styles.headerActionText, { color: colors.primary }]}>
+                  모두 읽음
+                </Text>
+              </TouchableOpacity>
+            )
+          : () => null,
+    });
+  }, [navigation, unreadCount, handleMarkAllRead, colors.primary, layout.hitSlop]);
 
   const onRefresh = useCallback(() => {
     setRefreshing(true);
@@ -69,21 +126,23 @@ const NotificationsScreen: React.FC<Props> = ({ navigation }) => {
   }, [loadNotifications]);
 
   const loadMore = useCallback(() => {
-    if (!isLoading && hasMore) {
+    if (!isLoading && !isLoadingMore && hasMore && !error) {
       loadNotifications(page + 1, true);
     }
-  }, [isLoading, hasMore, page, loadNotifications]);
+  }, [isLoading, isLoadingMore, hasMore, error, page, loadNotifications]);
 
   const handleNotificationPress = async (notification: PushNotification) => {
-    // Mark as read
     if (!notification.isRead) {
-      await notificationService.markAsRead(notification.id);
-      setNotifications(prev =>
-        prev.map(n => (n.id === notification.id ? { ...n, isRead: true } : n))
-      );
+      try {
+        await notificationService.markAsRead(notification.id);
+        setNotifications((prev) =>
+          prev.map((n) => (n.id === notification.id ? { ...n, isRead: true } : n))
+        );
+      } catch (err) {
+        console.error('Failed to mark notification as read:', err);
+      }
     }
 
-    // Navigate based on type
     const { data } = notification;
     if (data?.groupId) {
       navigation.navigate('ChatRoom', {
@@ -104,16 +163,15 @@ const NotificationsScreen: React.FC<Props> = ({ navigation }) => {
         text: '삭제',
         style: 'destructive',
         onPress: async () => {
-          await notificationService.deleteNotification(notificationId);
-          setNotifications(prev => prev.filter(n => n.id !== notificationId));
+          try {
+            await notificationService.deleteNotification(notificationId);
+            setNotifications((prev) => prev.filter((n) => n.id !== notificationId));
+          } catch {
+            Alert.alert('오류', '알림을 삭제하지 못했습니다.');
+          }
         },
       },
     ]);
-  };
-
-  const handleMarkAllRead = async () => {
-    await notificationService.markAllAsRead();
-    setNotifications(prev => prev.map(n => ({ ...n, isRead: true })));
   };
 
   const formatTime = (dateString: string): string => {
@@ -137,82 +195,188 @@ const NotificationsScreen: React.FC<Props> = ({ navigation }) => {
 
   const renderNotification = ({ item }: { item: PushNotification }) => {
     const icon = notificationService.getNotificationIcon(item.type);
-    const color = notificationService.getNotificationColor(item.type);
+    const isUnread = !item.isRead;
 
     return (
-      <TouchableOpacity
-        style={[styles.notificationItem, !item.isRead && styles.unreadItem]}
-        onPress={() => handleNotificationPress(item)}
-        onLongPress={() => handleDelete(item.id)}
-        activeOpacity={0.7}
+      <View
+        style={[
+          styles.notificationCard,
+          {
+            backgroundColor: isUnread ? colors.primarySoft : colors.surface,
+            borderColor: isUnread ? colors.primaryBorder : colors.border,
+            borderRadius: radii.md,
+          },
+          shadows.sm,
+        ]}
       >
-        <View style={[styles.iconContainer, { backgroundColor: `${color}20` }]}>
-          <Text style={styles.icon}>{icon}</Text>
-        </View>
+        {isUnread ? (
+          <View
+            style={[
+              styles.unreadAccentBar,
+              { backgroundColor: colors.primary },
+            ]}
+          />
+        ) : null}
 
-        <View style={styles.contentContainer}>
-          <Text style={[styles.title, !item.isRead && styles.unreadText]} numberOfLines={1}>
-            {item.title}
-          </Text>
-          <Text style={styles.body} numberOfLines={2}>
-            {item.body}
-          </Text>
-          <Text style={styles.time}>{formatTime(item.createdAt)}</Text>
-        </View>
+        <TouchableOpacity
+          style={styles.notificationMain}
+          onPress={() => handleNotificationPress(item)}
+          onLongPress={() => handleDelete(item.id)}
+          activeOpacity={0.75}
+          accessibilityRole="button"
+          accessibilityLabel={`${isUnread ? '읽지 않은 알림: ' : ''}${item.title}, ${item.body}, ${formatTime(item.createdAt)}`}
+          accessibilityHint="탭하여 자세히 보거나 길게 눌러 삭제할 수 있습니다"
+        >
+          <View
+            style={[
+              styles.iconContainer,
+              {
+                backgroundColor: isUnread ? colors.surface : colors.surfaceMuted,
+                borderColor: isUnread ? colors.primaryBorder : colors.border,
+              },
+            ]}
+          >
+            <Text style={styles.icon} accessibilityElementsHidden>
+              {icon}
+            </Text>
+          </View>
 
-        {!item.isRead && <View style={styles.unreadDot} />}
-      </TouchableOpacity>
+          <View style={styles.contentContainer}>
+            <View style={styles.titleRow}>
+              <Text
+                style={[
+                  styles.title,
+                  {
+                    color: isUnread ? colors.textPrimary : colors.textSecondary,
+                    fontWeight: isUnread ? '700' : '500',
+                  },
+                ]}
+                numberOfLines={1}
+              >
+                {item.title}
+              </Text>
+              {isUnread ? (
+                <View
+                  style={[styles.unreadDot, { backgroundColor: colors.primary }]}
+                />
+              ) : null}
+            </View>
+
+            <Text
+              style={[
+                styles.body,
+                { color: isUnread ? colors.textPrimary : colors.textMuted },
+              ]}
+              numberOfLines={2}
+            >
+              {item.body}
+            </Text>
+
+            <Text style={[styles.time, { color: colors.textMuted }]}>
+              {formatTime(item.createdAt)}
+            </Text>
+          </View>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          style={styles.deleteButton}
+          onPress={() => handleDelete(item.id)}
+          hitSlop={layout.hitSlop}
+          activeOpacity={0.7}
+          accessibilityRole="button"
+          accessibilityLabel={`${item.title} 알림 삭제`}
+        >
+          <Text style={[styles.deleteButtonText, { color: colors.textMuted }]}>
+            ✕
+          </Text>
+        </TouchableOpacity>
+      </View>
+    );
+  };
+
+  const renderListHeader = () => {
+    if (notifications.length === 0) return null;
+    return (
+      <View style={styles.summaryBar}>
+        <View style={styles.summaryLeft}>
+          {unreadCount > 0 ? (
+            <Badge label={`읽지 않음 ${unreadCount}건`} tone="primary" size="sm" />
+          ) : (
+            <Badge label="모두 확인함" tone="neutral" size="sm" />
+          )}
+        </View>
+        <Text style={[styles.summaryHint, { color: colors.textMuted }]}>
+          ✕ 버튼 또는 길게 눌러 삭제
+        </Text>
+      </View>
     );
   };
 
   const renderEmptyList = () => (
-    <View style={styles.emptyContainer}>
-      <Text style={styles.emptyIcon}>🔔</Text>
-      <Text style={styles.emptyText}>알림이 없습니다</Text>
-      <Text style={styles.emptySubtext}>새로운 활동이 있으면 알려드릴게요</Text>
+    <View style={styles.stateWrap}>
+      <StateView
+        icon="🔔"
+        title="알림이 없습니다"
+        description="새로운 동행 요청, 메시지, NFT 수집 소식이 있으면 이곳에서 알려드릴게요."
+      />
     </View>
   );
 
   const renderFooter = () => {
-    if (!hasMore) return null;
+    if (!isLoadingMore) return null;
     return (
       <View style={styles.footerLoader}>
-        <ActivityIndicator size="small" color="#3B82F6" />
+        <ActivityIndicator size="small" color={colors.primary} />
       </View>
     );
   };
 
   if (isLoading) {
+    return <ListSkeleton count={6} />;
+  }
+
+  if (error && notifications.length === 0) {
     return (
-      <View style={styles.loadingContainer}>
-        <ActivityIndicator size="large" color="#3B82F6" />
+      <View
+        style={[
+          styles.errorContainer,
+          { backgroundColor: colors.background, paddingBottom: Math.max(insets.bottom, 16) },
+        ]}
+      >
+        <StateView
+          icon="⚠️"
+          title="알림을 불러올 수 없습니다"
+          description={error}
+          actionLabel="다시 시도"
+          onAction={() => {
+            setIsLoading(true);
+            loadNotifications(0, false);
+          }}
+        />
       </View>
     );
   }
 
-  const unreadCount = notifications.filter(n => !n.isRead).length;
-
   return (
-    <View style={styles.container}>
-      {/* Header */}
-      <View style={styles.header}>
-        <Text style={styles.headerTitle}>알림</Text>
-        {unreadCount > 0 && (
-          <TouchableOpacity onPress={handleMarkAllRead} style={styles.markAllButton}>
-            <Text style={styles.markAllText}>모두 읽음</Text>
-          </TouchableOpacity>
-        )}
-      </View>
-
-      {/* Notifications List */}
+    <View style={[styles.container, { backgroundColor: colors.background }]}>
       <FlatList
         data={notifications}
         renderItem={renderNotification}
-        keyExtractor={item => item.id.toString()}
-        contentContainerStyle={styles.listContainer}
+        keyExtractor={(item) => item.id.toString()}
+        contentContainerStyle={[
+          styles.listContainer,
+          { paddingBottom: Math.max(insets.bottom, 16) + 16 },
+          notifications.length === 0 && styles.emptyListContent,
+        ]}
         refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={onRefresh}
+            tintColor={colors.primary}
+            colors={[colors.primary]}
+          />
         }
+        ListHeaderComponent={renderListHeader}
         ListEmptyComponent={renderEmptyList}
         ListFooterComponent={renderFooter}
         onEndReached={loadMore}
@@ -226,61 +390,71 @@ const NotificationsScreen: React.FC<Props> = ({ navigation }) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F9FAFB',
   },
-  loadingContainer: {
+  errorContainer: {
     flex: 1,
+    justifyContent: 'center',
+    paddingHorizontal: 20,
+  },
+  headerActionButton: {
+    minHeight: 44,
+    paddingHorizontal: 10,
     justifyContent: 'center',
     alignItems: 'center',
   },
-  header: {
+  headerActionText: {
+    fontSize: 15,
+    fontWeight: '700',
+  },
+  summaryBar: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
     alignItems: 'center',
-    paddingHorizontal: 20,
-    paddingTop: 60,
-    paddingBottom: 16,
-    backgroundColor: '#FFFFFF',
-    borderBottomWidth: 1,
-    borderBottomColor: '#E5E7EB',
+    justifyContent: 'space-between',
+    marginBottom: 12,
+    paddingHorizontal: 2,
   },
-  headerTitle: {
-    fontSize: 28,
-    fontWeight: 'bold',
-    color: '#111827',
+  summaryLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
   },
-  markAllButton: {
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-  },
-  markAllText: {
-    color: '#3B82F6',
-    fontSize: 14,
-    fontWeight: '600',
+  summaryHint: {
+    fontSize: 12,
+    fontWeight: '500',
   },
   listContainer: {
-    padding: 16,
+    paddingHorizontal: 16,
+    paddingTop: 14,
   },
-  notificationItem: {
+  emptyListContent: {
+    flexGrow: 1,
+    justifyContent: 'center',
+  },
+  stateWrap: {
+    paddingVertical: 24,
+  },
+  notificationCard: {
+    flexDirection: 'row',
+    alignItems: 'stretch',
+    borderWidth: 1,
+    marginBottom: 10,
+    overflow: 'hidden',
+  },
+  unreadAccentBar: {
+    width: 4,
+  },
+  notificationMain: {
+    flex: 1,
     flexDirection: 'row',
     alignItems: 'flex-start',
-    backgroundColor: '#FFFFFF',
-    borderRadius: 12,
-    padding: 16,
-    marginBottom: 12,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.05,
-    shadowRadius: 4,
-    elevation: 2,
-  },
-  unreadItem: {
-    backgroundColor: '#EFF6FF',
+    paddingVertical: 14,
+    paddingLeft: 14,
+    paddingRight: 4,
   },
   iconContainer: {
     width: 44,
     height: 44,
     borderRadius: 22,
+    borderWidth: 1,
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: 12,
@@ -291,53 +465,40 @@ const styles = StyleSheet.create({
   contentContainer: {
     flex: 1,
   },
-  title: {
-    fontSize: 15,
-    fontWeight: '500',
-    color: '#374151',
+  titleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
     marginBottom: 4,
   },
-  unreadText: {
-    fontWeight: '600',
-    color: '#111827',
-  },
-  body: {
-    fontSize: 14,
-    color: '#6B7280',
-    lineHeight: 20,
-    marginBottom: 6,
-  },
-  time: {
-    fontSize: 12,
-    color: '#9CA3AF',
+  title: {
+    fontSize: 15,
+    flexShrink: 1,
   },
   unreadDot: {
     width: 8,
     height: 8,
     borderRadius: 4,
-    backgroundColor: '#3B82F6',
-    marginLeft: 8,
-    marginTop: 4,
   },
-  emptyContainer: {
-    flex: 1,
+  body: {
+    fontSize: 14,
+    lineHeight: 20,
+    marginBottom: 6,
+  },
+  time: {
+    fontSize: 12,
+    fontWeight: '500',
+  },
+  deleteButton: {
+    minWidth: 44,
+    minHeight: 44,
     justifyContent: 'center',
     alignItems: 'center',
-    paddingVertical: 80,
+    paddingHorizontal: 8,
   },
-  emptyIcon: {
-    fontSize: 48,
-    marginBottom: 16,
-  },
-  emptyText: {
-    fontSize: 18,
+  deleteButtonText: {
+    fontSize: 15,
     fontWeight: '600',
-    color: '#374151',
-    marginBottom: 8,
-  },
-  emptySubtext: {
-    fontSize: 14,
-    color: '#9CA3AF',
   },
   footerLoader: {
     paddingVertical: 20,

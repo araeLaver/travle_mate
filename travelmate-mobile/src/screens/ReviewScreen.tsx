@@ -1,5 +1,6 @@
 /**
  * Review Write Screen — post-travel mutual review
+ * Accessible 48x48 star touch targets, high-contrast summary, FormInput, and safe area footer
  */
 
 import React, { useState } from 'react';
@@ -8,16 +9,18 @@ import {
   Text,
   StyleSheet,
   ScrollView,
-  TextInput,
   TouchableOpacity,
   Alert,
   KeyboardAvoidingView,
   Platform,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RouteProp } from '@react-navigation/native';
 import { RootStackParamList } from '../navigation/AppNavigator';
 import { apiClient } from '../services/apiClient';
+import { useTheme } from '../contexts/ThemeContext';
+import { Badge, Button, FormInput } from '../components/ui';
 
 type ReviewScreenNavigationProp = NativeStackNavigationProp<
   RootStackParamList,
@@ -31,7 +34,13 @@ interface Props {
   route: ReviewScreenRouteProp;
 }
 
-const CRITERIA = [
+interface ReviewCriterion {
+  key: string;
+  label: string;
+  description: string;
+}
+
+const CRITERIA: ReviewCriterion[] = [
   { key: 'punctuality', label: '시간 약속', description: '약속 시간을 잘 지켰나요?' },
   { key: 'manner', label: '매너', description: '함께 있을 때 매너가 좋았나요?' },
   { key: 'communication', label: '소통', description: '의사소통이 원활했나요?' },
@@ -40,6 +49,10 @@ const CRITERIA = [
 
 const ReviewScreen: React.FC<Props> = ({ navigation, route }) => {
   const { matchId, targetUserNickname } = route.params;
+  const { theme } = useTheme();
+  const { colors, radii, layout, shadows } = theme;
+  const insets = useSafeAreaInsets();
+
   const [ratings, setRatings] = useState<Record<string, number>>({
     punctuality: 0,
     manner: 0,
@@ -49,17 +62,21 @@ const ReviewScreen: React.FC<Props> = ({ navigation, route }) => {
   const [comment, setComment] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
-  const overallRating =
-    Object.values(ratings).reduce((sum, r) => sum + r, 0) / CRITERIA.length;
+  const ratedCount = CRITERIA.filter((c) => ratings[c.key] > 0).length;
+  const remainingCount = CRITERIA.length - ratedCount;
+  const isComplete = remainingCount === 0;
+
+  const ratingSum = Object.values(ratings).reduce((sum, r) => sum + r, 0);
+  const overallRating = ratingSum / CRITERIA.length;
+  const displayRating = ratedCount > 0 ? ratingSum / ratedCount : 0;
 
   const handleRating = (key: string, value: number) => {
     setRatings((prev) => ({ ...prev, [key]: value }));
   };
 
   const handleSubmit = async () => {
-    const incomplete = CRITERIA.some((c) => ratings[c.key] === 0);
-    if (incomplete) {
-      Alert.alert('알림', '모든 항목을 평가해주세요.');
+    if (!isComplete) {
+      Alert.alert('알림', `아직 평가하지 않은 항목이 ${remainingCount}개 있습니다.`);
       return;
     }
 
@@ -81,97 +98,185 @@ const ReviewScreen: React.FC<Props> = ({ navigation, route }) => {
     }
   };
 
-  const renderStarRow = (key: string) => {
-    const currentRating = ratings[key];
+  const renderStarRow = (criterion: ReviewCriterion) => {
+    const currentRating = ratings[criterion.key];
     return (
-      <View style={styles.starRow}>
-        {[1, 2, 3, 4, 5].map((star) => (
-          <TouchableOpacity
-            key={star}
-            onPress={() => handleRating(key, star)}
-            style={styles.starButton}
-          >
-            <Text
+      <View style={styles.starRow} accessibilityRole="radiogroup" accessibilityLabel={criterion.label}>
+        {[1, 2, 3, 4, 5].map((star) => {
+          const isFilled = star <= currentRating;
+          return (
+            <TouchableOpacity
+              key={star}
+              onPress={() => handleRating(criterion.key, star)}
+              accessibilityRole="button"
+              accessibilityLabel={`${criterion.label} ${star}점`}
+              accessibilityState={{ selected: star === currentRating }}
+              hitSlop={layout.hitSlop}
+              activeOpacity={0.7}
               style={[
-                styles.star,
-                star <= currentRating && styles.starFilled,
+                styles.starButton,
+                {
+                  borderRadius: radii.md,
+                  backgroundColor: isFilled ? colors.warningBg : colors.surfaceMuted,
+                  borderColor: isFilled ? colors.starFilled : colors.border,
+                },
               ]}
             >
-              {star <= currentRating ? '\u2605' : '\u2606'}
-            </Text>
-          </TouchableOpacity>
-        ))}
+              <Text
+                style={[
+                  styles.star,
+                  { color: isFilled ? colors.starFilled : colors.starEmpty },
+                ]}
+                accessibilityElementsHidden
+              >
+                {isFilled ? '★' : '☆'}
+              </Text>
+            </TouchableOpacity>
+          );
+        })}
       </View>
     );
   };
 
   return (
     <KeyboardAvoidingView
-      style={styles.container}
+      style={[styles.container, { backgroundColor: colors.background }]}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      keyboardVerticalOffset={Platform.OS === 'ios' ? 90 : 0}
     >
-      <ScrollView style={styles.scrollView}>
+      <ScrollView
+        style={styles.scrollView}
+        contentContainerStyle={styles.scrollContent}
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+      >
         {/* Header */}
         <View style={styles.header}>
-          <Text style={styles.title}>
+          <Text style={[styles.title, { color: colors.textPrimary }]}>
             {targetUserNickname}님과의 동행은 어떠셨나요?
           </Text>
-          <Text style={styles.subtitle}>
-            솔직한 리뷰는 다른 여행자에게 도움이 됩니다
+          <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
+            솔직한 리뷰는 다른 여행자가 믿고 동행하는 데 큰 도움이 됩니다.
           </Text>
         </View>
 
         {/* Rating Criteria */}
-        {CRITERIA.map((criterion) => (
-          <View key={criterion.key} style={styles.criterionCard}>
-            <View style={styles.criterionHeader}>
-              <Text style={styles.criterionLabel}>{criterion.label}</Text>
-              <Text style={styles.criterionDesc}>{criterion.description}</Text>
+        {CRITERIA.map((criterion) => {
+          const currentRating = ratings[criterion.key];
+          return (
+            <View
+              key={criterion.key}
+              style={[
+                styles.criterionCard,
+                shadows.sm,
+                {
+                  backgroundColor: colors.surface,
+                  borderColor: currentRating > 0 ? colors.primaryBorder : colors.border,
+                  borderRadius: radii.lg,
+                },
+              ]}
+            >
+              <View style={styles.criterionHeader}>
+                <View style={styles.criterionTitleBlock}>
+                  <Text style={[styles.criterionLabel, { color: colors.textPrimary }]}>
+                    {criterion.label}
+                  </Text>
+                  <Text style={[styles.criterionDesc, { color: colors.textMuted }]}>
+                    {criterion.description}
+                  </Text>
+                </View>
+                <Badge
+                  label={currentRating > 0 ? `${currentRating} / 5` : '미선택'}
+                  tone={currentRating > 0 ? 'primary' : 'neutral'}
+                  size="md"
+                />
+              </View>
+              {renderStarRow(criterion)}
             </View>
-            {renderStarRow(criterion.key)}
-          </View>
-        ))}
+          );
+        })}
 
-        {/* Overall Score */}
-        <View style={styles.overallCard}>
-          <Text style={styles.overallLabel}>종합 평점</Text>
-          <Text style={styles.overallValue}>
-            {overallRating > 0 ? overallRating.toFixed(1) : '-'}
-          </Text>
+        {/* Overall Score Card */}
+        <View
+          style={[
+            styles.overallCard,
+            {
+              backgroundColor: colors.primarySoft,
+              borderColor: colors.primaryBorder,
+              borderRadius: radii.lg,
+            },
+          ]}
+        >
+          <View style={styles.overallTextWrap}>
+            <Text style={[styles.overallLabel, { color: colors.textPrimary }]}>종합 평점</Text>
+            <Text style={[styles.overallSubtext, { color: colors.textSecondary }]}>
+              {remainingCount > 0
+                ? `미입력 항목 ${remainingCount}개 남음 (${ratedCount}/${CRITERIA.length} 완료)`
+                : '모든 항목 평가 완료! 리뷰를 등록할 수 있어요.'}
+            </Text>
+          </View>
+          <View style={styles.overallScoreWrap}>
+            <Text style={[styles.overallValue, { color: colors.primary }]}>
+              {ratedCount > 0 ? displayRating.toFixed(1) : '-'}
+            </Text>
+            <Text style={[styles.overallMax, { color: colors.textSecondary }]}>/ 5.0</Text>
+          </View>
         </View>
 
         {/* Comment */}
         <View style={styles.commentSection}>
-          <Text style={styles.commentLabel}>한 줄 리뷰 (선택)</Text>
-          <TextInput
-            style={styles.commentInput}
-            placeholder="함께한 여행에 대한 소감을 남겨주세요"
-            placeholderTextColor="#9CA3AF"
+          <FormInput
+            label="한 줄 리뷰 (선택)"
             value={comment}
             onChangeText={setComment}
+            placeholder="함께한 여행에 대한 소감을 남겨주세요"
             multiline
+            numberOfLines={4}
             maxLength={300}
-            textAlignVertical="top"
+            showCharCount
+            helperText="따뜻한 후기는 동행자의 신뢰도를 높여줍니다."
           />
-          <Text style={styles.charCount}>{comment.length}/300</Text>
         </View>
-
-        {/* Submit */}
-        <TouchableOpacity
-          style={[
-            styles.submitButton,
-            submitting && styles.submitButtonDisabled,
-          ]}
-          onPress={handleSubmit}
-          disabled={submitting}
-        >
-          <Text style={styles.submitButtonText}>
-            {submitting ? '등록 중...' : '리뷰 등록'}
-          </Text>
-        </TouchableOpacity>
-
-        <View style={styles.bottomPadding} />
       </ScrollView>
+
+      {/* Sticky Footer with Visual Hint & Submit Button */}
+      <View
+        style={[
+          styles.footer,
+          {
+            backgroundColor: colors.surface,
+            borderTopColor: colors.border,
+            paddingBottom: Math.max(insets.bottom, 16),
+          },
+        ]}
+      >
+        {!isComplete && (
+          <View
+            accessibilityRole="alert"
+            style={[
+              styles.hintBanner,
+              {
+                backgroundColor: colors.warningBg,
+                borderColor: colors.warning,
+                borderRadius: radii.sm,
+              },
+            ]}
+          >
+            <Text style={[styles.hintText, { color: colors.warningText }]}>
+              남은 평가 항목 {remainingCount}개의 별점을 선택하면 등록할 수 있어요.
+            </Text>
+          </View>
+        )}
+
+        <Button
+          title={submitting ? '등록 중...' : '리뷰 등록'}
+          onPress={handleSubmit}
+          loading={submitting}
+          disabled={!isComplete}
+          fullWidth
+          size="lg"
+        />
+      </View>
     </KeyboardAvoidingView>
   );
 };
@@ -179,123 +284,124 @@ const ReviewScreen: React.FC<Props> = ({ navigation, route }) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F9FAFB',
   },
   scrollView: {
     flex: 1,
   },
+  scrollContent: {
+    paddingHorizontal: 16,
+    paddingTop: 20,
+    paddingBottom: 28,
+  },
   header: {
-    padding: 24,
-    paddingBottom: 16,
+    marginBottom: 18,
+    paddingHorizontal: 4,
   },
   title: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    color: '#111827',
+    fontSize: 21,
+    fontWeight: '800',
+    lineHeight: 28,
+    letterSpacing: -0.2,
   },
   subtitle: {
     fontSize: 14,
-    color: '#6B7280',
-    marginTop: 4,
+    lineHeight: 20,
+    marginTop: 6,
   },
   criterionCard: {
-    backgroundColor: '#fff',
-    marginHorizontal: 16,
-    marginBottom: 8,
+    marginBottom: 12,
     padding: 16,
-    borderRadius: 12,
+    borderWidth: 1,
   },
   criterionHeader: {
-    marginBottom: 10,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'flex-start',
+    marginBottom: 14,
+    gap: 12,
+  },
+  criterionTitleBlock: {
+    flex: 1,
   },
   criterionLabel: {
     fontSize: 16,
-    fontWeight: '600',
-    color: '#111827',
+    fontWeight: '700',
   },
   criterionDesc: {
     fontSize: 13,
-    color: '#6B7280',
-    marginTop: 2,
+    lineHeight: 18,
+    marginTop: 3,
   },
   starRow: {
     flexDirection: 'row',
-    gap: 4,
+    justifyContent: 'space-between',
+    gap: 8,
   },
   starButton: {
-    padding: 4,
+    flex: 1,
+    minWidth: 48,
+    minHeight: 48,
+    borderWidth: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   star: {
-    fontSize: 28,
-    color: '#D1D5DB',
-  },
-  starFilled: {
-    color: '#F59E0B',
+    fontSize: 26,
+    lineHeight: 30,
   },
   overallCard: {
-    backgroundColor: '#EFF6FF',
-    marginHorizontal: 16,
-    marginTop: 8,
-    padding: 16,
-    borderRadius: 12,
+    marginTop: 4,
+    padding: 18,
+    borderWidth: 1,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+    gap: 12,
+  },
+  overallTextWrap: {
+    flex: 1,
   },
   overallLabel: {
     fontSize: 16,
-    fontWeight: '600',
-    color: '#1E40AF',
+    fontWeight: '700',
+  },
+  overallSubtext: {
+    fontSize: 13,
+    fontWeight: '500',
+    marginTop: 4,
+    lineHeight: 18,
+  },
+  overallScoreWrap: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    gap: 3,
   },
   overallValue: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    color: '#1E40AF',
+    fontSize: 28,
+    fontWeight: '800',
+  },
+  overallMax: {
+    fontSize: 13,
+    fontWeight: '600',
   },
   commentSection: {
-    marginHorizontal: 16,
-    marginTop: 16,
+    marginTop: 18,
   },
-  commentLabel: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#374151',
-    marginBottom: 8,
+  footer: {
+    paddingHorizontal: 16,
+    paddingTop: 12,
+    borderTopWidth: 1,
+    gap: 10,
   },
-  commentInput: {
-    backgroundColor: '#fff',
-    borderRadius: 12,
-    padding: 14,
-    fontSize: 15,
-    color: '#111827',
-    minHeight: 100,
+  hintBanner: {
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    paddingHorizontal: 12,
+    paddingVertical: 8,
   },
-  charCount: {
-    fontSize: 12,
-    color: '#9CA3AF',
-    textAlign: 'right',
-    marginTop: 4,
-  },
-  submitButton: {
-    backgroundColor: '#3B82F6',
-    marginHorizontal: 16,
-    marginTop: 24,
-    paddingVertical: 16,
-    borderRadius: 12,
-    alignItems: 'center',
-  },
-  submitButtonDisabled: {
-    opacity: 0.6,
-  },
-  submitButtonText: {
-    fontSize: 16,
+  hintText: {
+    fontSize: 13,
     fontWeight: '600',
-    color: '#fff',
-  },
-  bottomPadding: {
-    height: 48,
+    textAlign: 'center',
   },
 });
 

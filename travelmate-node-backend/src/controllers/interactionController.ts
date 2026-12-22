@@ -31,10 +31,11 @@ export const togglePostLike = async (req: AuthRequest, res: Response) => {
 // ==================== User Follows ====================
 
 export const followUser = async (req: AuthRequest, res: Response) => {
-  const { followingId } = req.params;
+  const rawFollowingId = req.params.followingId;
+  const followingId = Array.isArray(rawFollowingId) ? rawFollowingId[0] : rawFollowingId;
   const followerId = req.user?.id;
 
-  if (followerId === parseInt(followingId)) {
+  if (!followingId || followerId === parseInt(followingId, 10)) {
     return res.status(400).json({ error: 'Cannot follow yourself' });
   }
 
