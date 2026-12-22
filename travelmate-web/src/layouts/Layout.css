@@ -515,6 +515,9 @@
 .main-content {
   flex: 1;
   min-width: 0;
+  position: relative;
+  z-index: 0;
+  isolation: isolate;
   background-color: var(--layout-bg);
   padding: 0;
 }

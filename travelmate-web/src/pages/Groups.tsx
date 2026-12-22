@@ -1,12 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { groupService, TravelGroup } from '../services/groupService';
 import { useToast } from '../components/Toast';
 import { getErrorMessage, logError } from '../utils/errorHandler';
 import AdBanner from '../components/ads/AdBanner';
 import SEOHead from '../components/SEOHead';
 import PageBackground from '../components/PageBackground';
+import ShareButton from '../components/ShareButton';
 
 const fadeInUp = {
   initial: { opacity: 0, y: 20 },
@@ -24,10 +25,11 @@ const staggerContainer = {
 
 const Groups: React.FC = () => {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const toast = useToast();
   const [groups, setGroups] = useState<TravelGroup[]>([]);
   const [filteredGroups, setFilteredGroups] = useState<TravelGroup[]>([]);
-  const [searchQuery, setSearchQuery] = useState('');
+  const [searchQuery, setSearchQuery] = useState(() => searchParams.get('q') || '');
   const [selectedTab, setSelectedTab] = useState<'all' | 'my' | 'recommended'>('all');
   const [filters, setFilters] = useState({
     destination: '',
@@ -60,6 +62,13 @@ const Groups: React.FC = () => {
     active: 'bg-blue-500',
     completed: 'bg-gray-500',
   };
+
+  useEffect(() => {
+    const queryParam = searchParams.get('q');
+    if (queryParam !== null) {
+      setSearchQuery(queryParam);
+    }
+  }, [searchParams]);
 
   useEffect(() => {
     loadGroups();
@@ -100,6 +109,7 @@ const Groups: React.FC = () => {
     let filtered = [...groups];
 
     if (searchQuery.trim()) {
+      const normalizedQuery = searchQuery.trim().toLowerCase();
       try {
         filtered = await groupService.searchGroups(searchQuery.trim(), {
           destination: filters.destination || undefined,
@@ -109,6 +119,13 @@ const Groups: React.FC = () => {
         });
       } catch {
         // 에러 발생 시 로컬 필터링 사용
+        filtered = filtered.filter(
+          group =>
+            group.name.toLowerCase().includes(normalizedQuery) ||
+            group.destination.toLowerCase().includes(normalizedQuery) ||
+            group.description.toLowerCase().includes(normalizedQuery) ||
+            group.tags.some(tag => tag.toLowerCase().includes(normalizedQuery))
+        );
       }
     } else {
       if (filters.destination) {
@@ -193,6 +210,8 @@ const Groups: React.FC = () => {
         title="여행 그룹 - 함께하는 여행"
         description="Fryndo 여행 그룹에서 마음이 맞는 여행 메이트를 찾아보세요. 목적지별, 여행 스타일별 그룹을 검색하고 새로운 여행 동반자와 특별한 추억을 만드세요."
         canonical="https://fryndo.com/groups"
+        ogType="website"
+        ogUrl="https://fryndo.com/groups"
       />
       <PageBackground />
 
@@ -420,12 +439,12 @@ const Groups: React.FC = () => {
                   </div>
 
                   {/* Actions */}
-                  <div className="flex gap-3">
+                  <div className="flex flex-wrap items-center gap-2">
                     {isMyGroup(group) ? (
                       <>
                         <button
                           onClick={() => navigate(`/groups/${group.id}`)}
-                          className="flex-1 py-2.5 bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 rounded-xl font-medium border border-gray-200 dark:border-gray-700 hover:bg-gray-200 dark:hover:bg-gray-700 transition-all"
+                          className="flex-1 min-h-[44px] py-2.5 px-3 bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-gray-200 rounded-xl font-medium border border-gray-200 dark:border-gray-700 hover:bg-gray-200 dark:hover:bg-gray-700 transition-all"
                         >
                           그룹 보기
                         </button>
@@ -434,7 +453,7 @@ const Groups: React.FC = () => {
                           <button
                             onClick={() => handleLeaveGroup(group.id)}
                             disabled={actionLoading === `leave-${group.id}`}
-                            className="px-4 py-2.5 bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400 rounded-xl font-medium hover:bg-red-200 dark:hover:bg-red-900/50 transition-all disabled:opacity-50"
+                            className="min-h-[44px] px-4 py-2.5 bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300 rounded-xl font-medium hover:bg-red-200 dark:hover:bg-red-900/50 transition-all disabled:opacity-50"
                           >
                             {actionLoading === `leave-${group.id}` ? '...' : '탈퇴'}
                           </button>
@@ -444,7 +463,7 @@ const Groups: React.FC = () => {
                       <>
                         <button
                           onClick={() => navigate(`/groups/${group.id}`)}
-                          className="flex-1 py-2.5 bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 rounded-xl font-medium border border-gray-200 dark:border-gray-700 hover:bg-gray-200 dark:hover:bg-gray-700 transition-all"
+                          className="flex-1 min-h-[44px] py-2.5 px-3 bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-gray-200 rounded-xl font-medium border border-gray-200 dark:border-gray-700 hover:bg-gray-200 dark:hover:bg-gray-700 transition-all"
                         >
                           상세보기
                         </button>
@@ -452,13 +471,21 @@ const Groups: React.FC = () => {
                           <button
                             onClick={() => handleJoinGroup(group.id)}
                             disabled={actionLoading === `join-${group.id}`}
-                            className="flex-1 py-2.5 bg-gradient-to-r from-violet-600 to-pink-600 text-white rounded-xl font-medium hover:shadow-lg hover:shadow-violet-500/30 transition-all disabled:opacity-50"
+                            className="flex-1 min-h-[44px] py-2.5 px-3 bg-gradient-to-r from-violet-600 to-pink-600 text-white rounded-xl font-medium hover:shadow-lg hover:shadow-violet-500/30 transition-all disabled:opacity-50"
                           >
                             {actionLoading === `join-${group.id}` ? '가입중...' : '가입하기'}
                           </button>
                         )}
                       </>
                     )}
+                    <ShareButton
+                      title={`[Fryndo] ${group.name} 같이 갈 여행 동행 구해요!`}
+                      text={`${group.destination} 여행 그룹 '${group.name}'에 함께해요 (${group.currentMembers}/${group.maxMembers}명)`}
+                      url={`${typeof window !== 'undefined' ? window.location.origin : 'https://fryndo.com'}/groups?q=${encodeURIComponent(group.name)}`}
+                      utmCampaign={`group_${group.id}`}
+                      size="sm"
+                      variant="button"
+                    />
                   </div>
                 </div>
               </motion.article>

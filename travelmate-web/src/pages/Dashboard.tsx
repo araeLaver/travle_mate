@@ -9,6 +9,14 @@ import AdBanner from '../components/ads/AdBanner';
 import { MatchCardSkeleton, ListItemSkeleton, SkeletonList } from '../components/SkeletonLoader';
 import PageBackground from '../components/PageBackground';
 import { usePullToRefresh } from '../hooks/usePullToRefresh';
+import ShareButton from '../components/ShareButton';
+import QuickOnboardingModal, {
+  QuickOnboardingPreferences,
+  getQuickOnboardingPreferences,
+  hasCompletedQuickOnboarding,
+} from '../components/QuickOnboardingModal';
+
+const DASHBOARD_MOODS = ['여행 중', '맛집 탐방', '산 좋아', '인생샷 찍기', '카페 투어', '문화 체험'];
 
 const fadeInUp = {
   initial: { opacity: 0, y: 20 },
@@ -30,7 +38,12 @@ const Dashboard: React.FC = () => {
   const [nearbyUsers, setNearbyUsers] = useState<TravelMate[]>([]);
   const [isDiscovering, setIsDiscovering] = useState(false);
   const [isInitialLoading, setIsInitialLoading] = useState(true);
-  const [currentMood, setCurrentMood] = useState('여행 중');
+  const [currentMood, setCurrentMood] = useState(() => {
+    const saved = getQuickOnboardingPreferences();
+    const matched = saved?.styles.find(style => DASHBOARD_MOODS.includes(style));
+    return matched || '여행 중';
+  });
+  const [isOnboardingOpen, setIsOnboardingOpen] = useState(() => !hasCompletedQuickOnboarding());
   const [discoveryCount, setDiscoveryCount] = useState(0);
   const [currentLocation, setCurrentLocation] = useState<Location | null>(null);
   const [searchRadius, setSearchRadius] = useState(5);
@@ -43,7 +56,30 @@ const Dashboard: React.FC = () => {
   // 풀투리프레시를 위한 컨테이너 ref
   const mainContainerRef = useRef<HTMLDivElement>(null);
 
-  const moods = ['여행 중', '맛집 탐방', '산 좋아', '인생샷 찍기', '카페 투어', '문화 체험'];
+  const moods = DASHBOARD_MOODS;
+
+  const handleOnboardingComplete = useCallback(
+    (prefs: QuickOnboardingPreferences) => {
+      const matchedMood = prefs.styles.find(style => DASHBOARD_MOODS.includes(style));
+      if (matchedMood) {
+        setCurrentMood(matchedMood);
+      }
+      setIsOnboardingOpen(false);
+      toast.success(
+        matchedMood
+          ? `'${matchedMood}' 취향이 반영되었어요! 맞춤 동행을 찾아보세요.`
+          : '여행 취향이 저장되었어요! 맞춤 동행을 찾아보세요.'
+      );
+    },
+    [toast]
+  );
+
+  const handleOnboardingExploreGroups = useCallback(
+    (query: string) => {
+      navigate(query ? `/groups?q=${encodeURIComponent(query)}` : '/groups');
+    },
+    [navigate]
+  );
 
   useEffect(() => {
     initializeLocation();
@@ -250,6 +286,26 @@ const Dashboard: React.FC = () => {
             </div>
           </div>
         )}
+        {/* Top Action Bar */}
+        <div className="flex flex-wrap items-center justify-end gap-2 mb-6">
+          <button
+            type="button"
+            onClick={() => setIsOnboardingOpen(true)}
+            className="min-h-[44px] px-4 py-2 text-sm font-semibold rounded-xl bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-700 text-gray-800 dark:text-gray-100 hover:bg-violet-50 dark:hover:bg-gray-800 hover:border-violet-400 transition-colors flex items-center gap-2 shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-600"
+          >
+            <span aria-hidden="true">🎯</span>
+            <span>취향 설정</span>
+          </button>
+          <ShareButton
+            title="Fryndo — 30초 만에 취향 맞는 여행 동행자 찾기"
+            text="혼자 떠나기 아쉬울 때, Fryndo에서 여행 스타일이 맞는 동행자와 소그룹을 찾아보세요!"
+            url={`${typeof window !== 'undefined' ? window.location.origin : 'https://fryndo.com'}/groups`}
+            utmCampaign="dashboard_invite"
+            size="sm"
+            variant="button"
+          />
+        </div>
+
         {/* Header */}
         <motion.header
           className="text-center mb-12"
@@ -638,6 +694,13 @@ const Dashboard: React.FC = () => {
           </div>
         </motion.nav>
       </div>
+
+      <QuickOnboardingModal
+        isOpen={isOnboardingOpen}
+        onClose={() => setIsOnboardingOpen(false)}
+        onComplete={handleOnboardingComplete}
+        onExploreGroups={handleOnboardingExploreGroups}
+      />
     </div>
   );
 };
