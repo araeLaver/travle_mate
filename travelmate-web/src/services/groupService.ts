@@ -102,101 +102,401 @@ class GroupService {
   private initializeMockData(): void {
     // 기존 데이터 초기화 (테스트 간 상태 유지 방지)
     this.groups.clear();
+    this.mockInitialized = true;
+
+    const DAY_MS = 24 * 60 * 60 * 1000;
+    const now = Date.now();
 
     const mockGroups: TravelGroup[] = [
       {
         id: 'group_1',
-        name: '🌸 봄 벚꽃 여행',
+        name: '🍊 제주 올레길 & 감성 카페 투어',
         description:
-          '전국의 아름다운 벚꽃 명소를 함께 여행할 메이트를 찾습니다. 진해군항제, 여의도, 경주 등을 돌아보며 봄의 정취를 만끽해요!',
-        destination: '진해, 경주, 여의도',
-        startDate: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000), // 일주일 후
-        endDate: new Date(Date.now() + 10 * 24 * 60 * 60 * 1000), // 10일 후
+          '애월 바다 카페부터 올레 7코스 해안 산책, 성산 일출까지! 여유로운 템포로 제주의 자연과 로컬 맛집을 함께 즐길 여행 메이트를 모집합니다.',
+        destination: '제주 (애월 · 서귀포 · 성산)',
+        startDate: new Date(now + 10 * DAY_MS),
+        endDate: new Date(now + 13 * DAY_MS),
         maxMembers: 6,
         currentMembers: 4,
         members: [
           {
             id: 'leader_1',
-            name: '벚꽃러버',
-            joinedAt: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000),
+            name: '제주올레러버',
+            joinedAt: new Date(now - 5 * DAY_MS),
             role: 'leader',
             status: 'active',
-            age: 28,
-            travelStyle: 'CULTURE',
+            age: 29,
+            travelStyle: 'RELAXATION',
           },
           {
             id: 'member_1',
-            name: '봄나들이',
-            joinedAt: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000),
+            name: '바다산책러',
+            joinedAt: new Date(now - 3 * DAY_MS),
             role: 'member',
             status: 'active',
-            age: 25,
+            age: 26,
             travelStyle: 'NATURE',
           },
           {
             id: 'member_2',
-            name: '꽃구경왔어요',
-            joinedAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000),
+            name: '카페순례자',
+            joinedAt: new Date(now - 2 * DAY_MS),
             role: 'member',
             status: 'active',
-            age: 32,
+            age: 31,
             travelStyle: 'RELAXATION',
           },
           {
             id: 'member_3',
-            name: '카메라맨',
-            joinedAt: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000),
+            name: '필름카메라',
+            joinedAt: new Date(now - 1 * DAY_MS),
             role: 'member',
             status: 'active',
-            age: 29,
+            age: 28,
             travelStyle: 'CULTURE',
           },
         ],
-        tags: ['벚꽃', '봄여행', '사진촬영', '자연관광'],
+        tags: ['제주', '올레길', '카페투어', '힐링여행'],
+        coverImage:
+          'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1000&q=80',
         createdBy: 'leader_1',
-        createdAt: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000),
+        createdAt: new Date(now - 1 * DAY_MS),
         status: 'recruiting',
         budget: {
-          min: 150000,
-          max: 250000,
+          min: 280000,
+          max: 450000,
           currency: 'KRW',
         },
-        travelStyle: 'NATURE',
-        requirements: ['사진 찍기 좋아하는 분', '새벽 일찍 출발 가능한 분', '걷기 좋아하는 분'],
+        travelStyle: 'RELAXATION',
+        requirements: ['여유로운 도보 여행 선호', '감성 카페·사진 좋아하는 분', '운전 가능자 우대'],
       },
       {
         id: 'group_2',
-        name: '🍜 부산 맛집 투어',
+        name: '🍣 도쿄 미식 & 골목 카페 투어',
         description:
-          '부산의 숨은 맛집들을 탐방하며 진짜 부산 음식을 맛보는 여행입니다. 현지인 추천 맛집부터 유명 맛집까지!',
-        destination: '부산',
-        startDate: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000),
-        endDate: new Date(Date.now() + 16 * 24 * 60 * 60 * 1000),
-        maxMembers: 4,
-        currentMembers: 2,
+          '츠키지 장외시장 스시부터 나카메구로 로스터리 카페, 시부야 스카이 야경까지 도쿄의 핫플과 숨은 로컬 맛집을 함께 탐방하는 미식 여행입니다.',
+        destination: '도쿄 (시부야 · 나카메구로 · 긴자)',
+        startDate: new Date(now + 14 * DAY_MS),
+        endDate: new Date(now + 18 * DAY_MS),
+        maxMembers: 5,
+        currentMembers: 3,
         members: [
           {
             id: 'leader_2',
-            name: '부산맛집러',
-            joinedAt: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000),
+            name: '도쿄미식가',
+            joinedAt: new Date(now - 6 * DAY_MS),
             role: 'leader',
             status: 'active',
-            age: 31,
+            age: 32,
             travelStyle: 'FOOD',
           },
           {
-            id: 'member_4',
-            name: '음식탐험가',
-            joinedAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000),
+            id: 'member_2_1',
+            name: '라멘탐험가',
+            joinedAt: new Date(now - 4 * DAY_MS),
+            role: 'member',
+            status: 'active',
+            age: 27,
+            travelStyle: 'FOOD',
+          },
+          {
+            id: 'member_2_2',
+            name: '도쿄산책',
+            joinedAt: new Date(now - 2 * DAY_MS),
+            role: 'member',
+            status: 'active',
+            age: 30,
+            travelStyle: 'SHOPPING',
+          },
+        ],
+        tags: ['도쿄', '미식투어', '스시', '카페'],
+        coverImage:
+          'https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?auto=format&fit=crop&w=1000&q=80',
+        createdBy: 'leader_2',
+        createdAt: new Date(now - 2 * DAY_MS),
+        status: 'recruiting',
+        budget: {
+          min: 750000,
+          max: 1150000,
+          currency: 'KRW',
+        },
+        travelStyle: 'FOOD',
+        requirements: ['다양한 일본 로컬 음식 환영', '하루 1.5만보 걷기 가능', '시간 약속 철저한 분'],
+      },
+      {
+        id: 'group_3',
+        name: '🏯 오사카 3박 4일 먹방 & 교토 산책',
+        description:
+          '도톤보리 야식 투어, 쿠로몬 시장, 우메다 야경과 교토 기요미즈데라 당일치기까지 알차게 담은 오사카 3박 4일 인기 코스입니다.',
+        destination: '오사카 · 교토',
+        startDate: new Date(now + 18 * DAY_MS),
+        endDate: new Date(now + 21 * DAY_MS),
+        maxMembers: 6,
+        currentMembers: 4,
+        members: [
+          {
+            id: 'leader_3',
+            name: '간사이먹방러',
+            joinedAt: new Date(now - 7 * DAY_MS),
+            role: 'leader',
+            status: 'active',
+            age: 27,
+            travelStyle: 'FOOD',
+          },
+          {
+            id: 'member_3_1',
+            name: '교토감성',
+            joinedAt: new Date(now - 5 * DAY_MS),
+            role: 'member',
+            status: 'active',
+            age: 25,
+            travelStyle: 'CULTURE',
+          },
+          {
+            id: 'member_3_2',
+            name: '타코야키러버',
+            joinedAt: new Date(now - 3 * DAY_MS),
+            role: 'member',
+            status: 'active',
+            age: 29,
+            travelStyle: 'FOOD',
+          },
+          {
+            id: 'member_3_3',
+            name: '간사이패스',
+            joinedAt: new Date(now - 2 * DAY_MS),
+            role: 'member',
+            status: 'active',
+            age: 28,
+            travelStyle: 'SHOPPING',
+          },
+        ],
+        tags: ['오사카', '교토', '3박4일', '먹방여행'],
+        coverImage:
+          'https://images.unsplash.com/photo-1590559899731-a382839e5549?auto=format&fit=crop&w=1000&q=80',
+        createdBy: 'leader_3',
+        createdAt: new Date(now - 3 * DAY_MS),
+        status: 'recruiting',
+        budget: {
+          min: 600000,
+          max: 900000,
+          currency: 'KRW',
+        },
+        travelStyle: 'FOOD',
+        requirements: ['길거리 음식 좋아하는 분', '교토 오전 출발 가능', '즐겁게 소통하는 분'],
+      },
+      {
+        id: 'group_4',
+        name: '🌙 방콕 야시장 & 루프탑 시티 투어',
+        description:
+          '왓 아룬 선셋 뷰와 쩟페어 야시장 먹방, 차오프라야 야경 크루즈, 가성비 호캉스까지 방콕의 낮과 밤을 함께 즐길 동행을 찾아요.',
+        destination: '방콕 (짜뚜짝 · 아속 · 차오프라야)',
+        startDate: new Date(now + 22 * DAY_MS),
+        endDate: new Date(now + 26 * DAY_MS),
+        maxMembers: 6,
+        currentMembers: 3,
+        members: [
+          {
+            id: 'leader_4',
+            name: '방콕나이트워커',
+            joinedAt: new Date(now - 8 * DAY_MS),
+            role: 'leader',
+            status: 'active',
+            age: 30,
+            travelStyle: 'ADVENTURE',
+          },
+          {
+            id: 'member_4_1',
+            name: '루프탑매니아',
+            joinedAt: new Date(now - 5 * DAY_MS),
+            role: 'member',
+            status: 'active',
+            age: 28,
+            travelStyle: 'RELAXATION',
+          },
+          {
+            id: 'member_4_2',
+            name: '팟타이장인',
+            joinedAt: new Date(now - 3 * DAY_MS),
+            role: 'member',
+            status: 'active',
+            age: 26,
+            travelStyle: 'FOOD',
+          },
+        ],
+        tags: ['방콕', '야시장', '루프탑', '동남아여행'],
+        coverImage:
+          'https://images.unsplash.com/photo-1508009603885-50cf7c579365?auto=format&fit=crop&w=1000&q=80',
+        createdBy: 'leader_4',
+        createdAt: new Date(now - 4 * DAY_MS),
+        status: 'recruiting',
+        budget: {
+          min: 550000,
+          max: 850000,
+          currency: 'KRW',
+        },
+        travelStyle: 'ADVENTURE',
+        requirements: ['향신료·태국 음식 괜찮은 분', '야시장 나이트 투어 환영', '유연한 일정 선호'],
+      },
+      {
+        id: 'group_5',
+        name: '🌊 강릉 바다 워케이션 & 커피 로드',
+        description:
+          '오전엔 바다 뷰 카페에서 집중하고, 오후엔 경포호 자전거와 초당순두부 맛집을 즐기는 강릉 주말·워케이션 소규모 모임입니다.',
+        destination: '강릉 (안목해변 · 경포 · 사천)',
+        startDate: new Date(now + 6 * DAY_MS),
+        endDate: new Date(now + 8 * DAY_MS),
+        maxMembers: 4,
+        currentMembers: 3,
+        members: [
+          {
+            id: 'leader_5',
+            name: '동해워케이션',
+            joinedAt: new Date(now - 5 * DAY_MS),
+            role: 'leader',
+            status: 'active',
+            age: 28,
+            travelStyle: 'RELAXATION',
+          },
+          {
+            id: 'member_5_1',
+            name: '노트북유목민',
+            joinedAt: new Date(now - 3 * DAY_MS),
+            role: 'member',
+            status: 'active',
+            age: 31,
+            travelStyle: 'RELAXATION',
+          },
+          {
+            id: 'member_5_2',
+            name: '강릉커피러',
+            joinedAt: new Date(now - 1 * DAY_MS),
             role: 'member',
             status: 'active',
             age: 27,
             travelStyle: 'FOOD',
           },
         ],
-        tags: ['맛집', '부산', '미식투어', '현지맛집'],
-        createdBy: 'leader_2',
-        createdAt: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000),
+        tags: ['강릉', '워케이션', '커피로드', '주말여행'],
+        coverImage:
+          'https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=1000&q=80',
+        createdBy: 'leader_5',
+        createdAt: new Date(now - 5 * DAY_MS),
+        status: 'recruiting',
+        budget: {
+          min: 180000,
+          max: 300000,
+          currency: 'KRW',
+        },
+        travelStyle: 'RELAXATION',
+        requirements: ['조용한 카페 작업 매너', 'KTX 강릉역 합류 가능', '커피·바다 좋아하는 분'],
+      },
+      {
+        id: 'group_6',
+        name: '🎨 파리 미술관 & 세느강 감성 산책',
+        description:
+          '루브르·오르세·오랑주리 미술관 집중 관람과 마레지구 베이커리, 화이트 에펠 피크닉을 함께하는 파리 문화예술 소그룹입니다.',
+        destination: '파리 (루브르 · 오르세 · 마레지구)',
+        startDate: new Date(now + 28 * DAY_MS),
+        endDate: new Date(now + 33 * DAY_MS),
+        maxMembers: 4,
+        currentMembers: 4,
+        members: [
+          {
+            id: 'leader_6',
+            name: '파리산책자',
+            joinedAt: new Date(now - 10 * DAY_MS),
+            role: 'leader',
+            status: 'active',
+            age: 31,
+            travelStyle: 'CULTURE',
+          },
+          {
+            id: 'member_6_1',
+            name: '인상파덕후',
+            joinedAt: new Date(now - 8 * DAY_MS),
+            role: 'member',
+            status: 'active',
+            age: 29,
+            travelStyle: 'CULTURE',
+          },
+          {
+            id: 'member_6_2',
+            name: '크루아상러버',
+            joinedAt: new Date(now - 6 * DAY_MS),
+            role: 'member',
+            status: 'active',
+            age: 27,
+            travelStyle: 'FOOD',
+          },
+          {
+            id: 'member_6_3',
+            name: '세느강노을',
+            joinedAt: new Date(now - 4 * DAY_MS),
+            role: 'member',
+            status: 'active',
+            age: 33,
+            travelStyle: 'CULTURE',
+          },
+        ],
+        tags: ['파리', '미술관', '유럽여행', '문화탐방'],
+        coverImage:
+          'https://images.unsplash.com/photo-1502602898657-3e91760cbb34?auto=format&fit=crop&w=1000&q=80',
+        createdBy: 'leader_6',
+        createdAt: new Date(now - 6 * DAY_MS),
+        status: 'full',
+        budget: {
+          min: 1800000,
+          max: 2600000,
+          currency: 'KRW',
+        },
+        travelStyle: 'CULTURE',
+        requirements: ['미술관 관람 좋아하는 분', '뮤지엄패스 사전 준비', '유럽 배낭·자유여행 경험자 우대'],
+      },
+      {
+        id: 'group_7',
+        name: '🍜 부산 로컬 맛집 & 해운대 야경 투어',
+        description:
+          '부산 토박이 리더와 함께 돼지국밥, 밀면, 민락회타운부터 해운대 스카이캡슐과 영도 흰여울마을까지 즐기는 2박 3일 미식 여행!',
+        destination: '부산 (해운대 · 광안리 · 영도)',
+        startDate: new Date(now + 12 * DAY_MS),
+        endDate: new Date(now + 14 * DAY_MS),
+        maxMembers: 5,
+        currentMembers: 3,
+        members: [
+          {
+            id: 'leader_7',
+            name: '부산로컬가이드',
+            joinedAt: new Date(now - 7 * DAY_MS),
+            role: 'leader',
+            status: 'active',
+            age: 33,
+            travelStyle: 'FOOD',
+          },
+          {
+            id: 'member_7_1',
+            name: '광안리야경',
+            joinedAt: new Date(now - 4 * DAY_MS),
+            role: 'member',
+            status: 'active',
+            age: 26,
+            travelStyle: 'FOOD',
+          },
+          {
+            id: 'member_7_2',
+            name: '밀면러버',
+            joinedAt: new Date(now - 2 * DAY_MS),
+            role: 'member',
+            status: 'active',
+            age: 29,
+            travelStyle: 'RELAXATION',
+          },
+        ],
+        tags: ['부산', '로컬맛집', '해운대', '야경투어'],
+        coverImage:
+          'https://images.unsplash.com/photo-1538485399081-7191377e8241?auto=format&fit=crop&w=1000&q=80',
+        createdBy: 'leader_7',
+        createdAt: new Date(now - 7 * DAY_MS),
         status: 'recruiting',
         budget: {
           min: 200000,
@@ -204,382 +504,140 @@ class GroupService {
           currency: 'KRW',
         },
         travelStyle: 'FOOD',
-        requirements: ['매운 음식 괜찮은 분', '해산물 알레르기 없는 분', '새로운 음식 도전하는 분'],
-      },
-      {
-        id: 'group_3',
-        name: '🏔️ 지리산 등반',
-        description:
-          '지리산 천왕봉 등반을 함께할 등산 메이트를 모집합니다. 초보자도 환영하며, 안전한 등반을 위해 경험자가 리드합니다.',
-        destination: '지리산 국립공원',
-        startDate: new Date(Date.now() + 21 * 24 * 60 * 60 * 1000),
-        endDate: new Date(Date.now() + 23 * 24 * 60 * 60 * 1000),
-        maxMembers: 8,
-        currentMembers: 6,
-        members: [
-          {
-            id: 'leader_3',
-            name: '산악대장',
-            joinedAt: new Date(Date.now() - 10 * 24 * 60 * 60 * 1000),
-            role: 'leader',
-            status: 'active',
-            age: 35,
-            travelStyle: 'ADVENTURE',
-          },
-          {
-            id: 'member_5',
-            name: '등산초보',
-            joinedAt: new Date(Date.now() - 8 * 24 * 60 * 60 * 1000),
-            role: 'member',
-            status: 'active',
-            age: 28,
-            travelStyle: 'NATURE',
-          },
-          {
-            id: 'member_6',
-            name: '산림욕러버',
-            joinedAt: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000),
-            role: 'member',
-            status: 'active',
-            age: 33,
-            travelStyle: 'RELAXATION',
-          },
-          {
-            id: 'member_7',
-            name: '트레킹맨',
-            joinedAt: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000),
-            role: 'member',
-            status: 'active',
-            age: 30,
-            travelStyle: 'ADVENTURE',
-          },
-          {
-            id: 'member_8',
-            name: '자연인',
-            joinedAt: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000),
-            role: 'member',
-            status: 'active',
-            age: 27,
-            travelStyle: 'NATURE',
-          },
-          {
-            id: 'member_9',
-            name: '등산마니아',
-            joinedAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000),
-            role: 'member',
-            status: 'active',
-            age: 31,
-            travelStyle: 'NATURE',
-          },
-        ],
-        tags: ['등산', '지리산', '천왕봉', '자연관광'],
-        createdBy: 'leader_3',
-        createdAt: new Date(Date.now() - 10 * 24 * 60 * 60 * 1000),
-        status: 'recruiting',
-        budget: {
-          min: 100000,
-          max: 180000,
-          currency: 'KRW',
-        },
-        travelStyle: 'NATURE',
-        requirements: ['기본 체력 필요', '등산화 필수', '안전수칙 준수'],
-      },
-      {
-        id: 'group_4',
-        name: '🎭 서울 문화 탐방',
-        description:
-          '서울의 다양한 문화시설을 탐방하며 예술과 역사를 체험하는 여행입니다. 박물관, 미술관, 전통문화 체험까지!',
-        destination: '서울',
-        startDate: new Date(Date.now() + 5 * 24 * 60 * 60 * 1000),
-        endDate: new Date(Date.now() + 6 * 24 * 60 * 60 * 1000),
-        maxMembers: 5,
-        currentMembers: 5,
-        members: [
-          {
-            id: 'leader_4',
-            name: '문화애호가',
-            joinedAt: new Date(Date.now() - 8 * 24 * 60 * 60 * 1000),
-            role: 'leader',
-            status: 'active',
-            age: 29,
-            travelStyle: 'CULTURE',
-          },
-          {
-            id: 'member_10',
-            name: '박물관매니아',
-            joinedAt: new Date(Date.now() - 6 * 24 * 60 * 60 * 1000),
-            role: 'member',
-            status: 'active',
-            age: 27,
-            travelStyle: 'CULTURE',
-          },
-          {
-            id: 'member_11',
-            name: '역사덕후',
-            joinedAt: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000),
-            role: 'member',
-            status: 'active',
-            age: 32,
-            travelStyle: 'CULTURE',
-          },
-          {
-            id: 'member_12',
-            name: '미술감상러',
-            joinedAt: new Date(Date.now() - 4 * 24 * 60 * 60 * 1000),
-            role: 'member',
-            status: 'active',
-            age: 25,
-            travelStyle: 'CULTURE',
-          },
-          {
-            id: 'member_13',
-            name: '전통체험러',
-            joinedAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000),
-            role: 'member',
-            status: 'active',
-            age: 28,
-            travelStyle: 'CULTURE',
-          },
-        ],
-        tags: ['문화', '박물관', '미술관', '전통체험'],
-        createdBy: 'leader_4',
-        createdAt: new Date(Date.now() - 8 * 24 * 60 * 60 * 1000),
-        status: 'full',
-        budget: {
-          min: 80000,
-          max: 120000,
-          currency: 'KRW',
-        },
-        travelStyle: 'CULTURE',
-        requirements: ['문화에 관심 있는 분', '박물관 관람 좋아하는 분'],
-      },
-      {
-        id: 'group_5',
-        name: '🏖️ 제주도 힐링 여행',
-        description:
-          '제주도의 아름다운 자연에서 일상의 스트레스를 날리고 진정한 힐링을 경험해보세요. 한라산 둘레길, 카페 투어, 해변 산책까지!',
-        destination: '제주도',
-        startDate: new Date(Date.now() + 12 * 24 * 60 * 60 * 1000),
-        endDate: new Date(Date.now() + 15 * 24 * 60 * 60 * 1000),
-        maxMembers: 6,
-        currentMembers: 3,
-        members: [
-          {
-            id: 'leader_5',
-            name: '제주러버',
-            joinedAt: new Date(Date.now() - 4 * 24 * 60 * 60 * 1000),
-            role: 'leader',
-            status: 'active',
-            age: 26,
-            travelStyle: 'RELAXATION',
-          },
-          {
-            id: 'member_5',
-            name: '휴식이필요해',
-            joinedAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000),
-            role: 'member',
-            status: 'active',
-            age: 30,
-            travelStyle: 'RELAXATION',
-          },
-          {
-            id: 'member_6',
-            name: '카페순례자',
-            joinedAt: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000),
-            role: 'member',
-            status: 'active',
-            age: 24,
-            travelStyle: 'FOOD',
-          },
-        ],
-        tags: ['제주도', '힐링', '카페투어', '해변산책', '자연관광'],
-        createdBy: 'leader_5',
-        createdAt: new Date(Date.now() - 4 * 24 * 60 * 60 * 1000),
-        status: 'recruiting',
-        budget: {
-          min: 300000,
-          max: 500000,
-          currency: 'KRW',
-        },
-        travelStyle: 'RELAXATION',
-        requirements: ['여유로운 일정 선호', '새벽 출발 가능', '운전 가능자 우대'],
-      },
-      {
-        id: 'group_6',
-        name: '🎵 K-POP 성지순례',
-        description:
-          '한류 팬들을 위한 특별한 서울 투어! 연예인 소속사, 뮤직비디오 촬영지, 아이돌이 다녔던 카페들을 찾아다니는 여행입니다.',
-        destination: '서울 (강남, 홍대, 이태원)',
-        startDate: new Date(Date.now() + 8 * 24 * 60 * 60 * 1000),
-        endDate: new Date(Date.now() + 9 * 24 * 60 * 60 * 1000),
-        maxMembers: 5,
-        currentMembers: 4,
-        members: [
-          {
-            id: 'leader_6',
-            name: 'K팝덕후',
-            joinedAt: new Date(Date.now() - 6 * 24 * 60 * 60 * 1000),
-            role: 'leader',
-            status: 'active',
-            age: 22,
-            travelStyle: 'CULTURE',
-          },
-          {
-            id: 'member_6_1',
-            name: '아미',
-            joinedAt: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000),
-            role: 'member',
-            status: 'active',
-            age: 24,
-            travelStyle: 'CULTURE',
-          },
-          {
-            id: 'member_6_2',
-            name: '블링크',
-            joinedAt: new Date(Date.now() - 4 * 24 * 60 * 60 * 1000),
-            role: 'member',
-            status: 'active',
-            age: 21,
-            travelStyle: 'CULTURE',
-          },
-          {
-            id: 'member_6_3',
-            name: '원스',
-            joinedAt: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000),
-            role: 'member',
-            status: 'active',
-            age: 23,
-            travelStyle: 'CULTURE',
-          },
-        ],
-        tags: ['K-POP', '한류', '성지순례', '아이돌', '뮤직비디오'],
-        createdBy: 'leader_6',
-        createdAt: new Date(Date.now() - 6 * 24 * 60 * 60 * 1000),
-        status: 'recruiting',
-        budget: {
-          min: 120000,
-          max: 200000,
-          currency: 'KRW',
-        },
-        travelStyle: 'CULTURE',
-        requirements: ['K-POP에 관심 있는 분', '사진 많이 찍을 예정', '한류 문화 좋아하는 분'],
-      },
-      {
-        id: 'group_7',
-        name: '🌃 강릉 야경 투어',
-        description:
-          '강릉의 아름다운 밤바다와 야경을 감상하는 낭만적인 여행입니다. 정동진 일출도 함께 보러 가요!',
-        destination: '강릉, 정동진',
-        startDate: new Date(Date.now() + 18 * 24 * 60 * 60 * 1000),
-        endDate: new Date(Date.now() + 20 * 24 * 60 * 60 * 1000),
-        maxMembers: 4,
-        currentMembers: 2,
-        members: [
-          {
-            id: 'leader_7',
-            name: '야경사진가',
-            joinedAt: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000),
-            role: 'leader',
-            status: 'active',
-            age: 28,
-            travelStyle: 'CULTURE',
-          },
-          {
-            id: 'member_7_1',
-            name: '일출러버',
-            joinedAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000),
-            role: 'member',
-            status: 'active',
-            age: 26,
-            travelStyle: 'CULTURE',
-          },
-        ],
-        tags: ['강릉', '야경', '일출', '바다', '사진촬영'],
-        createdBy: 'leader_7',
-        createdAt: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000),
-        status: 'recruiting',
-        budget: {
-          min: 180000,
-          max: 280000,
-          currency: 'KRW',
-        },
-        travelStyle: 'CULTURE',
-        requirements: ['카메라 지참', '새벽 일찍 일어날 수 있는 분', '차량 이동 가능'],
+        requirements: ['해산물·국밥 좋아하는 분', '스카이캡슐 사전 예약 동참', '사진 찍기 좋아하는 분'],
       },
       {
         id: 'group_8',
-        name: '🛍️ 홍대 쇼핑 투어',
+        name: '🏔️ 스위스 알프스 파노라마 트레킹',
         description:
-          '홍대 거리의 독특한 샵들과 빈티지 매장을 탐방하며 나만의 스타일을 찾아보는 쇼핑 투어입니다.',
-        destination: '홍대, 합정, 상수',
-        startDate: new Date(Date.now() + 4 * 24 * 60 * 60 * 1000),
-        endDate: new Date(Date.now() + 4 * 24 * 60 * 60 * 1000),
-        maxMembers: 6,
+          '인터라켄, 그린델발트 피르스트, 체르마트 마테호른까지 스위스 패스로 기차 여행과 알프스 하이킹을 함께 즐기는 대자연 원정대입니다.',
+        destination: '스위스 (인터라켄 · 그린델발트 · 체르마트)',
+        startDate: new Date(now + 35 * DAY_MS),
+        endDate: new Date(now + 41 * DAY_MS),
+        maxMembers: 8,
         currentMembers: 5,
         members: [
           {
             id: 'leader_8',
-            name: '패션피플',
-            joinedAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000),
+            name: '알프스트레커',
+            joinedAt: new Date(now - 11 * DAY_MS),
             role: 'leader',
             status: 'active',
-            age: 25,
-            travelStyle: 'SHOPPING',
+            age: 34,
+            travelStyle: 'NATURE',
           },
           {
             id: 'member_8_1',
-            name: '빈티지헌터',
-            joinedAt: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000),
+            name: '융프라우뷰',
+            joinedAt: new Date(now - 9 * DAY_MS),
             role: 'member',
             status: 'active',
-            age: 23,
-            travelStyle: 'SHOPPING',
+            age: 30,
+            travelStyle: 'ADVENTURE',
           },
           {
             id: 'member_8_2',
-            name: '트렌드세터',
-            joinedAt: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000),
+            name: '기차여행러',
+            joinedAt: new Date(now - 7 * DAY_MS),
             role: 'member',
             status: 'active',
-            age: 27,
-            travelStyle: 'SHOPPING',
+            age: 28,
+            travelStyle: 'NATURE',
           },
           {
             id: 'member_8_3',
-            name: '샵투어러',
-            joinedAt: new Date(Date.now() - 12 * 60 * 60 * 1000),
+            name: '호수사진가',
+            joinedAt: new Date(now - 5 * DAY_MS),
             role: 'member',
             status: 'active',
-            age: 24,
-            travelStyle: 'SHOPPING',
+            age: 32,
+            travelStyle: 'NATURE',
           },
           {
             id: 'member_8_4',
-            name: '스타일리스트',
-            joinedAt: new Date(Date.now() - 6 * 60 * 60 * 1000),
+            name: '마테호른꿈',
+            joinedAt: new Date(now - 3 * DAY_MS),
             role: 'member',
             status: 'active',
-            age: 26,
-            travelStyle: 'SHOPPING',
+            age: 27,
+            travelStyle: 'ADVENTURE',
           },
         ],
-        tags: ['홍대', '쇼핑', '빈티지', '패션', '스타일링'],
+        tags: ['스위스', '알프스', '트레킹', '자연관광'],
+        coverImage:
+          'https://images.unsplash.com/photo-1530122037265-a5f1f91d3b99?auto=format&fit=crop&w=1000&q=80',
         createdBy: 'leader_8',
-        createdAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000),
+        createdAt: new Date(now - 8 * DAY_MS),
         status: 'recruiting',
         budget: {
-          min: 100000,
-          max: 300000,
+          min: 2400000,
+          max: 3400000,
           currency: 'KRW',
         },
-        travelStyle: 'CULTURE',
-        requirements: ['패션에 관심 있는 분', '쇼핑 좋아하는 분', '트렌드에 민감한 분'],
+        travelStyle: 'NATURE',
+        requirements: ['초급~중급 하이킹 가능 체력', '방수 등산화·바람막이 준비', '안전 수칙 준수'],
       },
     ];
 
     mockGroups.forEach(group => {
       this.groups.set(group.id, group);
     });
+  }
+
+  private filterLocalGroups(
+    source: TravelGroup[],
+    query: string,
+    filters?: {
+      destination?: string;
+      travelStyle?: string;
+      status?: string;
+      tags?: string[];
+      dateRange?: { start: Date; end: Date };
+    }
+  ): TravelGroup[] {
+    let groups = [...source];
+
+    // 텍스트 검색
+    if (query.trim()) {
+      const searchTerm = query.toLowerCase();
+      groups = groups.filter(
+        group =>
+          group.name.toLowerCase().includes(searchTerm) ||
+          group.description.toLowerCase().includes(searchTerm) ||
+          group.destination.toLowerCase().includes(searchTerm) ||
+          group.tags.some(tag => tag.toLowerCase().includes(searchTerm))
+      );
+    }
+
+    // 필터 적용
+    if (filters) {
+      if (filters.destination) {
+        groups = groups.filter(group =>
+          group.destination.toLowerCase().includes(filters.destination!.toLowerCase())
+        );
+      }
+
+      if (filters.travelStyle) {
+        groups = groups.filter(group => group.travelStyle === filters.travelStyle);
+      }
+
+      if (filters.status) {
+        groups = groups.filter(group => group.status === filters.status);
+      }
+
+      if (filters.tags && filters.tags.length > 0) {
+        groups = groups.filter(group => filters.tags!.some(tag => group.tags.includes(tag)));
+      }
+
+      if (filters.dateRange) {
+        groups = groups.filter(
+          group =>
+            group.startDate >= filters.dateRange!.start && group.endDate <= filters.dateRange!.end
+        );
+      }
+    }
+
+    return groups.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
   }
 
   // 모든 그룹 조회
@@ -592,10 +650,14 @@ class GroupService {
 
     try {
       const response = await apiClient.get<TravelGroupApiResponse[]>('/groups');
+      if (!Array.isArray(response) || response.length === 0) {
+        // 콜드 스타트: 백엔드에 아직 공개 그룹이 없을 때 추천 공개 그룹 fallback 반환
+        return this.getMockGroups();
+      }
       return response.map(group => this.mapToTravelGroup(group));
     } catch (error) {
       logger.error('Failed to fetch groups, using mock data:', error);
-      // API 실패 시 (비회원 등) mock 데이터 반환
+      // API 실패 시 (비회원/백엔드 미연결 등) 추천 공개 그룹 fallback 반환
       return this.getMockGroups();
     }
   }
@@ -608,10 +670,14 @@ class GroupService {
 
     try {
       const response = await apiClient.get<TravelGroupApiResponse>(`/groups/${groupId}`);
+      if (!response) {
+        return this.getMockGroups().find(group => group.id === groupId) || null;
+      }
       return this.mapToTravelGroup(response);
     } catch (error) {
       logger.error('Failed to fetch group:', error);
-      return null;
+      // fallback 추천 그룹 상세 진입 시 로컬 추천 데이터에서 조회
+      return this.getMockGroups().find(group => group.id === groupId) || null;
     }
   }
 
@@ -627,49 +693,7 @@ class GroupService {
     }
   ): Promise<TravelGroup[]> {
     if (this.useMock) {
-      let groups = Array.from(this.groups.values());
-
-      // 텍스트 검색
-      if (query.trim()) {
-        const searchTerm = query.toLowerCase();
-        groups = groups.filter(
-          group =>
-            group.name.toLowerCase().includes(searchTerm) ||
-            group.description.toLowerCase().includes(searchTerm) ||
-            group.destination.toLowerCase().includes(searchTerm) ||
-            group.tags.some(tag => tag.toLowerCase().includes(searchTerm))
-        );
-      }
-
-      // 필터 적용
-      if (filters) {
-        if (filters.destination) {
-          groups = groups.filter(group =>
-            group.destination.toLowerCase().includes(filters.destination!.toLowerCase())
-          );
-        }
-
-        if (filters.travelStyle) {
-          groups = groups.filter(group => group.travelStyle === filters.travelStyle);
-        }
-
-        if (filters.status) {
-          groups = groups.filter(group => group.status === filters.status);
-        }
-
-        if (filters.tags && filters.tags.length > 0) {
-          groups = groups.filter(group => filters.tags!.some(tag => group.tags.includes(tag)));
-        }
-
-        if (filters.dateRange) {
-          groups = groups.filter(
-            group =>
-              group.startDate >= filters.dateRange!.start && group.endDate <= filters.dateRange!.end
-          );
-        }
-      }
-
-      return groups.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+      return this.filterLocalGroups(Array.from(this.groups.values()), query, filters);
     }
 
     try {
@@ -683,10 +707,13 @@ class GroupService {
       const response = await apiClient.get<TravelGroupApiResponse[]>(
         `/groups?${params.toString()}`
       );
+      if (!Array.isArray(response) || response.length === 0) {
+        return this.filterLocalGroups(this.getMockGroups(), query, filters);
+      }
       return response.map(group => this.mapToTravelGroup(group));
     } catch (error) {
-      logger.error('Failed to search groups:', error);
-      throw error;
+      logger.error('Failed to search groups, falling back to local recommended groups:', error);
+      return this.filterLocalGroups(this.getMockGroups(), query, filters);
     }
   }
 
@@ -859,18 +886,34 @@ class GroupService {
       // 추천 API 엔드포인트가 구현되어 있다면 사용
       // 없다면 전체 그룹 중에서 랜덤 선택
       const response = await apiClient.get<TravelGroupApiResponse[]>('/groups?status=recruiting');
-      return response
-        .map(group => this.mapToTravelGroup(group))
-        .filter(group => !group.members.some(member => member.id === this.currentUserId))
-        .sort(() => Math.random() - 0.5)
-        .slice(0, 6);
+      const recommended = Array.isArray(response)
+        ? response
+            .map(group => this.mapToTravelGroup(group))
+            .filter(group => !group.members.some(member => member.id === this.currentUserId))
+            .sort(() => Math.random() - 0.5)
+            .slice(0, 6)
+        : [];
+
+      if (recommended.length === 0) {
+        return this.getMockGroups()
+          .filter(
+            group =>
+              group.status === 'recruiting' &&
+              !group.members.some(member => member.id === this.currentUserId)
+          )
+          .slice(0, 6);
+      }
+
+      return recommended;
     } catch (error) {
       logger.error('Failed to fetch recommended groups, using mock data:', error);
       // API 실패 시 mock 데이터에서 추천
-      this.ensureMockData();
-      return Array.from(this.groups.values())
-        .filter(group => group.status === 'recruiting')
-        .sort(() => Math.random() - 0.5)
+      return this.getMockGroups()
+        .filter(
+          group =>
+            group.status === 'recruiting' &&
+            !group.members.some(member => member.id === this.currentUserId)
+        )
         .slice(0, 6);
     }
   }
