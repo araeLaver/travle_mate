@@ -1,6 +1,4 @@
 import express from 'express';
-import cors from 'express'; // Assuming CORS is installed and imported like this for simplicity in this generated file, but ideally it should be `import cors from 'cors';`
-// Correcting imports
 import corsMiddleware from 'cors';
 import helmet from 'helmet';
 import dotenv from 'dotenv';
@@ -40,6 +38,7 @@ const uploadDir = process.env.FILE_UPLOAD_PATH || 'uploads/';
 app.use('/uploads', express.static(uploadDir));
 
 // Routes
+app.use('/api/auth', userRoutes);
 app.use('/api/users', userRoutes);
 app.use('/api/posts', postRoutes);
 app.use('/api/itineraries', itineraryRoutes);

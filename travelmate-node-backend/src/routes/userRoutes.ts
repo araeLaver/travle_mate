@@ -10,6 +10,10 @@ const router = Router();
 router.post('/register', userController.register);
 router.post('/login', userController.login);
 router.post('/oauth-login', oauthController.handleOAuthLogin);
+router.post('/oauth/login', oauthController.handleOAuthLogin);
+router.post('/oauth/code-login', oauthController.handleOAuthLogin);
+router.post('/oauth/google', oauthController.handleGoogleOAuthLogin);
+router.post('/oauth/apple', oauthController.handleAppleOAuthLogin);
 router.get('/profile', authenticateToken, userController.getProfile);
 
 // Social Interactions (Follows)

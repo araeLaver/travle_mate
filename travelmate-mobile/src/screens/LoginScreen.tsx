@@ -5,6 +5,7 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import {
+  Alert,
   View,
   Text,
   TextInput,
@@ -54,6 +55,7 @@ const LoginScreen: React.FC<Props> = ({ navigation }) => {
   const [isSocialLoading, setIsSocialLoading] = useState(false);
   const [isAppleAvailable, setIsAppleAvailable] = useState(false);
 
+  const isGoogleConfigured = socialAuthService.isGoogleAuthConfigured();
   const googleConfig = socialAuthService.getGoogleAuthConfig();
   const [request, response, promptAsync] = Google.useAuthRequest(googleConfig);
 
@@ -64,6 +66,13 @@ const LoginScreen: React.FC<Props> = ({ navigation }) => {
   useEffect(() => {
     if (response?.type === 'success') {
       handleGoogleResponse(response.authentication);
+    } else if (response?.type === 'error') {
+      setFormError(
+        socialAuthService.getAuthErrorMessage(
+          response.error ?? new Error('Google authentication failed'),
+          'google'
+        )
+      );
     }
   }, [response]);
 
@@ -95,14 +104,37 @@ const LoginScreen: React.FC<Props> = ({ navigation }) => {
     }
   };
 
-  const handleGoogleResponse = async (authentication: any) => {
+  const handleGooglePress = async () => {
+    setFormError(undefined);
+    if (!isGoogleConfigured) {
+      Alert.alert(
+        'Google 로그인 안내',
+        'Google 로그인 설정이 아직 완료되지 않았습니다. 이메일로 계속 이용해주세요.'
+      );
+      return;
+    }
+    if (!request) {
+      setFormError('Google 로그인을 준비 중입니다. 잠시 후 다시 시도해주세요.');
+      return;
+    }
+    try {
+      await promptAsync();
+    } catch (error: unknown) {
+      setFormError(socialAuthService.getAuthErrorMessage(error, 'google'));
+    }
+  };
+
+  const handleGoogleResponse = async (authentication: { idToken?: string | null; accessToken?: string | null } | null) => {
     if (!authentication) return;
     setFormError(undefined);
     setIsSocialLoading(true);
     try {
-      await loginWithGoogle(authentication.idToken, authentication.accessToken);
-    } catch (error: any) {
-      setFormError(error?.message || 'Google 계정으로 로그인할 수 없습니다.');
+      await loginWithGoogle(
+        authentication.idToken ?? undefined,
+        authentication.accessToken ?? undefined
+      );
+    } catch (error: unknown) {
+      setFormError(socialAuthService.getAuthErrorMessage(error, 'google'));
     } finally {
       setIsSocialLoading(false);
     }
@@ -113,9 +145,10 @@ const LoginScreen: React.FC<Props> = ({ navigation }) => {
     setIsSocialLoading(true);
     try {
       await loginWithApple();
-    } catch (error: any) {
-      if (error?.code !== 'ERR_CANCELED') {
-        setFormError(error?.message || 'Apple 계정으로 로그인할 수 없습니다.');
+    } catch (error: unknown) {
+      const code = (error as { code?: string })?.code;
+      if (code !== 'ERR_CANCELED' && code !== 'ERR_REQUEST_CANCELED') {
+        setFormError(socialAuthService.getAuthErrorMessage(error, 'apple'));
       }
     } finally {
       setIsSocialLoading(false);
@@ -222,7 +255,13 @@ const LoginScreen: React.FC<Props> = ({ navigation }) => {
               <TouchableOpacity
                 accessibilityRole="button"
                 accessibilityLabel="Google 계정으로 계속하기"
-                accessibilityState={{ disabled: !request || anyLoading, busy: isSocialLoading }}
+                accessibilityHint={
+                  !isGoogleConfigured ? 'Google 로그인 설정이 아직 완료되지 않았습니다' : undefined
+                }
+                accessibilityState={{
+                  disabled: anyLoading || (isGoogleConfigured && !request),
+                  busy: isSocialLoading,
+                }}
                 activeOpacity={0.78}
                 style={[
                   styles.socialButton,
@@ -230,14 +269,11 @@ const LoginScreen: React.FC<Props> = ({ navigation }) => {
                     backgroundColor: colors.surfaceElevated,
                     borderColor: colors.borderStrong,
                     borderRadius: radii.md,
-                    opacity: !request || anyLoading ? 0.6 : 1,
+                    opacity: anyLoading || (isGoogleConfigured && !request) ? 0.6 : 1,
                   },
                 ]}
-                onPress={() => {
-                  setFormError(undefined);
-                  promptAsync();
-                }}
-                disabled={!request || anyLoading}
+                onPress={handleGooglePress}
+                disabled={anyLoading || (isGoogleConfigured && !request)}
               >
                 <View style={styles.googleIconWrap}>
                   <Text style={styles.googleIcon} accessibilityElementsHidden>

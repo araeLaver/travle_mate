@@ -5,9 +5,11 @@
 import axios, { AxiosInstance, AxiosRequestConfig, AxiosResponse } from 'axios';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-const API_BASE_URL = __DEV__
-  ? 'http://10.0.2.2:8080/api' // Android emulator
-  : 'https://api.travelmate.com/api';
+const API_BASE_URL =
+  process.env.EXPO_PUBLIC_API_URL?.trim() ||
+  (__DEV__
+    ? 'http://10.0.2.2:8080/api' // Android emulator
+    : 'https://api.travelmate.com/api');
 
 // Token storage keys
 const TOKEN_KEY = '@travelmate:token';
