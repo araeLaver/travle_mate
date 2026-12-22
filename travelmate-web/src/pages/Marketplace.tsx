@@ -400,9 +400,7 @@ const Marketplace: React.FC = () => {
                   <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">
                     등록된 NFT가 없습니다
                   </h3>
-                  <p className="text-gray-600 dark:text-gray-300">
-                    첫 번째로 NFT를 판매해보세요!
-                  </p>
+                  <p className="text-gray-600 dark:text-gray-300">첫 번째로 NFT를 판매해보세요!</p>
                 </div>
               ) : (
                 <motion.div
@@ -698,9 +696,7 @@ const Marketplace: React.FC = () => {
                   <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">
                     구매 내역이 없습니다
                   </h3>
-                  <p className="text-gray-600 dark:text-gray-300">
-                    마켓에서 NFT를 구매해보세요!
-                  </p>
+                  <p className="text-gray-600 dark:text-gray-300">마켓에서 NFT를 구매해보세요!</p>
                 </div>
               ) : (
                 <motion.div
@@ -785,7 +781,10 @@ const Marketplace: React.FC = () => {
               onClick={e => e.stopPropagation()}
             >
               <div className="flex justify-between items-center mb-4">
-                <h2 id="sell-modal-title" className="text-lg font-bold text-gray-900 dark:text-white">
+                <h2
+                  id="sell-modal-title"
+                  className="text-lg font-bold text-gray-900 dark:text-white"
+                >
                   NFT 판매 등록
                 </h2>
                 <button
@@ -910,7 +909,10 @@ const Marketplace: React.FC = () => {
               onClick={e => e.stopPropagation()}
             >
               <div className="flex justify-between items-center mb-4">
-                <h2 id="buy-modal-title" className="text-lg font-bold text-gray-900 dark:text-white">
+                <h2
+                  id="buy-modal-title"
+                  className="text-lg font-bold text-gray-900 dark:text-white"
+                >
                   구매 확인
                 </h2>
                 <button

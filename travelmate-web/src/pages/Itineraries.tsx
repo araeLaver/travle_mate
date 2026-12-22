@@ -462,19 +462,11 @@ const Itineraries: React.FC = () => {
               + 새 일정 직접 만들기
             </button>
           ) : (
-            <button
-              type="button"
-              className="itin-btn-primary"
-              onClick={() => navigate('/login')}
-            >
+            <button type="button" className="itin-btn-primary" onClick={() => navigate('/login')}>
               로그인하고 일정 만들기
             </button>
           )}
-          <button
-            type="button"
-            className="itin-btn-secondary"
-            onClick={() => navigate('/groups')}
-          >
+          <button type="button" className="itin-btn-secondary" onClick={() => navigate('/groups')}>
             여행 그룹 둘러보기
           </button>
         </div>
@@ -582,10 +574,7 @@ const Itineraries: React.FC = () => {
             + 새 일정
           </button>
         ) : (
-          <button
-            className="itin-btn-primary itin-create-btn"
-            onClick={() => navigate('/login')}
-          >
+          <button className="itin-btn-primary itin-create-btn" onClick={() => navigate('/login')}>
             로그인하고 일정 만들기
           </button>
         )}

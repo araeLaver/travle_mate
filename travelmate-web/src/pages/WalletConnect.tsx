@@ -107,10 +107,7 @@ const WalletConnect: React.FC = () => {
 
             {!isMetaMaskInstalled ? (
               <motion.div {...fadeInUp} transition={{ delay: 0.2 }}>
-                <p
-                  role="alert"
-                  className="text-amber-800 dark:text-amber-300 font-medium mb-4"
-                >
+                <p role="alert" className="text-amber-800 dark:text-amber-300 font-medium mb-4">
                   MetaMask가 설치되어 있지 않습니다.
                 </p>
                 <a

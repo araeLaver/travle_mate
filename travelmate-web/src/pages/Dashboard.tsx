@@ -16,7 +16,14 @@ import QuickOnboardingModal, {
   hasCompletedQuickOnboarding,
 } from '../components/QuickOnboardingModal';
 
-const DASHBOARD_MOODS = ['여행 중', '맛집 탐방', '산 좋아', '인생샷 찍기', '카페 투어', '문화 체험'];
+const DASHBOARD_MOODS = [
+  '여행 중',
+  '맛집 탐방',
+  '산 좋아',
+  '인생샷 찍기',
+  '카페 투어',
+  '문화 체험',
+];
 
 const fadeInUp = {
   initial: { opacity: 0, y: 20 },

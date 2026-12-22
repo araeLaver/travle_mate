@@ -221,7 +221,11 @@ class GroupService {
           currency: 'KRW',
         },
         travelStyle: 'FOOD',
-        requirements: ['다양한 일본 로컬 음식 환영', '하루 1.5만보 걷기 가능', '시간 약속 철저한 분'],
+        requirements: [
+          '다양한 일본 로컬 음식 환영',
+          '하루 1.5만보 걷기 가능',
+          '시간 약속 철저한 분',
+        ],
       },
       {
         id: 'group_3',
@@ -451,7 +455,11 @@ class GroupService {
           currency: 'KRW',
         },
         travelStyle: 'CULTURE',
-        requirements: ['미술관 관람 좋아하는 분', '뮤지엄패스 사전 준비', '유럽 배낭·자유여행 경험자 우대'],
+        requirements: [
+          '미술관 관람 좋아하는 분',
+          '뮤지엄패스 사전 준비',
+          '유럽 배낭·자유여행 경험자 우대',
+        ],
       },
       {
         id: 'group_7',
@@ -504,7 +512,11 @@ class GroupService {
           currency: 'KRW',
         },
         travelStyle: 'FOOD',
-        requirements: ['해산물·국밥 좋아하는 분', '스카이캡슐 사전 예약 동참', '사진 찍기 좋아하는 분'],
+        requirements: [
+          '해산물·국밥 좋아하는 분',
+          '스카이캡슐 사전 예약 동참',
+          '사진 찍기 좋아하는 분',
+        ],
       },
       {
         id: 'group_8',

@@ -296,7 +296,11 @@ const QuickOnboardingModal: React.FC<QuickOnboardingModalProps> = ({
           )}
 
           {step === 2 && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3" role="group" aria-label="여행 스타일 선택">
+            <div
+              className="grid grid-cols-1 sm:grid-cols-2 gap-3"
+              role="group"
+              aria-label="여행 스타일 선택"
+            >
               {STYLE_OPTIONS.map(option => {
                 const isSelected = selectedStyles.includes(option.label);
                 return (
@@ -318,9 +322,7 @@ const QuickOnboardingModal: React.FC<QuickOnboardingModalProps> = ({
                       <div className="text-sm sm:text-base font-bold">{option.label}</div>
                       <div
                         className={`text-xs mt-0.5 ${
-                          isSelected
-                            ? 'text-violet-100'
-                            : 'text-gray-600 dark:text-gray-300'
+                          isSelected ? 'text-violet-100' : 'text-gray-600 dark:text-gray-300'
                         }`}
                       >
                         {option.desc}

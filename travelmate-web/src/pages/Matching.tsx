@@ -255,7 +255,11 @@ const Matching: React.FC = () => {
           {activeTab === 'history' && (
             <div role="tabpanel">
               {loadingHistory ? (
-                <div className="flex flex-col items-center py-12" role="status" aria-label="불러오는 중">
+                <div
+                  className="flex flex-col items-center py-12"
+                  role="status"
+                  aria-label="불러오는 중"
+                >
                   <div
                     className="w-10 h-10 border-4 border-gray-200 dark:border-gray-700 border-t-violet-600 rounded-full animate-spin mb-3"
                     aria-hidden="true"
