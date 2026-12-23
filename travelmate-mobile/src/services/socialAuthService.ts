@@ -5,6 +5,7 @@
 
 import * as AuthSession from 'expo-auth-session';
 import Constants from 'expo-constants';
+import { Platform } from 'react-native';
 import { apiClient } from './apiClient';
 
 interface GoogleAuthConfig {
@@ -85,6 +86,11 @@ class SocialAuthService {
   }
 
   isGoogleSignInConfigured(): boolean {
+    // iOS에서는 Apple Sign In 서버 연동 전까지 서드파티 소셜 로그인을 숨겨
+    // App Store Guideline 4.8(동등한 개인정보 보호 로그인 제공) 및 iOS OAuth 오류를 방지한다.
+    if (Platform.OS === 'ios') {
+      return false;
+    }
     const config = this.getGoogleAuthConfig();
     return Boolean(
       config.iosClientId ||

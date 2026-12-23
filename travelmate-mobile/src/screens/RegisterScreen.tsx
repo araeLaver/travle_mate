@@ -124,6 +124,7 @@ const RegisterScreen: React.FC<Props> = ({ navigation }) => {
   };
 
   const anyLoading = isLoading || isSocialLoading;
+  const hasSocialLogin = isGoogleAvailable || isAppleAvailable;
 
   return (
     <KeyboardAvoidingView
@@ -142,40 +143,44 @@ const RegisterScreen: React.FC<Props> = ({ navigation }) => {
           </View>
 
           {/* Social Login */}
-          <View style={styles.socialContainer}>
-            {isGoogleAvailable && (
-              <GoogleAuthButton
-                label="Google로 가입하기"
-                buttonStyle={[styles.socialButton, styles.googleButton]}
-                iconStyle={styles.socialIcon}
-                textStyle={styles.socialButtonText}
-                disabled={anyLoading}
-                onAuthenticated={handleGoogleResponse}
-              />
-            )}
+          {hasSocialLogin && (
+            <>
+              <View style={styles.socialContainer}>
+                {isGoogleAvailable && (
+                  <GoogleAuthButton
+                    label="Google로 가입하기"
+                    buttonStyle={[styles.socialButton, styles.googleButton]}
+                    iconStyle={styles.socialIcon}
+                    textStyle={styles.socialButtonText}
+                    disabled={anyLoading}
+                    onAuthenticated={handleGoogleResponse}
+                  />
+                )}
 
-            {isAppleAvailable && (
-              <TouchableOpacity
-                style={[styles.socialButton, styles.appleButton]}
-                onPress={handleAppleSignup}
-                disabled={anyLoading}
-              >
-                <Text style={[styles.socialIcon, styles.appleIcon]}>{''}</Text>
-                <Text style={[styles.socialButtonText, styles.appleButtonText]}>Apple로 가입하기</Text>
-              </TouchableOpacity>
-            )}
+                {isAppleAvailable && (
+                  <TouchableOpacity
+                    style={[styles.socialButton, styles.appleButton]}
+                    onPress={handleAppleSignup}
+                    disabled={anyLoading}
+                  >
+                    <Text style={[styles.socialIcon, styles.appleIcon]}>{''}</Text>
+                    <Text style={[styles.socialButtonText, styles.appleButtonText]}>Apple로 가입하기</Text>
+                  </TouchableOpacity>
+                )}
 
-            {isSocialLoading && (
-              <ActivityIndicator style={styles.socialLoading} color={palette.primary} />
-            )}
-          </View>
+                {isSocialLoading && (
+                  <ActivityIndicator style={styles.socialLoading} color={palette.primary} />
+                )}
+              </View>
 
-          {/* Divider */}
-          <View style={styles.divider}>
-            <View style={styles.dividerLine} />
-            <Text style={styles.dividerText}>또는 이메일로 가입</Text>
-            <View style={styles.dividerLine} />
-          </View>
+              {/* Divider */}
+              <View style={styles.divider}>
+                <View style={styles.dividerLine} />
+                <Text style={styles.dividerText}>또는 이메일로 가입</Text>
+                <View style={styles.dividerLine} />
+              </View>
+            </>
+          )}
 
           {/* Form */}
           <View style={styles.form}>

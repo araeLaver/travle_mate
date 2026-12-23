@@ -82,6 +82,7 @@ const MOBILE_CLIENT_HEADERS = {
 
 type RetriableRequestConfig = AxiosRequestConfig & {
   _retry?: boolean;
+  _networkRetry?: boolean;
   headers: NonNullable<AxiosRequestConfig['headers']> & {
     Authorization?: string;
   };
@@ -111,7 +112,7 @@ class ApiClient {
   constructor() {
     this.client = axios.create({
       baseURL: API_BASE_URL,
-      timeout: 30000,
+      timeout: 65000,
       headers: {
         'Content-Type': 'application/json',
         ...MOBILE_CLIENT_HEADERS,
@@ -135,6 +136,20 @@ class ApiClient {
       response => response,
       async error => {
         const originalRequest = error.config as RetriableRequestConfig | undefined;
+
+        const status = error.response?.status;
+        const isTransientColdStart =
+          !error.response || status === 502 || status === 503 || status === 504;
+        const isSafeToRetry =
+          originalRequest?.method?.toLowerCase() === 'get' ||
+          originalRequest?.url?.includes('/auth/login') ||
+          originalRequest?.url?.includes('/quests/weekend');
+
+        if (isTransientColdStart && isSafeToRetry && originalRequest && !originalRequest._networkRetry) {
+          originalRequest._networkRetry = true;
+          await new Promise(resolve => setTimeout(resolve, 2000));
+          return this.client(originalRequest);
+        }
 
         if (error.response?.status === 401 && originalRequest && !originalRequest._retry) {
           if (this.isRefreshing) {

@@ -73,14 +73,15 @@ const LoginScreen: React.FC<Props> = ({ navigation }) => {
   };
 
   const handleLogin = async () => {
-    if (!email || !password) {
+    const trimmedEmail = email.trim();
+    if (!trimmedEmail || !password) {
       Alert.alert('오류', '이메일과 비밀번호를 입력해주세요.');
       return;
     }
 
     setIsLoading(true);
     try {
-      await login({ email, password });
+      await login({ email: trimmedEmail, password });
     } catch (error: any) {
       Alert.alert('로그인 실패', error.message || '이메일 또는 비밀번호를 확인해주세요.');
     } finally {
@@ -89,6 +90,7 @@ const LoginScreen: React.FC<Props> = ({ navigation }) => {
   };
 
   const anyLoading = isLoading || isSocialLoading;
+  const hasSocialLogin = isGoogleAvailable || isAppleAvailable;
 
   return (
     <KeyboardAvoidingView
@@ -103,40 +105,44 @@ const LoginScreen: React.FC<Props> = ({ navigation }) => {
         </View>
 
         {/* Social Login */}
-        <View style={styles.socialContainer}>
-          {isGoogleAvailable && (
-            <GoogleAuthButton
-              label="Google로 계속하기"
-              buttonStyle={[styles.socialButton, styles.googleButton]}
-              iconStyle={styles.socialIcon}
-              textStyle={styles.socialButtonText}
-              disabled={anyLoading}
-              onAuthenticated={handleGoogleResponse}
-            />
-          )}
+        {hasSocialLogin && (
+          <>
+            <View style={styles.socialContainer}>
+              {isGoogleAvailable && (
+                <GoogleAuthButton
+                  label="Google로 계속하기"
+                  buttonStyle={[styles.socialButton, styles.googleButton]}
+                  iconStyle={styles.socialIcon}
+                  textStyle={styles.socialButtonText}
+                  disabled={anyLoading}
+                  onAuthenticated={handleGoogleResponse}
+                />
+              )}
 
-          {isAppleAvailable && (
-            <TouchableOpacity
-              style={[styles.socialButton, styles.appleButton]}
-              onPress={handleAppleLogin}
-              disabled={anyLoading}
-            >
-              <Text style={[styles.socialIcon, styles.appleIcon]}>{''}</Text>
-              <Text style={[styles.socialButtonText, styles.appleButtonText]}>Apple로 계속하기</Text>
-            </TouchableOpacity>
-          )}
+              {isAppleAvailable && (
+                <TouchableOpacity
+                  style={[styles.socialButton, styles.appleButton]}
+                  onPress={handleAppleLogin}
+                  disabled={anyLoading}
+                >
+                  <Text style={[styles.socialIcon, styles.appleIcon]}>{''}</Text>
+                  <Text style={[styles.socialButtonText, styles.appleButtonText]}>Apple로 계속하기</Text>
+                </TouchableOpacity>
+              )}
 
-          {isSocialLoading && (
-            <ActivityIndicator style={styles.socialLoading} color={palette.primary} />
-          )}
-        </View>
+              {isSocialLoading && (
+                <ActivityIndicator style={styles.socialLoading} color={palette.primary} />
+              )}
+            </View>
 
-        {/* Divider */}
-        <View style={styles.divider}>
-          <View style={styles.dividerLine} />
-          <Text style={styles.dividerText}>또는</Text>
-          <View style={styles.dividerLine} />
-        </View>
+            {/* Divider */}
+            <View style={styles.divider}>
+              <View style={styles.dividerLine} />
+              <Text style={styles.dividerText}>또는</Text>
+              <View style={styles.dividerLine} />
+            </View>
+          </>
+        )}
 
         {/* Form */}
         <View style={styles.form}>
