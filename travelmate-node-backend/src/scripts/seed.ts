@@ -1,7 +1,8 @@
 import bcrypt from 'bcryptjs';
 import dotenv from 'dotenv';
 import { PoolClient } from 'pg';
-import pool from '../config/db';
+import pool, { isDatabaseConfigured } from '../config/db';
+import { initializeDatabase } from '../config/initDb';
 
 dotenv.config();
 
@@ -88,6 +89,39 @@ interface SeedPost {
   viewCount: number;
   likeCount: number;
   isPinned: boolean;
+}
+
+interface SeedTravelGroup {
+  name: string;
+  description: string;
+  destination: string;
+  startOffsetDays: number;
+  durationDays: number;
+  maxMembers: number;
+  travelStyle: string;
+  coverImage: string;
+  tags: string[];
+  requirements: string[];
+  budgetMin: number;
+  budgetMax: number;
+  budgetCurrency: string;
+  creatorEmail: string;
+  memberEmails: string[];
+  welcomeMessage: string;
+}
+
+interface SeedCollectibleLocation {
+  name: string;
+  description: string;
+  region: string;
+  country: string;
+  category: string;
+  rarity: 'COMMON' | 'RARE' | 'EPIC' | 'LEGENDARY';
+  latitude: number;
+  longitude: number;
+  collectRadius: number;
+  imageUrl: string;
+  pointReward: number;
 }
 
 const DEMO_USERS: SeedUser[] = [
@@ -869,6 +903,226 @@ const DEMO_POSTS: SeedPost[] = [
   },
 ];
 
+const DEMO_GROUPS: SeedTravelGroup[] = [
+  {
+    name: '제주 올레길 & 감성 카페 투어',
+    description:
+      '애월 바다 카페부터 올레 7코스 해안 산책, 성산일출봉 일출까지! 여유로운 템포로 제주의 자연과 로컬 맛집을 함께 즐길 여행 메이트를 모집합니다.',
+    destination: '제주 (애월 · 서귀포 · 성산)',
+    startOffsetDays: 10,
+    durationDays: 4,
+    maxMembers: 6,
+    travelStyle: 'RELAXATION',
+    coverImage:
+      'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1000&q=80',
+    tags: ['제주', '올레길', '카페투어', '힐링'],
+    requirements: ['하루 1만보 이상 산책 가능하신 분', '사진 찍고 기록하는 걸 좋아하시는 분'],
+    budgetMin: 350000,
+    budgetMax: 550000,
+    budgetCurrency: 'KRW',
+    creatorEmail: 'jeju.lover@fryndo.demo',
+    memberEmails: [
+      'gangneung.wave@fryndo.demo',
+      'paris.curator@fryndo.demo',
+      'barcelona.gaudi@fryndo.demo',
+    ],
+    welcomeMessage: '안녕하세요! 제주 올레길 & 감성 카페 투어 모임방입니다. 가보고 싶은 카페가 있다면 자유롭게 공유해주세요!',
+  },
+  {
+    name: '도쿄 4박 5일 미식 & 골목 커피 탐방대',
+    description:
+      '츠키지 장외시장 카이센동, 나카메구로 스페셜티 커피, 시부야 로컬 이자카야까지 도쿄의 미식 스팟을 함께 정복할 동행을 구합니다.',
+    destination: '일본 도쿄',
+    startOffsetDays: 14,
+    durationDays: 5,
+    maxMembers: 4,
+    travelStyle: 'FOOD',
+    coverImage:
+      'https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?auto=format&fit=crop&w=1000&q=80',
+    tags: ['도쿄', '미식투어', '스페셜티커피', '이자카야'],
+    requirements: ['음식 가리지 않고 잘 드시는 분', '일정 일부 자유시간 존중'],
+    budgetMin: 900000,
+    budgetMax: 1400000,
+    budgetCurrency: 'KRW',
+    creatorEmail: 'tokyo.gourmet@fryndo.demo',
+    memberEmails: ['osaka.foodie@fryndo.demo', 'busan.local@fryndo.demo'],
+    welcomeMessage: '도쿄 미식 탐방대에 오신 걸 환영합니다! 미리 예약할 오마카세/전망대 일정을 같이 조율해봐요.',
+  },
+  {
+    name: '오사카 먹방 & 교토 감성 스냅 크루',
+    description:
+      '도톤보리 길거리 음식부터 교토 기요미즈데라·아라시야마 산책까지! 서로 인생샷도 남겨주고 맛있는 것도 나눠 먹는 간사이 여행 크루입니다.',
+    destination: '일본 오사카 · 교토',
+    startOffsetDays: 18,
+    durationDays: 4,
+    maxMembers: 6,
+    travelStyle: 'FOOD',
+    coverImage:
+      'https://images.unsplash.com/photo-1590559899731-a382839e5549?auto=format&fit=crop&w=1000&q=80',
+    tags: ['오사카', '교토', '먹방', '스냅사진'],
+    requirements: ['아침 일찍 출발 가능한 분', '서로 사진 예쁘게 찍어주기'],
+    budgetMin: 700000,
+    budgetMax: 1100000,
+    budgetCurrency: 'KRW',
+    creatorEmail: 'osaka.foodie@fryndo.demo',
+    memberEmails: ['jeju.lover@fryndo.demo', 'barcelona.gaudi@fryndo.demo'],
+    welcomeMessage: '간사이 먹방 크루 반갑습니다! 라피트/하루카 패스랑 교토 당일 동선 같이 체크해요.',
+  },
+  {
+    name: '방콕 야시장 & 루프탑 시티 바캉스',
+    description:
+      '왓 아룬 선셋, 쩟페어 야시장 먹방, 차오프라야 강변 루프탑 바까지 방콕의 활기찬 낮과 밤을 함께 즐길 동행을 모집합니다.',
+    destination: '태국 방콕',
+    startOffsetDays: 21,
+    durationDays: 4,
+    maxMembers: 5,
+    travelStyle: 'ADVENTURE',
+    coverImage:
+      'https://images.unsplash.com/photo-1508009603885-50cf7c579365?auto=format&fit=crop&w=1000&q=80',
+    tags: ['방콕', '야시장', '루프탑', '호캉스'],
+    requirements: ['더운 날씨에도 에너지 넘치시는 분', '더치페이 매너 필수'],
+    budgetMin: 600000,
+    budgetMax: 950000,
+    budgetCurrency: 'KRW',
+    creatorEmail: 'bangkok.night@fryndo.demo',
+    memberEmails: ['tokyo.gourmet@fryndo.demo', 'gangneung.wave@fryndo.demo'],
+    welcomeMessage: '방콕 시티 바캉스 그룹에 환영합니다! 첫날 왓 아룬 선셋 레스토랑 예약 인원 확인해볼게요.',
+  },
+  {
+    name: '강릉 주말 KTX 바다 워케이션 모임',
+    description:
+      '금요일 저녁 KTX로 내려가 안목해변 커피거리와 경포호 산책을 즐기는 1박 2일 가벼운 주말 힐링·워케이션 모임입니다.',
+    destination: '강원 강릉',
+    startOffsetDays: 6,
+    durationDays: 2,
+    maxMembers: 6,
+    travelStyle: 'RELAXATION',
+    coverImage:
+      'https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=1000&q=80',
+    tags: ['강릉', 'KTX주말여행', '안목해변', '워케이션'],
+    requirements: ['부담 없이 주말 여행 즐기고 싶은 분', '조용한 카페 작업 시간 존중'],
+    budgetMin: 180000,
+    budgetMax: 300000,
+    budgetCurrency: 'KRW',
+    creatorEmail: 'gangneung.wave@fryndo.demo',
+    memberEmails: ['paris.curator@fryndo.demo'],
+    welcomeMessage: '강릉 주말 바다 모임입니다! 서울역 출발 KTX 시간대 맞춰보실 분 손들어주세요.',
+  },
+  {
+    name: '부산 해운대 · 영도 로컬 맛집 투어',
+    description:
+      '부산 토박이 리더와 함께 해운대 블루라인파크, 광안리 야경, 영도 흰여울문화마을과 숨은 돼지국밥·밀면 맛집을 돌아봅니다.',
+    destination: '부산 (해운대 · 광안리 · 영도)',
+    startOffsetDays: 12,
+    durationDays: 3,
+    maxMembers: 5,
+    travelStyle: 'FOOD',
+    coverImage:
+      'https://images.unsplash.com/photo-1538485399081-7191377e8241?auto=format&fit=crop&w=1000&q=80',
+    tags: ['부산', '해운대', '로컬맛집', '야경투어'],
+    requirements: ['맛집 웨이팅도 즐겁게 기다릴 수 있는 분', '대중교통 이동 OK'],
+    budgetMin: 250000,
+    budgetMax: 420000,
+    budgetCurrency: 'KRW',
+    creatorEmail: 'busan.local@fryndo.demo',
+    memberEmails: ['bangkok.night@fryndo.demo', 'jeju.lover@fryndo.demo'],
+    welcomeMessage: '부산 로컬 맛집 투어에 오신 걸 환영합니다! 스카이캡슐 시간표와 국밥 리스트 공유드릴게요.',
+  },
+];
+
+const DEMO_COLLECTIBLE_LOCATIONS: SeedCollectibleLocation[] = [
+  {
+    name: '경복궁',
+    description:
+      '조선 왕조의 법궁으로, 근정전과 경회루의 고즈넉한 건축미를 만날 수 있는 서울 대표 역사 명소입니다.',
+    region: '서울',
+    country: '대한민국',
+    category: 'HISTORICAL',
+    rarity: 'EPIC',
+    latitude: 37.5796,
+    longitude: 126.977,
+    collectRadius: 200,
+    imageUrl:
+      'https://images.unsplash.com/photo-1548115184-bc6544d06a58?auto=format&fit=crop&w=800&q=80',
+    pointReward: 150,
+  },
+  {
+    name: '남산타워',
+    description:
+      '서울 도심과 한강을 360도 파노라마로 조망할 수 있는 N서울타워 전망대 랜드마크입니다.',
+    region: '서울',
+    country: '대한민국',
+    category: 'LANDMARK',
+    rarity: 'RARE',
+    latitude: 37.5512,
+    longitude: 126.9882,
+    collectRadius: 200,
+    imageUrl:
+      'https://images.unsplash.com/photo-1538485399081-7191377e8241?auto=format&fit=crop&w=800&q=80',
+    pointReward: 120,
+  },
+  {
+    name: '성산일출봉',
+    description:
+      '유네스코 세계자연유산으로 등재된 제주 동쪽의 화산 분화구이자 대한민국 최고의 일출 명소입니다.',
+    region: '제주',
+    country: '대한민국',
+    category: 'NATURE',
+    rarity: 'LEGENDARY',
+    latitude: 33.4581,
+    longitude: 126.9426,
+    collectRadius: 250,
+    imageUrl:
+      'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=800&q=80',
+    pointReward: 250,
+  },
+  {
+    name: '해운대',
+    description:
+      '탁 트인 백사장과 마린시티 스카이라인이 어우러진 부산 대표 해양 휴양지입니다.',
+    region: '부산',
+    country: '대한민국',
+    category: 'NATURE',
+    rarity: 'RARE',
+    latitude: 35.1587,
+    longitude: 129.1604,
+    collectRadius: 250,
+    imageUrl:
+      'https://images.unsplash.com/photo-1578037571214-25e072004623?auto=format&fit=crop&w=800&q=80',
+    pointReward: 120,
+  },
+  {
+    name: '경포대',
+    description:
+      '관동팔경 중 으뜸으로 꼽히는 강릉의 누각으로, 경포호와 동해바다의 사계절 풍경을 품고 있습니다.',
+    region: '강원',
+    country: '대한민국',
+    category: 'CULTURE',
+    rarity: 'COMMON',
+    latitude: 37.7956,
+    longitude: 128.8965,
+    collectRadius: 200,
+    imageUrl:
+      'https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=800&q=80',
+    pointReward: 80,
+  },
+  {
+    name: '한옥마을',
+    description:
+      '700여 채의 전통 한옥이 어우러져 한국의 전통 문화와 미식을 체험할 수 있는 전주 한옥마을입니다.',
+    region: '전북',
+    country: '대한민국',
+    category: 'CULTURE',
+    rarity: 'EPIC',
+    latitude: 35.815,
+    longitude: 127.153,
+    collectRadius: 250,
+    imageUrl:
+      'https://images.unsplash.com/photo-1517154421773-0529f29ea451?auto=format&fit=crop&w=800&q=80',
+    pointReward: 150,
+  },
+];
+
 function formatDateOffset(offsetDays: number): string {
   const date = new Date();
   date.setUTCHours(0, 0, 0, 0);
@@ -876,10 +1130,21 @@ function formatDateOffset(offsetDays: number): string {
   return date.toISOString().slice(0, 10);
 }
 
+async function getTableColumns(client: PoolClient, tableName: string): Promise<Set<string>> {
+  const res = await client.query<{ column_name: string }>(
+    `SELECT column_name
+     FROM information_schema.columns
+     WHERE table_schema = 'public' AND table_name = $1`,
+    [tableName]
+  );
+  return new Set(res.rows.map((r) => r.column_name));
+}
+
 async function ensureUser(
   client: PoolClient,
   user: SeedUser,
-  hashedPassword: string
+  hashedPassword: string,
+  userCols: Set<string>
 ): Promise<{ id: number; created: boolean }> {
   const existing = await client.query<{ id: string | number }>(
     'SELECT id FROM users WHERE email = $1 OR nickname = $2 LIMIT 1',
@@ -890,42 +1155,61 @@ async function ensureUser(
     return { id: Number(existing.rows[0].id), created: false };
   }
 
+  const candidateFields: Array<[string, unknown]> = [
+    ['email', user.email],
+    ['password', hashedPassword],
+    ['nickname', user.nickname],
+    ['full_name', user.fullName],
+    ['age', user.age],
+    ['gender', user.gender],
+    ['bio', user.bio],
+    ['profile_image_url', user.profileImageUrl],
+    ['travel_style', user.travelStyle],
+    ['budget_preference', user.budgetPreference],
+    ['rating', user.rating],
+    ['review_count', user.reviewCount],
+    ['role', 'USER'],
+    ['provider', 'LOCAL'],
+    ['is_active', true],
+    ['is_location_enabled', false],
+    ['is_matching_enabled', true],
+    ['is_email_verified', true],
+    ['is_verified', true],
+    ['is_wallet_verified', false],
+    ['login_attempts', 0],
+    ['phone_verified', false],
+    ['email_notification_enabled', true],
+    ['push_notification_enabled', true],
+    ['privacy_profile_visible', true],
+    ['privacy_location_visible', true],
+    ['total_nfts_collected', 0],
+    ['unique_locations_visited', 0],
+  ];
+
+  const columns: string[] = [];
+  const values: unknown[] = [];
+  for (const [col, val] of candidateFields) {
+    if (userCols.has(col)) {
+      columns.push(col);
+      values.push(val);
+    }
+  }
+
+  const placeholders = values.map((_, idx) => `$${idx + 1}`);
+  if (userCols.has('created_at')) {
+    columns.push('created_at');
+    placeholders.push('NOW()');
+  }
+  if (userCols.has('updated_at')) {
+    columns.push('updated_at');
+    placeholders.push('NOW()');
+  }
+
   const inserted = await client.query<{ id: string | number }>(
-    `INSERT INTO users (
-       email, password, nickname, full_name, age, gender, bio,
-       profile_image_url, travel_style, budget_preference, rating, review_count,
-       role, provider, is_active, is_location_enabled, is_matching_enabled,
-       is_email_verified, is_wallet_verified, login_attempts, phone_verified,
-       email_notification_enabled, push_notification_enabled,
-       privacy_profile_visible, privacy_location_visible,
-       total_nfts_collected, unique_locations_visited,
-       created_at, updated_at
-     )
-     VALUES (
-       $1, $2, $3, $4, $5, $6, $7,
-       $8, $9, $10, $11, $12,
-       'USER', 'LOCAL', true, false, true,
-       true, false, 0, false,
-       true, true,
-       true, true,
-       0, 0,
-       NOW(), NOW()
-     )
+    `INSERT INTO users (${columns.join(', ')})
+     VALUES (${placeholders.join(', ')})
      RETURNING id`,
-    [
-      user.email,
-      hashedPassword,
-      user.nickname,
-      user.fullName,
-      user.age,
-      user.gender,
-      user.bio,
-      user.profileImageUrl,
-      user.travelStyle,
-      user.budgetPreference,
-      user.rating,
-      user.reviewCount,
-    ]
+    values
   );
 
   return { id: Number(inserted.rows[0].id), created: true };
@@ -934,7 +1218,8 @@ async function ensureUser(
 async function ensureItinerary(
   client: PoolClient,
   itinerary: SeedItinerary,
-  ownerId: number
+  ownerId: number,
+  itemCols: Set<string>
 ): Promise<{ id: number; created: boolean; itemsCreated: number; itemsSkipped: number }> {
   const existing = await client.query<{ id: string | number }>(
     'SELECT id FROM travel_itineraries WHERE share_code = $1 LIMIT 1',
@@ -992,40 +1277,49 @@ async function ensureItinerary(
       continue;
     }
 
+    const candidateItemFields: Array<[string, unknown]> = [
+      ['itinerary_id', itineraryId],
+      ['day_number', item.dayNumber],
+      ['order_index', item.orderIndex],
+      ['type', item.type],
+      ['title', item.title],
+      ['description', item.description],
+      ['notes', item.notes ?? item.description],
+      ['place_name', item.placeName],
+      ['place_address', item.placeAddress],
+      ['latitude', item.latitude],
+      ['longitude', item.longitude],
+      ['start_time', item.startTime],
+      ['end_time', item.endTime],
+      ['duration_minutes', item.durationMinutes],
+      ['estimated_cost', item.estimatedCost],
+      ['currency', item.currency],
+      ['booking_status', item.bookingStatus],
+    ];
+
+    const cols: string[] = [];
+    const vals: unknown[] = [];
+    for (const [col, val] of candidateItemFields) {
+      if (itemCols.has(col)) {
+        cols.push(col);
+        vals.push(val);
+      }
+    }
+
+    const placeholders = vals.map((_, idx) => `$${idx + 1}`);
+    if (itemCols.has('created_at')) {
+      cols.push('created_at');
+      placeholders.push('NOW()');
+    }
+    if (itemCols.has('updated_at')) {
+      cols.push('updated_at');
+      placeholders.push('NOW()');
+    }
+
     await client.query(
-      `INSERT INTO itinerary_items (
-         itinerary_id, day_number, order_index, type, title, description, notes,
-         place_name, place_address, latitude, longitude,
-         start_time, end_time, duration_minutes,
-         estimated_cost, currency, booking_status,
-         created_at, updated_at
-       )
-       VALUES (
-         $1, $2, $3, $4, $5, $6, $7,
-         $8, $9, $10, $11,
-         $12, $13, $14,
-         $15, $16, $17,
-         NOW(), NOW()
-       )`,
-      [
-        itineraryId,
-        item.dayNumber,
-        item.orderIndex,
-        item.type,
-        item.title,
-        item.description,
-        item.notes ?? null,
-        item.placeName,
-        item.placeAddress,
-        item.latitude,
-        item.longitude,
-        item.startTime,
-        item.endTime,
-        item.durationMinutes,
-        item.estimatedCost,
-        item.currency,
-        item.bookingStatus,
-      ]
+      `INSERT INTO itinerary_items (${cols.join(', ')})
+       VALUES (${placeholders.join(', ')})`,
+      vals
     );
     itemsCreated += 1;
   }
@@ -1072,10 +1366,209 @@ async function ensurePost(
   return { created: true };
 }
 
-export async function seed(): Promise<void> {
-  if (!process.env.DB_URL) {
-    throw new Error('DB_URL environment variable is required to run the seed script.');
+async function ensureTravelGroup(
+  client: PoolClient,
+  group: SeedTravelGroup,
+  creatorId: number,
+  memberIds: number[]
+): Promise<{ id: number; created: boolean; membersAdded: number }> {
+  const existing = await client.query<{ id: string | number }>(
+    'SELECT id FROM travel_groups WHERE creator_id = $1 AND name = $2 LIMIT 1',
+    [creatorId, group.name]
+  );
+
+  let groupId: number;
+  let created = false;
+
+  if (existing.rows.length > 0) {
+    groupId = Number(existing.rows[0].id);
+  } else {
+    const startDate = formatDateOffset(group.startOffsetDays);
+    const endDate = formatDateOffset(group.startOffsetDays + group.durationDays - 1);
+    const initialMemberCount = Math.min(group.maxMembers, 1 + memberIds.length);
+    const initialStatus = initialMemberCount >= group.maxMembers ? 'FULL' : 'RECRUITING';
+
+    const inserted = await client.query<{ id: string | number }>(
+      `INSERT INTO travel_groups (
+         name, description, destination, start_date, end_date,
+         max_members, current_members, travel_style, status, is_public,
+         cover_image, tags, requirements,
+         budget_min, budget_max, budget_currency,
+         creator_id, created_at, updated_at
+       )
+       VALUES (
+         $1, $2, $3, $4, $5,
+         $6, $7, $8, $9, true,
+         $10, $11::jsonb, $12::jsonb,
+         $13, $14, $15,
+         $16, NOW(), NOW()
+       )
+       RETURNING id`,
+      [
+        group.name,
+        group.description,
+        group.destination,
+        startDate,
+        endDate,
+        group.maxMembers,
+        initialMemberCount,
+        group.travelStyle,
+        initialStatus,
+        group.coverImage,
+        JSON.stringify(group.tags),
+        JSON.stringify(group.requirements),
+        group.budgetMin,
+        group.budgetMax,
+        group.budgetCurrency,
+        creatorId,
+      ]
+    );
+    groupId = Number(inserted.rows[0].id);
+    created = true;
   }
+
+  // Ensure linked chat room exists
+  const roomResult = await client.query<{ id: string | number }>(
+    `INSERT INTO chat_rooms (name, room_type, group_id, created_by, created_at, updated_at)
+     VALUES ($1, 'GROUP', $2, $3, NOW(), NOW())
+     ON CONFLICT (group_id) DO UPDATE SET name = EXCLUDED.name
+     RETURNING id`,
+    [group.name.slice(0, 160), groupId, creatorId]
+  );
+  const roomId = Number(roomResult.rows[0].id);
+
+  let membersAdded = 0;
+
+  const leaderInsert = await client.query(
+    `INSERT INTO travel_group_members (group_id, user_id, role, status, joined_at, last_read_at)
+     VALUES ($1, $2, 'LEADER', 'ACTIVE', NOW(), NOW())
+     ON CONFLICT (group_id, user_id) DO NOTHING
+     RETURNING id`,
+    [groupId, creatorId]
+  );
+  if (leaderInsert.rows.length > 0) membersAdded += 1;
+
+  await client.query(
+    `INSERT INTO chat_room_members (room_id, user_id, role, joined_at, last_read_at)
+     VALUES ($1, $2, 'LEADER', NOW(), NOW())
+     ON CONFLICT (room_id, user_id) DO NOTHING`,
+    [roomId, creatorId]
+  );
+
+  for (const memberId of memberIds) {
+    if (memberId === creatorId) continue;
+    const memberInsert = await client.query(
+      `INSERT INTO travel_group_members (group_id, user_id, role, status, joined_at, last_read_at)
+       VALUES ($1, $2, 'MEMBER', 'ACTIVE', NOW(), NOW())
+       ON CONFLICT (group_id, user_id) DO NOTHING
+       RETURNING id`,
+      [groupId, memberId]
+    );
+    if (memberInsert.rows.length > 0) membersAdded += 1;
+
+    await client.query(
+      `INSERT INTO chat_room_members (room_id, user_id, role, joined_at, last_read_at)
+       VALUES ($1, $2, 'MEMBER', NOW(), NOW())
+       ON CONFLICT (room_id, user_id) DO NOTHING`,
+      [roomId, memberId]
+    );
+  }
+
+  if (created || membersAdded > 0) {
+    const countRes = await client.query<{ cnt: number }>(
+      `SELECT COUNT(*)::int AS cnt FROM travel_group_members WHERE group_id = $1 AND status = 'ACTIVE'`,
+      [groupId]
+    );
+    const activeCount = Number(countRes.rows[0]?.cnt ?? 1);
+    await client.query(
+      `UPDATE travel_groups
+       SET current_members = $2,
+           status = CASE WHEN $2 >= max_members THEN 'FULL' ELSE 'RECRUITING' END,
+           updated_at = NOW()
+       WHERE id = $1`,
+      [groupId, activeCount]
+    );
+  }
+
+  // Seed one initial welcome message if room has no messages yet
+  const msgCountRes = await client.query<{ cnt: number }>(
+    'SELECT COUNT(*)::int AS cnt FROM chat_messages WHERE group_id = $1',
+    [groupId]
+  );
+  if (Number(msgCountRes.rows[0]?.cnt ?? 0) === 0) {
+    await client.query(
+      `INSERT INTO chat_messages (room_id, group_id, sender_id, content, message_type, is_deleted, created_at)
+       VALUES ($1, $2, $3, $4, 'TEXT', false, NOW())`,
+      [roomId, groupId, creatorId, group.welcomeMessage]
+    );
+  }
+
+  return { id: groupId, created, membersAdded };
+}
+
+async function ensureCollectibleLocation(
+  client: PoolClient,
+  loc: SeedCollectibleLocation,
+  locationCols: Set<string>
+): Promise<{ created: boolean }> {
+  const existing = await client.query<{ id: string | number }>(
+    'SELECT id FROM collectible_locations WHERE name = $1 LIMIT 1',
+    [loc.name]
+  );
+
+  if (existing.rows.length > 0) {
+    return { created: false };
+  }
+
+  const candidateFields: Array<[string, unknown]> = [
+    ['name', loc.name],
+    ['description', loc.description],
+    ['region', loc.region],
+    ['country', loc.country],
+    ['category', loc.category],
+    ['rarity', loc.rarity],
+    ['latitude', loc.latitude],
+    ['longitude', loc.longitude],
+    ['collect_radius', loc.collectRadius],
+    ['image_url', loc.imageUrl],
+    ['nft_image_url', loc.imageUrl],
+    ['point_reward', loc.pointReward],
+    ['is_active', true],
+  ];
+
+  const cols: string[] = [];
+  const vals: unknown[] = [];
+  for (const [col, val] of candidateFields) {
+    if (locationCols.has(col)) {
+      cols.push(col);
+      vals.push(val);
+    }
+  }
+
+  const placeholders = vals.map((_, idx) => `$${idx + 1}`);
+  if (locationCols.has('created_at')) {
+    cols.push('created_at');
+    placeholders.push('NOW()');
+  }
+
+  await client.query(
+    `INSERT INTO collectible_locations (${cols.join(', ')})
+     VALUES (${placeholders.join(', ')})`,
+    vals
+  );
+
+  return { created: true };
+}
+
+export async function runSeed(options?: { closePool?: boolean }): Promise<void> {
+  const closePool = options?.closePool ?? false;
+
+  if (!isDatabaseConfigured()) {
+    console.warn('[seed] DB_URL / DATABASE_URL is not configured; skipping seed.');
+    return;
+  }
+
+  await initializeDatabase();
 
   const client = await pool.connect();
   const demoPassword = process.env.SEED_DEMO_PASSWORD || 'FryndoDemo!2026';
@@ -1090,15 +1583,26 @@ export async function seed(): Promise<void> {
     itemsSkipped: 0,
     postsCreated: 0,
     postsSkipped: 0,
+    groupsCreated: 0,
+    groupsSkipped: 0,
+    groupMembersAdded: 0,
+    locationsCreated: 0,
+    locationsSkipped: 0,
   };
 
   try {
     await client.query('BEGIN');
 
+    const [userCols, itemCols, locationCols] = await Promise.all([
+      getTableColumns(client, 'users'),
+      getTableColumns(client, 'itinerary_items'),
+      getTableColumns(client, 'collectible_locations'),
+    ]);
+
     const userIdByEmail = new Map<string, number>();
 
     for (const user of DEMO_USERS) {
-      const result = await ensureUser(client, user, hashedPassword);
+      const result = await ensureUser(client, user, hashedPassword, userCols);
       userIdByEmail.set(user.email, result.id);
       if (result.created) {
         summary.usersCreated += 1;
@@ -1112,7 +1616,7 @@ export async function seed(): Promise<void> {
       if (!ownerId) {
         throw new Error(`Missing demo owner for itinerary ${itinerary.shareCode}`);
       }
-      const result = await ensureItinerary(client, itinerary, ownerId);
+      const result = await ensureItinerary(client, itinerary, ownerId, itemCols);
       if (result.created) {
         summary.itinerariesCreated += 1;
       } else {
@@ -1135,6 +1639,32 @@ export async function seed(): Promise<void> {
       }
     }
 
+    for (const group of DEMO_GROUPS) {
+      const creatorId = userIdByEmail.get(group.creatorEmail);
+      if (!creatorId) {
+        throw new Error(`Missing demo creator for group "${group.name}"`);
+      }
+      const memberIds = group.memberEmails
+        .map((email) => userIdByEmail.get(email))
+        .filter((id): id is number => typeof id === 'number');
+      const result = await ensureTravelGroup(client, group, creatorId, memberIds);
+      if (result.created) {
+        summary.groupsCreated += 1;
+      } else {
+        summary.groupsSkipped += 1;
+      }
+      summary.groupMembersAdded += result.membersAdded;
+    }
+
+    for (const loc of DEMO_COLLECTIBLE_LOCATIONS) {
+      const result = await ensureCollectibleLocation(client, loc, locationCols);
+      if (result.created) {
+        summary.locationsCreated += 1;
+      } else {
+        summary.locationsSkipped += 1;
+      }
+    }
+
     await client.query('COMMIT');
     console.log('[seed] Completed idempotent seed:', summary);
   } catch (error) {
@@ -1143,17 +1673,25 @@ export async function seed(): Promise<void> {
     throw error;
   } finally {
     client.release();
+    if (closePool) {
+      await pool.end();
+    }
   }
 }
 
+export const seed = runSeed;
+
 if (require.main === module) {
-  seed()
-    .then(async () => {
-      await pool.end();
+  if (!isDatabaseConfigured()) {
+    console.error('[seed] DB_URL or DATABASE_URL environment variable is required to run the seed script.');
+    process.exit(1);
+  }
+
+  runSeed({ closePool: true })
+    .then(() => {
       process.exit(0);
     })
-    .catch(async () => {
-      await pool.end();
+    .catch(() => {
       process.exit(1);
     });
 }
