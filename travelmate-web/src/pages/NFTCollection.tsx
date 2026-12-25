@@ -1,54 +1,53 @@
 /**
  * NFT Collection Page
- * NFT 컬렉션, 도감, 업적 페이지
+ * 배지 컬렉션, 지역 도감, 업적 페이지
  */
 
 import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
+import { Award, BookOpen, CheckCircle2, Coins, Compass, Link2, MapPin, Trophy } from 'lucide-react';
 import { useToast } from '../components/Toast';
 import { nftService } from '../services/nftService';
 import { achievementService } from '../services/achievementService';
 import { getMintStatusLabel, getMintStatusColor } from '../services/mintingService';
 import { useWallet } from '../hooks/useWallet';
 import MintingModal from '../components/nft/MintingModal';
-import Logo from '../components/Logo';
-import ThemeToggle from '../components/ThemeToggle';
+import SiteHeader from '../components/SiteHeader';
+import { Badge } from '../components/ui/badge';
+import { Button } from '../components/ui/button';
+import { Card } from '../components/ui/card';
+import { cn } from '../lib/utils';
 import {
   UserNftCollectionResponse,
   CollectionBookResponse,
   AchievementResponse,
   Rarity,
 } from '../types';
-import PageBackground from '../components/PageBackground';
 
-// Rarity config
-const rarityConfig: Record<
-  Rarity,
-  { color: string; darkColor: string; label: string; emoji: string }
-> = {
-  COMMON: { color: '#8A8A95', darkColor: '#8A8A95', label: '일반', emoji: '⚪' },
-  RARE: { color: '#2E7DF6', darkColor: '#2E7DF6', label: '레어', emoji: '🔵' },
-  EPIC: { color: '#8B45E8', darkColor: '#8B45E8', label: '에픽', emoji: '🟣' },
-  LEGENDARY: { color: '#E0952A', darkColor: '#E0952A', label: '전설', emoji: '🟡' },
+const rarityConfig: Record<Rarity, { color: string; label: string; badgeClass: string }> = {
+  COMMON: {
+    color: '#71717a',
+    label: '일반',
+    badgeClass: 'bg-zinc-700 text-white border-transparent',
+  },
+  RARE: {
+    color: '#2563eb',
+    label: '레어',
+    badgeClass: 'bg-blue-600 text-white border-transparent',
+  },
+  EPIC: {
+    color: '#7c3aed',
+    label: '에픽',
+    badgeClass: 'bg-violet-600 text-white border-transparent',
+  },
+  LEGENDARY: {
+    color: '#d97706',
+    label: '전설',
+    badgeClass: 'bg-amber-500 text-white border-transparent',
+  },
 };
 
 type TabType = 'collection' | 'book' | 'achievements';
-
-const fadeInUp = {
-  initial: { opacity: 0, y: 20 },
-  animate: { opacity: 1, y: 0 },
-  exit: { opacity: 0, y: -20 },
-  transition: { duration: 0.3 },
-};
-
-const staggerContainer = {
-  animate: {
-    transition: {
-      staggerChildren: 0.05,
-    },
-  },
-};
 
 const NFTCollection: React.FC = () => {
   const navigate = useNavigate();
@@ -64,17 +63,16 @@ const NFTCollection: React.FC = () => {
   const [page, setPage] = useState(0);
   const [hasMore, setHasMore] = useState(true);
 
-  // Minting state
   const [mintingNft, setMintingNft] = useState<UserNftCollectionResponse | null>(null);
   const [showMintingModal, setShowMintingModal] = useState(false);
 
-  const tabs: { id: TabType; label: string; icon: string }[] = [
-    { id: 'collection', label: '컬렉션', icon: '🎨' },
-    { id: 'book', label: '도감', icon: '📖' },
-    { id: 'achievements', label: '업적', icon: '🏆' },
-  ];
+  const tabs: { id: TabType; label: string; icon: React.ComponentType<{ className?: string }> }[] =
+    [
+      { id: 'collection', label: '컬렉션', icon: Award },
+      { id: 'book', label: '도감', icon: BookOpen },
+      { id: 'achievements', label: '업적', icon: Trophy },
+    ];
 
-  // Load collections
   const loadCollections = useCallback(
     async (reset = false) => {
       const currentPage = reset ? 0 : page;
@@ -97,7 +95,6 @@ const NFTCollection: React.FC = () => {
     [page, toast]
   );
 
-  // Load collection book
   const loadCollectionBook = useCallback(async () => {
     try {
       const response = await nftService.getCollectionBook();
@@ -107,7 +104,6 @@ const NFTCollection: React.FC = () => {
     }
   }, [toast]);
 
-  // Load achievements
   const loadAchievements = useCallback(async () => {
     try {
       const response = await achievementService.getMyAchievements();
@@ -127,12 +123,10 @@ const NFTCollection: React.FC = () => {
     }
   }, [activeTab, loadCollections, loadCollectionBook, loadAchievements]);
 
-  // Filter collections
   const filteredCollections = collections.filter(
     nft => selectedRarity === 'ALL' || nft.location.rarity === selectedRarity
   );
 
-  // Load more
   const loadMore = () => {
     setPage(prev => prev + 1);
     loadCollections();
@@ -149,436 +143,370 @@ const NFTCollection: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-sand-100 dark:bg-[#0a0a0b] relative overflow-hidden">
-      <PageBackground />
+    <div className="light-surface min-h-screen bg-[#f8f8f7] text-zinc-900">
+      <SiteHeader maxWidthClass="max-w-5xl" />
 
-      {/* Navigation */}
-      <motion.nav
-        initial={{ y: -20, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        className="sticky top-0 z-50 bg-white/70 dark:bg-gray-900/70 backdrop-blur-xl border-b border-gray-200/50 dark:border-gray-700/50"
-      >
-        <div className="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <button
-              onClick={() => navigate(-1)}
-              className="p-2 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
-            >
-              <span className="text-xl">←</span>
-            </button>
-            <Logo size="sm" />
+      <main className="mx-auto max-w-5xl px-5 py-10 sm:px-8 sm:py-12">
+        {/* Header */}
+        <header className="mb-8 flex flex-col gap-4 border-b border-zinc-200/80 pb-6 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
+              Badge Collection
+            </p>
+            <h1 className="mt-1.5 text-2xl font-extrabold tracking-tight text-zinc-950 sm:text-3xl">
+              배지 도감
+            </h1>
+            <p className="mt-1.5 text-sm text-zinc-600">
+              직접 현장에 방문해 GPS로 인증한 장소들이 나만의 기록으로 차곡차곡 쌓입니다.
+            </p>
           </div>
-          <h1 className="text-lg font-bold text-gray-800 dark:text-white">배지 도감</h1>
-          <ThemeToggle />
-        </div>
-      </motion.nav>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => navigate('/nft/map')}
+            className="w-fit gap-2"
+          >
+            <MapPin className="h-4 w-4" />
+            주변 장소 찾기
+          </Button>
+        </header>
 
-      {/* Tabs */}
-      <div className="sticky top-[60px] z-40 bg-white/80 dark:bg-gray-900/80 backdrop-blur-xl border-b border-gray-200/50 dark:border-gray-700/50 shadow-sm">
-        <div className="max-w-6xl mx-auto px-4">
-          <div className="flex overflow-x-auto scrollbar-hide">
-            {tabs.map(tab => (
+        {/* Tabs */}
+        <div className="mb-6 inline-flex rounded-xl border border-zinc-200 bg-white p-1">
+          {tabs.map(tab => {
+            const Icon = tab.icon;
+            const active = activeTab === tab.id;
+            return (
               <button
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
-                className={`flex items-center gap-2 px-6 py-4 text-sm font-medium whitespace-nowrap border-b-2 transition-colors ${
-                  activeTab === tab.id
-                    ? 'text-primary-500 dark:text-primary-400 border-primary-500 dark:border-primary-400'
-                    : 'text-gray-600 dark:text-gray-400 border-transparent hover:text-gray-900 dark:hover:text-gray-200'
-                }`}
+                className={cn(
+                  'inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-colors',
+                  active
+                    ? 'bg-zinc-900 text-white'
+                    : 'text-zinc-600 hover:bg-zinc-100 hover:text-zinc-950'
+                )}
               >
-                <span>{tab.icon}</span>
+                <Icon className="h-4 w-4" />
                 {tab.label}
               </button>
-            ))}
-          </div>
+            );
+          })}
         </div>
-      </div>
 
-      {/* Content */}
-      <main className="max-w-6xl mx-auto px-4 py-8 relative z-10">
-        <AnimatePresence mode="wait">
-          {/* Collection Tab */}
-          {activeTab === 'collection' && (
-            <motion.div key="collection" {...fadeInUp}>
-              {/* Rarity Filter */}
-              <div className="mb-6 flex flex-wrap gap-2">
+        {/* Collection Tab */}
+        {activeTab === 'collection' && (
+          <div>
+            <div className="mb-6 flex flex-wrap gap-2">
+              <button
+                onClick={() => setSelectedRarity('ALL')}
+                className={cn(
+                  'rounded-lg border px-3.5 py-1.5 text-xs font-semibold transition-colors',
+                  selectedRarity === 'ALL'
+                    ? 'border-zinc-900 bg-zinc-900 text-white'
+                    : 'border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300'
+                )}
+              >
+                전체
+              </button>
+              {(Object.keys(rarityConfig) as Rarity[]).map(rarity => (
                 <button
-                  onClick={() => setSelectedRarity('ALL')}
-                  className={`px-4 py-2 rounded-[10px] text-sm font-bold transition-all ${
-                    selectedRarity === 'ALL'
-                      ? 'bg-ink text-white'
-                      : 'bg-white dark:bg-gray-800/80 text-gray-700 dark:text-gray-300 border border-sand-400 dark:border-gray-700 hover:border-primary-300 dark:hover:border-primary-600'
-                  }`}
+                  key={rarity}
+                  onClick={() => setSelectedRarity(rarity)}
+                  className={cn(
+                    'rounded-lg border px-3.5 py-1.5 text-xs font-semibold transition-colors',
+                    selectedRarity === rarity
+                      ? 'border-transparent text-white'
+                      : 'border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300'
+                  )}
+                  style={
+                    selectedRarity === rarity
+                      ? { backgroundColor: rarityConfig[rarity].color }
+                      : undefined
+                  }
                 >
-                  전체
+                  {rarityConfig[rarity].label}
                 </button>
-                {(Object.keys(rarityConfig) as Rarity[]).map(rarity => (
-                  <button
-                    key={rarity}
-                    onClick={() => setSelectedRarity(rarity)}
-                    className={`px-4 py-2 rounded-[10px] text-sm font-bold transition-all flex items-center gap-2 ${
-                      selectedRarity === rarity
-                        ? 'text-white'
-                        : 'bg-white dark:bg-gray-800/80 text-gray-700 dark:text-gray-300 border border-sand-400 dark:border-gray-700 hover:border-primary-300 dark:hover:border-primary-600'
-                    }`}
-                    style={
-                      selectedRarity === rarity
-                        ? { backgroundColor: rarityConfig[rarity].color }
-                        : {}
-                    }
+              ))}
+            </div>
+
+            {filteredCollections.length === 0 && !isLoading ? (
+              <Card className="px-6 py-16 text-center">
+                <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-zinc-100 text-zinc-600">
+                  <Compass className="h-6 w-6" />
+                </div>
+                <h3 className="text-lg font-bold text-zinc-900">수집한 배지가 없습니다</h3>
+                <p className="mt-1.5 text-sm text-zinc-500">
+                  주말 퀘스트를 따라 직접 방문하고 나만의 배지 도감을 채워보세요!
+                </p>
+                <Button onClick={() => navigate('/quests')} className="mt-6">
+                  주말 퀘스트 시작하기
+                </Button>
+              </Card>
+            ) : (
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                {filteredCollections.map(nft => (
+                  <Card
+                    key={nft.id}
+                    className="overflow-hidden transition-shadow hover:shadow-md"
+                    data-testid="nft-card"
                   >
-                    <span>{rarityConfig[rarity].emoji}</span>
-                    {rarityConfig[rarity].label}
-                  </button>
-                ))}
-              </div>
-
-              {/* Collection Grid */}
-              {filteredCollections.length === 0 && !isLoading ? (
-                <motion.div
-                  {...fadeInUp}
-                  className="bg-white/80 dark:bg-gray-900/80 backdrop-blur-xl rounded-2xl p-12 border border-transparent dark:border-gray-700/50 text-center"
-                >
-                  <span className="text-6xl mb-4 block">🎨</span>
-                  <h3 className="text-xl font-bold text-gray-800 dark:text-white mb-2">
-                    수집한 배지가 없습니다
-                  </h3>
-                  <p className="text-gray-500 dark:text-gray-400 mb-6">
-                    주말 퀘스트를 따라 직접 방문하고 나만의 배지 도감을 채워보세요!
-                  </p>
-                  <button
-                    onClick={() => navigate('/quests')}
-                    className="px-6 py-3 bg-primary-500 hover:bg-primary-700 text-white font-bold rounded-xl transition-colors"
-                  >
-                    주말 퀘스트 시작하기
-                  </button>
-                </motion.div>
-              ) : (
-                <motion.div
-                  variants={staggerContainer}
-                  initial="initial"
-                  animate="animate"
-                  className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"
-                >
-                  {filteredCollections.map((nft, index) => {
-                    return (
-                      <motion.article
-                        key={nft.id}
-                        variants={fadeInUp}
-                        transition={{ delay: index * 0.05 }}
-                        className="bg-white dark:bg-gray-900 rounded-2xl border-2 overflow-hidden hover:shadow-[0_10px_30px_rgba(16,16,20,0.1)] transition-shadow"
-                        style={{
-                          borderColor:
-                            nft.location.rarity === 'COMMON'
-                              ? '#EDECE8'
-                              : rarityConfig[nft.location.rarity].color,
-                        }}
-                        data-testid="nft-card"
-                      >
-                        {/* NFT Image */}
-                        <div className="relative aspect-square">
-                          {nft.location.nftImageUrl || nft.location.imageUrl ? (
-                            <img
-                              src={nft.location.nftImageUrl || nft.location.imageUrl}
-                              alt={nft.location.name}
-                              className="w-full h-full object-cover"
-                            />
-                          ) : (
-                            <div className="w-full h-full bg-primary-100 dark:bg-primary-900/30 flex items-center justify-center">
-                              <span className="text-6xl">📍</span>
-                            </div>
-                          )}
-                          {/* Rarity Badge */}
-                          <span
-                            className="absolute top-3 left-3 px-2.5 py-1 rounded-[7px] text-[10px] font-extrabold uppercase tracking-wide text-white"
-                            style={{ backgroundColor: rarityConfig[nft.location.rarity].color }}
-                          >
-                            {rarityConfig[nft.location.rarity].emoji}{' '}
-                            {rarityConfig[nft.location.rarity].label}
-                          </span>
-                          {/* Mint Status Badge */}
-                          {nft.mintStatus !== 'PENDING' && (
-                            <span
-                              className="absolute top-3 right-3 px-3 py-1 rounded-full text-xs font-bold text-white flex items-center gap-1"
-                              style={{ backgroundColor: getMintStatusColor(nft.mintStatus) }}
-                            >
-                              {nft.mintStatus === 'MINTED' && '🔗'}
-                              {getMintStatusLabel(nft.mintStatus)}
-                            </span>
-                          )}
-                        </div>
-
-                        {/* NFT Info */}
-                        <div className="p-4">
-                          <h3 className="text-sm font-extrabold text-ink dark:text-white mb-1 truncate">
-                            {nft.location.name}
-                          </h3>
-                          <p className="text-[11px] text-[#8A8A95] dark:text-gray-400 mb-2">
-                            📍 {nft.location.city}, {nft.location.country}
-                          </p>
-                          <div className="flex items-center justify-between text-sm mb-3">
-                            <span className="text-primary-500 dark:text-primary-400 font-bold">
-                              💰 {nft.earnedPoints}P
-                            </span>
-                            <span className="text-gray-400 dark:text-gray-500">
-                              {new Date(nft.collectedAt).toLocaleDateString()}
-                            </span>
-                          </div>
-                          {nft.tokenId && (
-                            <p className="text-xs text-gray-400 dark:text-gray-500 mb-3 font-mono">
-                              #{nft.tokenId}
-                            </p>
-                          )}
-
-                          <div className="w-full flex items-center justify-center gap-2 py-2.5 bg-primary-50 dark:bg-primary-900/30 text-primary-600 dark:text-primary-300 font-bold rounded-xl text-sm">
-                            ✓ GPS 방문 인증 완료
-                          </div>
-                        </div>
-                      </motion.article>
-                    );
-                  })}
-                </motion.div>
-              )}
-
-              {/* Load More */}
-              {hasMore && !isLoading && (
-                <div className="mt-8 text-center">
-                  <button
-                    onClick={loadMore}
-                    className="px-8 py-3 bg-sand-200 dark:bg-gray-800/80 text-ink dark:text-gray-300 font-bold rounded-xl hover:bg-sand-300 dark:hover:bg-gray-700 transition-colors"
-                  >
-                    더 보기
-                  </button>
-                </div>
-              )}
-
-              {/* Loading */}
-              {isLoading && (
-                <div className="flex justify-center py-12">
-                  <div className="w-10 h-10 border-4 border-primary-100 dark:border-primary-800 border-t-primary-500 rounded-full animate-spin" />
-                </div>
-              )}
-            </motion.div>
-          )}
-
-          {/* Book Tab */}
-          {activeTab === 'book' && collectionBook && (
-            <motion.div key="book" {...fadeInUp} className="space-y-6">
-              {/* Stats Card */}
-              <div className="bg-ink rounded-2xl p-6 text-white shadow-[0_10px_30px_rgba(16,16,20,0.1)]">
-                <h2 className="text-xl font-extrabold tracking-tight mb-6 text-center">
-                  수집 현황
-                </h2>
-
-                {/* Progress Circle */}
-                <div className="flex justify-center mb-6">
-                  <div className="relative w-40 h-40">
-                    <svg viewBox="0 0 100 100" className="transform -rotate-90 w-full h-full">
-                      <circle
-                        cx="50"
-                        cy="50"
-                        r="45"
-                        fill="none"
-                        stroke="rgba(255,255,255,0.2)"
-                        strokeWidth="8"
-                      />
-                      <circle
-                        cx="50"
-                        cy="50"
-                        r="45"
-                        fill="none"
-                        stroke="#8E7BFF"
-                        strokeWidth="8"
-                        strokeLinecap="round"
-                        strokeDasharray={`${collectionBook.stats.completionRate * 2.83} 283`}
-                      />
-                    </svg>
-                    <div className="absolute inset-0 flex flex-col items-center justify-center">
-                      <span className="text-3xl font-bold font-display">
-                        {collectionBook.stats.completionRate.toFixed(1)}%
-                      </span>
-                      <span className="text-sm opacity-80">완료율</span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Stats Row */}
-                <div className="flex justify-center items-center gap-6 text-center">
-                  <div>
-                    <span className="block text-3xl font-bold">
-                      {collectionBook.stats.collectedLocations}
-                    </span>
-                    <span className="text-sm opacity-80">수집</span>
-                  </div>
-                  <span className="text-2xl opacity-50">/</span>
-                  <div>
-                    <span className="block text-3xl font-bold">
-                      {collectionBook.stats.totalLocations}
-                    </span>
-                    <span className="text-sm opacity-80">전체</span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Rarity Stats */}
-              <div className="bg-white/80 dark:bg-gray-900/80 backdrop-blur-xl rounded-2xl p-6 border border-transparent dark:border-gray-700/50">
-                <h3 className="text-lg font-bold text-gray-800 dark:text-white mb-4">
-                  희귀도별 수집
-                </h3>
-                <div className="grid grid-cols-4 gap-3">
-                  {(
-                    [
-                      ['COMMON', collectionBook.stats.commonCollected, '일반'],
-                      ['RARE', collectionBook.stats.rareCollected, '레어'],
-                      ['EPIC', collectionBook.stats.epicCollected, '에픽'],
-                      ['LEGENDARY', collectionBook.stats.legendaryCollected, '전설'],
-                    ] as [Rarity, number, string][]
-                  ).map(([rarity, count, label]) => (
-                    <div
-                      key={rarity}
-                      className="relative overflow-hidden text-center p-4 pl-5 rounded-2xl bg-white dark:bg-gray-800 shadow-[0_10px_30px_rgba(16,16,20,0.06)]"
-                    >
-                      <span
-                        className="absolute left-0 top-1/2 -translate-y-1/2 w-2 h-11 rounded-r"
-                        style={{ backgroundColor: rarityConfig[rarity].color }}
-                      />
-                      <span
-                        className="block text-[28px] leading-9 font-bold font-display"
-                        style={{ color: rarityConfig[rarity].color }}
-                      >
-                        {count}
-                      </span>
-                      <span className="text-sm text-gray-500 dark:text-gray-400">
-                        {rarityConfig[rarity].emoji} {label}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* Region Progress */}
-              <div className="bg-white/80 dark:bg-gray-900/80 backdrop-blur-xl rounded-2xl p-6 border border-transparent dark:border-gray-700/50">
-                <h3 className="text-lg font-bold text-gray-800 dark:text-white mb-4">
-                  지역별 수집
-                </h3>
-                <div className="space-y-4">
-                  {collectionBook.regions.map(region => (
-                    <div key={region.region}>
-                      <div className="flex justify-between items-center mb-2">
-                        <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                          📍 {region.region}, {region.country}
-                        </span>
-                        <span className="text-sm text-gray-500 dark:text-gray-400">
-                          {region.collected}/{region.total}
-                        </span>
-                      </div>
-                      <div className="h-1.5 bg-[#EDECE8] dark:bg-gray-700 rounded-full overflow-hidden">
-                        <div
-                          className="h-full bg-primary-500 rounded-full transition-all duration-500"
-                          style={{ width: `${region.completionRate}%` }}
+                    <div className="relative aspect-square bg-zinc-100">
+                      {nft.location.nftImageUrl || nft.location.imageUrl ? (
+                        <img
+                          src={nft.location.nftImageUrl || nft.location.imageUrl}
+                          alt={nft.location.name}
+                          className="h-full w-full object-cover"
                         />
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </motion.div>
-          )}
-
-          {/* Achievements Tab */}
-          {activeTab === 'achievements' && (
-            <motion.div key="achievements" {...fadeInUp}>
-              {achievements.length === 0 ? (
-                <div className="bg-white/80 dark:bg-gray-900/80 backdrop-blur-xl rounded-2xl p-12 border border-transparent dark:border-gray-700/50 text-center">
-                  <span className="text-6xl mb-4 block">🏆</span>
-                  <h3 className="text-xl font-bold text-gray-800 dark:text-white mb-2">
-                    아직 업적이 없습니다
-                  </h3>
-                  <p className="text-gray-500 dark:text-gray-400">
-                    플레이 스팟 배지를 모아 업적을 달성해보세요!
-                  </p>
-                </div>
-              ) : (
-                <motion.div
-                  variants={staggerContainer}
-                  initial="initial"
-                  animate="animate"
-                  className="space-y-4"
-                >
-                  {achievements.map((achievement, index) => (
-                    <motion.article
-                      key={achievement.id}
-                      variants={fadeInUp}
-                      transition={{ delay: index * 0.05 }}
-                      className={`bg-white/80 dark:bg-gray-900/80 backdrop-blur-xl rounded-2xl p-5 border border-transparent dark:border-gray-700/50 flex items-center gap-4 ${
-                        achievement.isCompleted ? 'ring-2 ring-success/60 dark:ring-success' : ''
-                      }`}
-                    >
-                      {/* Icon */}
-                      <div
-                        className={`w-16 h-16 rounded-xl flex items-center justify-center flex-shrink-0 ${
-                          achievement.isCompleted ? 'bg-success' : 'bg-sand-200 dark:bg-gray-800'
-                        }`}
-                      >
-                        {achievement.iconUrl ? (
-                          <img src={achievement.iconUrl} alt="" className="w-10 h-10" />
-                        ) : (
-                          <span className="text-3xl">{achievement.isCompleted ? '✅' : '🏆'}</span>
-                        )}
-                      </div>
-
-                      {/* Info */}
-                      <div className="flex-1 min-w-0">
-                        <h3 className="font-bold text-gray-800 dark:text-white mb-1">
-                          {achievement.name}
-                        </h3>
-                        <p className="text-sm text-gray-500 dark:text-gray-400 mb-2">
-                          {achievement.description}
-                        </p>
-
-                        {/* Progress */}
-                        <div className="flex items-center gap-3">
-                          <div className="flex-1 h-1.5 bg-[#EDECE8] dark:bg-gray-700 rounded-full overflow-hidden">
-                            <div
-                              className={`h-full rounded-full transition-all duration-500 ${
-                                achievement.isCompleted ? 'bg-success' : 'bg-primary-500'
-                              }`}
-                              style={{
-                                width: `${Math.min((achievement.currentProgress / achievement.targetProgress) * 100, 100)}%`,
-                              }}
-                            />
-                          </div>
-                          <span className="text-sm font-medium text-gray-600 dark:text-gray-400 whitespace-nowrap">
-                            {achievement.currentProgress}/{achievement.targetProgress}
-                          </span>
-                        </div>
-                      </div>
-
-                      {/* Reward */}
-                      <div className="text-center flex-shrink-0">
-                        <span className="text-2xl">⭐</span>
-                        <p className="text-sm font-bold text-primary-500 dark:text-primary-400">
-                          {achievement.pointReward}P
-                        </p>
-                      </div>
-
-                      {/* Completed Badge */}
-                      {achievement.isCompleted && (
-                        <div className="absolute top-2 right-2 w-8 h-8 bg-success rounded-full flex items-center justify-center">
-                          <span className="text-white text-lg">✓</span>
+                      ) : (
+                        <div className="flex h-full w-full items-center justify-center text-zinc-400">
+                          <MapPin className="h-10 w-10" />
                         </div>
                       )}
-                    </motion.article>
-                  ))}
-                </motion.div>
-              )}
-            </motion.div>
-          )}
-        </AnimatePresence>
+                      <Badge
+                        className={`absolute left-3 top-3 ${rarityConfig[nft.location.rarity].badgeClass}`}
+                      >
+                        {rarityConfig[nft.location.rarity].label}
+                      </Badge>
+                      {nft.mintStatus !== 'PENDING' && (
+                        <span
+                          className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold text-white"
+                          style={{ backgroundColor: getMintStatusColor(nft.mintStatus) }}
+                        >
+                          {nft.mintStatus === 'MINTED' && <Link2 className="h-3 w-3" />}
+                          {getMintStatusLabel(nft.mintStatus)}
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="p-4">
+                      <h3 className="truncate text-sm font-bold text-zinc-950">
+                        {nft.location.name}
+                      </h3>
+                      <p className="mt-1 flex items-center gap-1 text-xs text-zinc-500">
+                        <MapPin className="h-3.5 w-3.5 text-zinc-400" />
+                        {nft.location.city}, {nft.location.country}
+                      </p>
+                      <div className="mt-3 flex items-center justify-between text-xs">
+                        <span className="inline-flex items-center gap-1 font-semibold text-amber-600">
+                          <Coins className="h-3.5 w-3.5" />
+                          {nft.earnedPoints}P
+                        </span>
+                        <span className="text-zinc-400">
+                          {new Date(nft.collectedAt).toLocaleDateString()}
+                        </span>
+                      </div>
+                      {nft.tokenId && (
+                        <p className="mt-1.5 font-mono text-[11px] text-zinc-400">#{nft.tokenId}</p>
+                      )}
+                      <div className="mt-3 flex items-center justify-center gap-1.5 rounded-lg bg-emerald-50 py-2 text-xs font-semibold text-emerald-700">
+                        <CheckCircle2 className="h-3.5 w-3.5" />
+                        GPS 방문 인증 완료
+                      </div>
+                    </div>
+                  </Card>
+                ))}
+              </div>
+            )}
+
+            {hasMore && !isLoading && (
+              <div className="mt-8 text-center">
+                <Button variant="outline" onClick={loadMore}>
+                  더 보기
+                </Button>
+              </div>
+            )}
+
+            {isLoading && (
+              <div className="flex justify-center py-12">
+                <div className="h-8 w-8 animate-spin rounded-full border-2 border-zinc-200 border-t-zinc-900" />
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Book Tab */}
+        {activeTab === 'book' && collectionBook && (
+          <div className="space-y-6">
+            <Card className="bg-zinc-900 p-6 text-white border-zinc-900">
+              <div className="flex flex-col items-center gap-6 sm:flex-row sm:justify-between">
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
+                    Collection Progress
+                  </p>
+                  <h2 className="mt-1 text-xl font-bold">전체 수집 현황</h2>
+                  <p className="mt-2 text-sm text-zinc-400">
+                    지금까지 {collectionBook.stats.totalLocations}곳 중{' '}
+                    <span className="font-semibold text-white">
+                      {collectionBook.stats.collectedLocations}곳
+                    </span>
+                    을 직접 방문했어요.
+                  </p>
+                </div>
+
+                <div className="relative h-32 w-32 shrink-0">
+                  <svg viewBox="0 0 100 100" className="h-full w-full -rotate-90 transform">
+                    <circle
+                      cx="50"
+                      cy="50"
+                      r="44"
+                      fill="none"
+                      stroke="rgba(255,255,255,0.15)"
+                      strokeWidth="8"
+                    />
+                    <circle
+                      cx="50"
+                      cy="50"
+                      r="44"
+                      fill="none"
+                      stroke="#10b981"
+                      strokeWidth="8"
+                      strokeLinecap="round"
+                      strokeDasharray={`${collectionBook.stats.completionRate * 2.76} 276`}
+                    />
+                  </svg>
+                  <div className="absolute inset-0 flex flex-col items-center justify-center">
+                    <span className="text-2xl font-extrabold">
+                      {collectionBook.stats.completionRate.toFixed(1)}%
+                    </span>
+                    <span className="text-[11px] text-zinc-400">완료율</span>
+                  </div>
+                </div>
+              </div>
+            </Card>
+
+            <Card className="p-6">
+              <h3 className="mb-4 text-base font-bold text-zinc-950">희귀도별 수집</h3>
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                {(
+                  [
+                    ['COMMON', collectionBook.stats.commonCollected, '일반'],
+                    ['RARE', collectionBook.stats.rareCollected, '레어'],
+                    ['EPIC', collectionBook.stats.epicCollected, '에픽'],
+                    ['LEGENDARY', collectionBook.stats.legendaryCollected, '전설'],
+                  ] as [Rarity, number, string][]
+                ).map(([rarity, count, label]) => (
+                  <div
+                    key={rarity}
+                    className="rounded-xl border border-zinc-200 bg-zinc-50 p-4 text-center"
+                  >
+                    <span
+                      className="block text-2xl font-extrabold"
+                      style={{ color: rarityConfig[rarity].color }}
+                    >
+                      {count}
+                    </span>
+                    <span className="mt-1 block text-xs font-medium text-zinc-600">{label}</span>
+                  </div>
+                ))}
+              </div>
+            </Card>
+
+            <Card className="p-6">
+              <h3 className="mb-4 text-base font-bold text-zinc-950">지역별 수집</h3>
+              <div className="space-y-4">
+                {collectionBook.regions.map(region => (
+                  <div key={region.region}>
+                    <div className="mb-1.5 flex items-center justify-between text-sm">
+                      <span className="inline-flex items-center gap-1.5 font-medium text-zinc-800">
+                        <MapPin className="h-3.5 w-3.5 text-zinc-400" />
+                        {region.region}, {region.country}
+                      </span>
+                      <span className="text-xs font-semibold text-zinc-500">
+                        {region.collected}/{region.total}
+                      </span>
+                    </div>
+                    <div className="h-2 overflow-hidden rounded-full bg-zinc-100">
+                      <div
+                        className="h-full rounded-full bg-zinc-900 transition-all duration-500"
+                        style={{ width: `${region.completionRate}%` }}
+                      />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </Card>
+          </div>
+        )}
+
+        {/* Achievements Tab */}
+        {activeTab === 'achievements' && (
+          <div>
+            {achievements.length === 0 ? (
+              <Card className="px-6 py-16 text-center">
+                <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-zinc-100 text-zinc-600">
+                  <Trophy className="h-6 w-6" />
+                </div>
+                <h3 className="text-lg font-bold text-zinc-900">아직 업적이 없습니다</h3>
+                <p className="mt-1.5 text-sm text-zinc-500">
+                  플레이 스팟 배지를 모아 업적을 달성해보세요!
+                </p>
+              </Card>
+            ) : (
+              <div className="space-y-3">
+                {achievements.map(achievement => (
+                  <Card
+                    key={achievement.id}
+                    className={cn(
+                      'flex items-center gap-4 p-4 sm:p-5',
+                      achievement.isCompleted && 'border-emerald-200 bg-emerald-50/40'
+                    )}
+                  >
+                    <div
+                      className={cn(
+                        'flex h-12 w-12 shrink-0 items-center justify-center rounded-xl',
+                        achievement.isCompleted
+                          ? 'bg-emerald-600 text-white'
+                          : 'bg-zinc-100 text-zinc-600'
+                      )}
+                    >
+                      {achievement.iconUrl ? (
+                        <img src={achievement.iconUrl} alt="" className="h-8 w-8" />
+                      ) : achievement.isCompleted ? (
+                        <CheckCircle2 className="h-6 w-6" />
+                      ) : (
+                        <Trophy className="h-6 w-6" />
+                      )}
+                    </div>
+
+                    <div className="min-w-0 flex-1">
+                      <h3 className="font-bold text-zinc-950">{achievement.name}</h3>
+                      <p className="mt-0.5 text-sm text-zinc-600">{achievement.description}</p>
+                      <div className="mt-2.5 flex items-center gap-3">
+                        <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-zinc-200">
+                          <div
+                            className={cn(
+                              'h-full rounded-full transition-all duration-500',
+                              achievement.isCompleted ? 'bg-emerald-600' : 'bg-zinc-900'
+                            )}
+                            style={{
+                              width: `${Math.min(
+                                (achievement.currentProgress / achievement.targetProgress) * 100,
+                                100
+                              )}%`,
+                            }}
+                          />
+                        </div>
+                        <span className="text-xs font-semibold text-zinc-600">
+                          {achievement.currentProgress}/{achievement.targetProgress}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="shrink-0 text-right">
+                      <Badge variant="secondary" className="gap-1">
+                        <Coins className="h-3 w-3 text-amber-600" />
+                        {achievement.pointReward}P
+                      </Badge>
+                    </div>
+                  </Card>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
       </main>
 
-      {/* Minting Modal */}
       {showMintingModal && mintingNft && (
         <MintingModal
           collectionId={mintingNft.id}
