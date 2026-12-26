@@ -4,6 +4,7 @@
  */
 
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   aiRecommendationService,
   ItineraryRequest,
@@ -34,6 +35,8 @@ const TravelPlanner: React.FC<TravelPlannerProps> = ({ className = '', onItinera
   const [itinerary, setItinerary] = useState<ItineraryResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [selectedDay, setSelectedDay] = useState(0);
+  const [saveState, setSaveState] = useState<'idle' | 'saving' | 'error'>('idle');
+  const navigate = useNavigate();
 
   const interestOptions = [
     '맛집',
@@ -92,6 +95,19 @@ const TravelPlanner: React.FC<TravelPlannerProps> = ({ className = '', onItinera
     setStep('form');
     setItinerary(null);
     setSelectedDay(0);
+    setSaveState('idle');
+  };
+
+  // Save the AI plan as a real itinerary, then open it (share / invite / map live there)
+  const handleSave = async () => {
+    if (!itinerary || saveState === 'saving') return;
+    setSaveState('saving');
+    try {
+      const saved = await aiRecommendationService.saveItinerary(itinerary);
+      navigate(`/itineraries/${saved.id}`);
+    } catch {
+      setSaveState('error');
+    }
   };
 
   // Render form
@@ -337,6 +353,12 @@ const TravelPlanner: React.FC<TravelPlannerProps> = ({ className = '', onItinera
           </p>
         </div>
 
+        {itinerary.aiGenerated === false && (
+          <p className="text-xs text-center text-gray-500 dark:text-gray-400">
+            기본 템플릿 일정이에요. 저장 후 자유롭게 수정해보세요.
+          </p>
+        )}
+
         {/* Summary */}
         <div className="p-4 bg-gradient-to-r from-blue-50 to-purple-50 dark:from-blue-900/20 dark:to-purple-900/20 rounded-lg">
           <p className="text-gray-700 dark:text-gray-300">{itinerary.summary}</p>
@@ -426,6 +448,28 @@ const TravelPlanner: React.FC<TravelPlannerProps> = ({ className = '', onItinera
             </ul>
           </div>
         )}
+
+        {/* Save → share / find companions */}
+        <div className="space-y-2">
+          <button
+            onClick={handleSave}
+            disabled={saveState === 'saving'}
+            className="w-full py-3 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700 disabled:opacity-60 transition-colors"
+          >
+            {saveState === 'saving' ? '저장 중...' : '내 일정으로 저장하고 공유하기'}
+          </button>
+          {saveState === 'error' && (
+            <p role="alert" className="text-sm text-red-600 dark:text-red-400 text-center">
+              저장하지 못했어요. 잠시 후 다시 시도해주세요.
+            </p>
+          )}
+          <button
+            onClick={() => navigate('/matching')}
+            className="w-full py-3 border border-blue-600 text-blue-700 dark:text-blue-300 rounded-lg font-medium hover:bg-blue-50 dark:hover:bg-blue-900/20 transition-colors"
+          >
+            {itinerary.destination} 함께 갈 동행 찾기
+          </button>
+        </div>
 
         {/* Reset Button */}
         <button
