@@ -18,11 +18,14 @@ import systemRoutes from './routes/systemRoutes';
 import groupRoutes from './routes/groupRoutes';
 import matchingRoutes from './routes/matchingRoutes';
 import chatRoutes from './routes/chatRoutes';
+import aiRoutes from './routes/aiRoutes';
 
 // Load environment variables
 dotenv.config();
 
 const app = express();
+// Behind Fly's proxy: use the client IP from X-Forwarded-For (needed for per-IP rate limits).
+app.set('trust proxy', 1);
 const server = http.createServer(app);
 const port = process.env.SERVER_PORT || 8080;
 
@@ -40,7 +43,7 @@ app.use(
     contentSecurityPolicy: false,
   })
 );
-app.use(express.json());
+app.use(express.json({ limit: '1mb' }));
 app.use(express.urlencoded({ extended: true }));
 
 // Serve Uploaded Files
@@ -53,6 +56,7 @@ app.use('/api/users', userRoutes);
 app.use('/api/groups', groupRoutes);
 app.use('/api/matching', matchingRoutes);
 app.use('/api/chat', chatRoutes);
+app.use('/api/ai', aiRoutes);
 app.use('/api/posts', postRoutes);
 app.use('/api/itineraries', itineraryRoutes);
 app.use('/api/nft', nftRoutes);
