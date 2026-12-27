@@ -56,6 +56,13 @@ export interface ItineraryResponse {
   tips: string[];
   budgetEstimate: BudgetEstimate;
   summary: string;
+  /** false when the server returned its template fallback instead of a live AI plan */
+  aiGenerated?: boolean;
+}
+
+export interface SavedItineraryResult {
+  id: number;
+  shareCode: string;
 }
 
 export interface PlaceRecommendationRequest {
@@ -232,6 +239,16 @@ class AIRecommendationService {
    */
   async generateItinerary(request: ItineraryRequest): Promise<ItineraryResponse> {
     return apiClient.post<ItineraryResponse>('/ai/itinerary', request);
+  }
+
+  /**
+   * Save a generated plan as a real (shareable) itinerary owned by the user
+   */
+  async saveItinerary(
+    itinerary: ItineraryResponse,
+    visibility: 'PUBLIC' | 'PRIVATE' = 'PUBLIC'
+  ): Promise<SavedItineraryResult> {
+    return apiClient.post<SavedItineraryResult>('/ai/itinerary/save', { ...itinerary, visibility });
   }
 
   /**
