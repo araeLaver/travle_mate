@@ -255,6 +255,126 @@ CREATE INDEX IF NOT EXISTS idx_chat_messages_room ON chat_messages(room_id, crea
 CREATE INDEX IF NOT EXISTS idx_chat_messages_group ON chat_messages(group_id, created_at DESC);
 `;
 
+/**
+ * Engagement schema (bookmarks, reviews, points, achievements).
+ * Run separately so a failure here never blocks the core schema.
+ */
+const ENGAGEMENT_SCHEMA_SQL = `
+-- ===== Engagement: bookmarks / reviews / points / achievements =====
+CREATE TABLE IF NOT EXISTS bookmarks (
+  id BIGSERIAL PRIMARY KEY,
+  user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  target_type VARCHAR(20) NOT NULL,
+  target_id BIGINT NOT NULL,
+  folder_name VARCHAR(50),
+  note TEXT,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  UNIQUE(user_id, target_type, target_id)
+);
+
+CREATE TABLE IF NOT EXISTS location_reviews (
+  id BIGSERIAL PRIMARY KEY,
+  user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  location_id BIGINT NOT NULL REFERENCES collectible_locations(id) ON DELETE CASCADE,
+  rating SMALLINT NOT NULL CHECK (rating BETWEEN 1 AND 5),
+  comment TEXT,
+  visited_season VARCHAR(10),
+  photo_urls JSONB NOT NULL DEFAULT '[]'::jsonb,
+  helpful_count INTEGER NOT NULL DEFAULT 0,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  UNIQUE(user_id, location_id)
+);
+
+CREATE TABLE IF NOT EXISTS location_review_helpful (
+  id BIGSERIAL PRIMARY KEY,
+  review_id BIGINT NOT NULL REFERENCES location_reviews(id) ON DELETE CASCADE,
+  user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  UNIQUE(review_id, user_id)
+);
+
+CREATE TABLE IF NOT EXISTS travel_reviews (
+  id BIGSERIAL PRIMARY KEY,
+  reviewer_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  reviewee_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  match_request_id BIGINT NOT NULL REFERENCES match_requests(id) ON DELETE CASCADE,
+  punctuality_score SMALLINT NOT NULL CHECK (punctuality_score BETWEEN 1 AND 5),
+  manners_score SMALLINT NOT NULL CHECK (manners_score BETWEEN 1 AND 5),
+  communication_score SMALLINT NOT NULL CHECK (communication_score BETWEEN 1 AND 5),
+  would_travel_again BOOLEAN NOT NULL DEFAULT false,
+  comment TEXT,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  UNIQUE(reviewer_id, match_request_id)
+);
+
+CREATE TABLE IF NOT EXISTS point_transactions (
+  id BIGSERIAL PRIMARY KEY,
+  user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  type VARCHAR(20) NOT NULL,
+  amount INTEGER NOT NULL CHECK (amount > 0),
+  balance_after INTEGER NOT NULL,
+  source VARCHAR(40) NOT NULL,
+  description TEXT,
+  related_user_id BIGINT REFERENCES users(id) ON DELETE SET NULL,
+  reference_key VARCHAR(120) UNIQUE,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS achievements (
+  id BIGSERIAL PRIMARY KEY,
+  code VARCHAR(60) UNIQUE NOT NULL,
+  name VARCHAR(120) NOT NULL,
+  description TEXT NOT NULL DEFAULT '',
+  icon_url TEXT,
+  badge_image_url TEXT,
+  type VARCHAR(20) NOT NULL,
+  rarity VARCHAR(20) NOT NULL DEFAULT 'COMMON',
+  point_reward INTEGER NOT NULL DEFAULT 0,
+  grants_badge_nft BOOLEAN NOT NULL DEFAULT false,
+  metric VARCHAR(40) NOT NULL,
+  target_progress INTEGER NOT NULL DEFAULT 1,
+  sort_order INTEGER NOT NULL DEFAULT 0,
+  is_active BOOLEAN NOT NULL DEFAULT true,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS user_achievements (
+  id BIGSERIAL PRIMARY KEY,
+  user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  achievement_id BIGINT NOT NULL REFERENCES achievements(id) ON DELETE CASCADE,
+  completed_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  points_awarded INTEGER NOT NULL DEFAULT 0,
+  UNIQUE(user_id, achievement_id)
+);
+
+INSERT INTO achievements (code, name, description, type, rarity, point_reward, grants_badge_nft, metric, target_progress, sort_order) VALUES
+  ('FIRST_NFT', '첫 수집', '첫 번째 장소 NFT를 수집하세요.', 'COLLECTION', 'COMMON', 50, false, 'NFT_COUNT', 1, 10),
+  ('NFT_COLLECTOR_10', '수집가', '장소 NFT 10개를 수집하세요.', 'COLLECTION', 'RARE', 200, false, 'NFT_COUNT', 10, 11),
+  ('NFT_MASTER_50', '수집 마스터', '장소 NFT 50개를 수집하세요.', 'COLLECTION', 'EPIC', 1000, true, 'NFT_COUNT', 50, 12),
+  ('REGION_EXPLORER_3', '지역 탐험가', '서로 다른 3개 지역에서 NFT를 수집하세요.', 'EXPLORATION', 'COMMON', 100, false, 'REGION_COUNT', 3, 20),
+  ('REGION_EXPLORER_10', '전국 일주', '서로 다른 10개 지역에서 NFT를 수집하세요.', 'EXPLORATION', 'RARE', 500, true, 'REGION_COUNT', 10, 21),
+  ('FIRST_FOLLOWER', '첫 팔로워', '첫 번째 팔로워를 얻으세요.', 'SOCIAL', 'COMMON', 30, false, 'FOLLOWER_COUNT', 1, 30),
+  ('POPULAR_TRAVELER', '인기 여행자', '팔로워 50명을 달성하세요.', 'SOCIAL', 'EPIC', 500, true, 'FOLLOWER_COUNT', 50, 31),
+  ('FIRST_GROUP', '함께 떠나요', '여행 그룹에 처음 참여하세요.', 'SOCIAL', 'COMMON', 50, false, 'GROUP_COUNT', 1, 32),
+  ('FIRST_MATCH', '첫 동행', '첫 동행 매칭을 성사시키세요.', 'SOCIAL', 'COMMON', 50, false, 'MATCH_COUNT', 1, 33),
+  ('FIRST_REVIEW', '첫 리뷰', '장소 또는 동행 리뷰를 처음 작성하세요.', 'SOCIAL', 'COMMON', 30, false, 'REVIEW_COUNT', 1, 34),
+  ('REVIEWER_10', '리뷰어', '리뷰 10개를 작성하세요.', 'SOCIAL', 'RARE', 200, false, 'REVIEW_COUNT', 10, 35),
+  ('LEGENDARY_HUNTER', '전설의 사냥꾼', '레전더리 등급 장소 NFT를 수집하세요.', 'SPECIAL', 'LEGENDARY', 1000, true, 'LEGENDARY_NFT_COUNT', 1, 40),
+  ('FIRST_ITINERARY', '여행 설계자', '첫 여행 일정을 만드세요.', 'SPECIAL', 'COMMON', 30, false, 'ITINERARY_COUNT', 1, 41),
+  ('FIRST_POST', '첫 이야기', '첫 게시글을 작성하세요.', 'SPECIAL', 'COMMON', 30, false, 'POST_COUNT', 1, 42)
+ON CONFLICT (code) DO NOTHING;
+
+CREATE INDEX IF NOT EXISTS idx_bookmarks_user_created ON bookmarks(user_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_location_reviews_location ON location_reviews(location_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_location_reviews_user ON location_reviews(user_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_travel_reviews_reviewee ON travel_reviews(reviewee_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_travel_reviews_match ON travel_reviews(match_request_id);
+CREATE INDEX IF NOT EXISTS idx_point_transactions_user ON point_transactions(user_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_user_achievements_user ON user_achievements(user_id);
+`;
+
 let initialized = false;
 
 export const initializeDatabase = async (): Promise<boolean> => {
@@ -266,6 +386,14 @@ export const initializeDatabase = async (): Promise<boolean> => {
 
   try {
     await query(SCHEMA_SQL);
+    try {
+      await query(ENGAGEMENT_SCHEMA_SQL);
+    } catch (err) {
+      console.error(
+        '[DB] Engagement schema initialization failed:',
+        err instanceof Error ? err.message : err
+      );
+    }
     initialized = true;
     console.log('[DB] Schema verified / initialized successfully.');
     return true;
