@@ -19,6 +19,10 @@ import groupRoutes from './routes/groupRoutes';
 import matchingRoutes from './routes/matchingRoutes';
 import chatRoutes from './routes/chatRoutes';
 import aiRoutes from './routes/aiRoutes';
+import bookmarkRoutes from './routes/bookmarkRoutes';
+import reviewRoutes from './routes/reviewRoutes';
+import achievementRoutes from './routes/achievementRoutes';
+import pointRoutes from './routes/pointRoutes';
 
 // Load environment variables
 dotenv.config();
@@ -62,6 +66,10 @@ app.use('/api/itineraries', itineraryRoutes);
 app.use('/api/nft', nftRoutes);
 app.use('/api/nfts', nftRoutes);
 app.use('/api/system', systemRoutes);
+app.use('/api/bookmarks', bookmarkRoutes);
+app.use('/api/achievements', achievementRoutes);
+app.use('/api/points', pointRoutes);
+app.use('/api', reviewRoutes); // /locations/:id/reviews, /users/:id/reviews, /reviews/*
 
 // Health Checks
 app.get('/api/health/live', (_req, res) => {
