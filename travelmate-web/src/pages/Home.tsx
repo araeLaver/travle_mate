@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { Link } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import {
   UserGroupIcon,
   ChatBubbleLeftRightIcon,
@@ -11,21 +11,13 @@ import {
   GlobeAltIcon,
   UserPlusIcon,
   ClockIcon,
-  Bars3Icon,
-  XMarkIcon,
   CheckBadgeIcon,
 } from '@heroicons/react/24/outline';
 import Logo from '../components/Logo';
-import ThemeToggle from '../components/ThemeToggle';
+import SiteHeader from '../components/SiteHeader';
 import { useTutorial } from '../contexts/TutorialContext';
 import { cn } from '../lib/utils';
 import AdBanner from '../components/ads/AdBanner';
-
-const navItems = [
-  { label: '소개', path: '/about' },
-  { label: '기능', path: '/features' },
-  { label: '그룹', path: '/groups' },
-];
 
 const footerItems = [
   { label: '소개', path: '/about' },
@@ -50,7 +42,6 @@ const trustHighlights = [
 
 const Home: React.FC = () => {
   const { startTutorial } = useTutorial();
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const fadeInUp = {
     initial: { opacity: 0, y: 24 },
@@ -59,114 +50,8 @@ const Home: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#fafafa] dark:bg-[#0a0a0b] overflow-x-hidden">
-      {/* Navigation */}
-      <nav aria-label="주요 내비게이션" className="fixed top-0 w-full z-50">
-        <div className="mx-3 sm:mx-4 mt-3 sm:mt-4">
-          <div className="max-w-6xl mx-auto bg-white/90 dark:bg-gray-900/90 backdrop-blur-xl rounded-2xl border border-gray-200/80 dark:border-gray-700/80 shadow-lg shadow-gray-900/5 dark:shadow-black/30">
-            <div className="flex items-center justify-between h-16 px-4 sm:px-6">
-              <Link
-                to="/"
-                className="flex items-center gap-2.5 sm:gap-3 group rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-600"
-              >
-                <Logo
-                  variant="gradient"
-                  size="md"
-                  className="group-hover:scale-105 transition-transform duration-300"
-                />
-                <span className="text-xl font-bold text-gray-900 dark:text-white tracking-tight">
-                  Fryndo
-                </span>
-              </Link>
-
-              <div className="hidden md:flex items-center gap-1">
-                {navItems.map(item => (
-                  <Link
-                    key={item.path}
-                    to={item.path}
-                    className="px-4 py-2 text-sm font-semibold text-gray-700 dark:text-gray-200 hover:text-violet-700 dark:hover:text-violet-300 hover:bg-violet-50/80 dark:hover:bg-gray-800 rounded-xl transition-all duration-200"
-                  >
-                    {item.label}
-                  </Link>
-                ))}
-              </div>
-
-              <div className="flex items-center gap-2 sm:gap-3">
-                <ThemeToggle />
-                <Link
-                  to="/login"
-                  className="hidden md:inline-flex items-center justify-center min-h-[40px] px-4 py-2 text-sm font-semibold text-gray-800 dark:text-gray-200 hover:text-violet-700 dark:hover:text-violet-300 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-xl transition-colors"
-                >
-                  로그인
-                </Link>
-                <Link
-                  to="/register"
-                  className="inline-flex items-center justify-center min-h-[40px] px-4 sm:px-5 py-2 text-sm font-semibold text-white bg-violet-600 hover:bg-violet-700 dark:bg-violet-500 dark:hover:bg-violet-600 rounded-xl transition-all duration-200 shadow-sm hover:shadow-md hover:-translate-y-0.5"
-                >
-                  무료 시작
-                </Link>
-                <button
-                  type="button"
-                  onClick={() => setMobileMenuOpen(prev => !prev)}
-                  aria-label={mobileMenuOpen ? '메뉴 닫기' : '메뉴 열기'}
-                  aria-expanded={mobileMenuOpen}
-                  aria-controls="mobile-nav-menu"
-                  className="md:hidden inline-flex items-center justify-center w-11 h-11 rounded-xl text-gray-800 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
-                >
-                  {mobileMenuOpen ? (
-                    <XMarkIcon className="h-6 w-6" aria-hidden="true" />
-                  ) : (
-                    <Bars3Icon className="h-6 w-6" aria-hidden="true" />
-                  )}
-                </button>
-              </div>
-            </div>
-
-            {/* Mobile Dropdown Menu */}
-            <AnimatePresence>
-              {mobileMenuOpen && (
-                <motion.div
-                  id="mobile-nav-menu"
-                  initial={{ opacity: 0, height: 0 }}
-                  animate={{ opacity: 1, height: 'auto' }}
-                  exit={{ opacity: 0, height: 0 }}
-                  transition={{ duration: 0.2 }}
-                  className="md:hidden overflow-hidden border-t border-gray-200/80 dark:border-gray-700/80"
-                >
-                  <div className="px-4 py-3 space-y-1">
-                    {navItems.map(item => (
-                      <Link
-                        key={item.path}
-                        to={item.path}
-                        onClick={() => setMobileMenuOpen(false)}
-                        className="flex items-center min-h-[44px] px-4 py-2.5 text-base font-semibold text-gray-800 dark:text-gray-100 hover:bg-violet-50 dark:hover:bg-gray-800 hover:text-violet-700 dark:hover:text-violet-300 rounded-xl transition-colors"
-                      >
-                        {item.label}
-                      </Link>
-                    ))}
-                    <div className="pt-2 mt-2 border-t border-gray-200 dark:border-gray-700 grid grid-cols-2 gap-2">
-                      <Link
-                        to="/login"
-                        onClick={() => setMobileMenuOpen(false)}
-                        className="flex items-center justify-center min-h-[44px] px-4 py-2.5 text-sm font-semibold text-gray-800 dark:text-gray-100 bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 rounded-xl transition-colors"
-                      >
-                        로그인
-                      </Link>
-                      <Link
-                        to="/register"
-                        onClick={() => setMobileMenuOpen(false)}
-                        className="flex items-center justify-center min-h-[44px] px-4 py-2.5 text-sm font-semibold text-white bg-violet-600 hover:bg-violet-700 rounded-xl transition-colors"
-                      >
-                        무료로 시작하기
-                      </Link>
-                    </div>
-                  </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </div>
-        </div>
-      </nav>
+    <div className="min-h-screen bg-[#fafafa] dark:bg-[#0a0a0b] overflow-x-clip">
+      <SiteHeader maxWidthClass="max-w-6xl" />
 
       {/* Main Content */}
       <main id="main-content">

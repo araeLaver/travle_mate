@@ -368,6 +368,28 @@
   color: var(--layout-text-primary);
 }
 
+/* 백엔드 미준비 기능 (config/features.ts) */
+.nav-item.nav-item-disabled {
+  color: var(--layout-text-muted);
+  cursor: not-allowed;
+}
+
+.nav-item.nav-item-disabled:hover {
+  background-color: transparent;
+  color: var(--layout-text-muted);
+}
+
+.nav-coming-soon {
+  margin-left: auto;
+  padding: 1px 8px;
+  border-radius: 9999px;
+  border: 1px solid var(--layout-border-strong);
+  color: var(--layout-text-muted);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
 .nav-item.active {
   background-color: var(--layout-accent-soft);
   color: var(--layout-accent-text);

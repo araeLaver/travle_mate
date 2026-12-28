@@ -7,7 +7,28 @@ import { useToast } from '../components/Toast';
 import { getErrorMessage, logError } from '../utils/errorHandler';
 import AdBanner from '../components/ads/AdBanner';
 import { MatchCardSkeleton, ListItemSkeleton, SkeletonList } from '../components/SkeletonLoader';
-import PageBackground from '../components/PageBackground';
+import {
+  Bell,
+  Compass,
+  Handshake,
+  Loader2,
+  MapPin,
+  MessageCircle,
+  Plus,
+  Radio,
+  RefreshCw,
+  Search,
+  SlidersHorizontal,
+  Sparkles,
+  Trophy,
+  User,
+  Users,
+  type LucideIcon,
+} from 'lucide-react';
+import { Badge } from '../components/ui/badge';
+import { Button } from '../components/ui/button';
+import { Card } from '../components/ui/card';
+import { cn } from '../lib/utils';
 import { usePullToRefresh } from '../hooks/usePullToRefresh';
 import ShareButton from '../components/ShareButton';
 import QuickOnboardingModal, {
@@ -206,7 +227,7 @@ const Dashboard: React.FC = () => {
         <img
           src={image}
           alt={`${name}의 프로필 사진`}
-          className="rounded-full object-cover border-3 border-violet-400/50 shadow-lg"
+          className="rounded-full object-cover border border-zinc-200 dark:border-zinc-700"
           style={{ width: size, height: size }}
           onError={e => {
             e.currentTarget.style.display = 'none';
@@ -218,7 +239,7 @@ const Dashboard: React.FC = () => {
 
     return (
       <div
-        className="flex items-center justify-center rounded-full bg-gradient-to-br from-violet-500 to-pink-500 border-3 border-violet-400/50 shadow-lg text-white font-bold"
+        className="flex items-center justify-center rounded-full bg-zinc-900 text-white font-bold dark:bg-zinc-100 dark:text-zinc-900"
         style={{ width: size, height: size, fontSize: size * 0.4 }}
         aria-label={`${name}의 프로필`}
       >
@@ -227,33 +248,27 @@ const Dashboard: React.FC = () => {
     );
   };
 
-  const quickActions = [
-    {
-      label: '그룹 만들기',
-      icon: '🗺️',
-      path: '/groups/create',
-      gradient: 'from-blue-500 to-cyan-500',
-    },
-    { label: '그룹 찾기', icon: '🔍', path: '/groups', gradient: 'from-emerald-500 to-teal-500' },
-    { label: '채팅방', icon: '💬', path: '/chat', gradient: 'from-pink-500 to-rose-500' },
-    { label: '내 프로필', icon: '👤', path: '/profile', gradient: 'from-amber-500 to-orange-500' },
-    { label: '매칭', icon: '🤝', path: '/matching', gradient: 'from-violet-500 to-purple-500' },
-    { label: 'AI 추천', icon: '🤖', path: '/ai', gradient: 'from-cyan-500 to-blue-500' },
-    { label: '리더보드', icon: '🏆', path: '/leaderboard', gradient: 'from-rose-500 to-pink-500' },
-    {
-      label: '알림 설정',
-      icon: '🔔',
-      path: '/settings/notifications',
-      gradient: 'from-indigo-500 to-violet-500',
-    },
+  const quickActions: { label: string; icon: LucideIcon; path: string }[] = [
+    { label: '그룹 만들기', icon: Plus, path: '/groups/create' },
+    { label: '그룹 찾기', icon: Search, path: '/groups' },
+    { label: '채팅방', icon: MessageCircle, path: '/chat' },
+    { label: '내 프로필', icon: User, path: '/profile' },
+    { label: '매칭', icon: Handshake, path: '/matching' },
+    { label: 'AI 추천', icon: Sparkles, path: '/ai' },
+    { label: '리더보드', icon: Trophy, path: '/leaderboard' },
+    { label: '알림 설정', icon: Bell, path: '/settings/notifications' },
+  ];
+
+  const stats: { label: string; value: number; icon: LucideIcon }[] = [
+    { label: '발견된 메이트', value: nearbyUsers.length, icon: Users },
+    { label: '온라인', value: nearbyUsers.filter(u => u.isOnline).length, icon: Radio },
+    { label: '탐색 횟수', value: discoveryCount, icon: Compass },
   ];
 
   return (
-    <div className="min-h-[calc(100vh-68px)] bg-[#fafafa] dark:bg-[#0a0a0b] relative overflow-hidden">
-      <PageBackground />
-
+    <div className="min-h-[calc(100vh-68px)] bg-[#f8f8f7] dark:bg-zinc-950">
       {/* Main Content */}
-      <div ref={mainContainerRef} className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 py-8">
+      <div ref={mainContainerRef} className="max-w-5xl mx-auto px-5 sm:px-8 py-8">
         {/* Pull-to-refresh 인디케이터 */}
         {(isPulling || isRefreshing) && (
           <div
@@ -262,9 +277,9 @@ const Dashboard: React.FC = () => {
             aria-live="polite"
           >
             <div
-              className={`flex items-center gap-2 text-sm text-violet-600 dark:text-violet-400 font-medium ${isRefreshing ? 'animate-pulse' : ''}`}
+              className={`flex items-center gap-2 text-sm text-zinc-700 dark:text-zinc-300 font-medium ${isRefreshing ? 'animate-pulse' : ''}`}
             >
-              <svg
+              <RefreshCw
                 className={`w-5 h-5 ${isRefreshing ? 'animate-spin' : ''}`}
                 style={{
                   transform:
@@ -272,17 +287,8 @@ const Dashboard: React.FC = () => {
                       ? `rotate(${Math.min(pullDistance * 3, 180)}deg)`
                       : undefined,
                 }}
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
-                />
-              </svg>
+                aria-hidden="true"
+              />
               <span>
                 {isRefreshing
                   ? '새로고침 중...'
@@ -295,14 +301,15 @@ const Dashboard: React.FC = () => {
         )}
         {/* Top Action Bar */}
         <div className="flex flex-wrap items-center justify-end gap-2 mb-6">
-          <button
+          <Button
             type="button"
+            variant="outline"
             onClick={() => setIsOnboardingOpen(true)}
-            className="min-h-[44px] px-4 py-2 text-sm font-semibold rounded-xl bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-700 text-gray-800 dark:text-gray-100 hover:bg-violet-50 dark:hover:bg-gray-800 hover:border-violet-400 transition-colors flex items-center gap-2 shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-600"
+            className="min-h-[44px]"
           >
-            <span aria-hidden="true">🎯</span>
+            <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
             <span>취향 설정</span>
-          </button>
+          </Button>
           <ShareButton
             title="Fryndo — 30초 만에 취향 맞는 여행 동행자 찾기"
             text="혼자 떠나기 아쉬울 때, Fryndo에서 여행 스타일이 맞는 동행자와 소그룹을 찾아보세요!"
@@ -315,19 +322,16 @@ const Dashboard: React.FC = () => {
 
         {/* Header */}
         <motion.header
-          className="text-center mb-12"
-          initial={{ opacity: 0, y: -20 }}
+          className="mb-10"
+          initial={{ opacity: 0, y: -12 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
+          transition={{ duration: 0.4 }}
         >
-          <p className="text-lg text-gray-600 dark:text-gray-400 mb-2">{getTimeGreeting()},</p>
-          <h1 className="text-4xl md:text-5xl font-bold mb-4">
-            <span className="bg-gradient-to-r from-violet-600 via-purple-600 to-pink-600 bg-clip-text text-transparent">
-              {userName}
-            </span>
-            <span className="text-gray-900 dark:text-white">님!</span>
+          <p className="text-base text-zinc-600 dark:text-zinc-400 mb-1">{getTimeGreeting()},</p>
+          <h1 className="text-3xl md:text-4xl font-bold tracking-tight text-zinc-950 dark:text-white mb-2">
+            {userName}님!
           </h1>
-          <p className="text-gray-500 dark:text-gray-400">오늘도 멋진 여행을 만들어보세요</p>
+          <p className="text-zinc-600 dark:text-zinc-400">오늘도 멋진 여행을 만들어보세요</p>
         </motion.header>
 
         {/* Stats Grid */}
@@ -338,34 +342,24 @@ const Dashboard: React.FC = () => {
           animate="animate"
           aria-label="통계 요약"
         >
-          {[
-            { label: '발견된 메이트', value: nearbyUsers.length, icon: '👥', color: 'violet' },
-            {
-              label: '온라인',
-              value: nearbyUsers.filter(u => u.isOnline).length,
-              icon: '🟢',
-              color: 'emerald',
-            },
-            { label: '탐색 횟수', value: discoveryCount, icon: '🧭', color: 'blue' },
-          ].map((stat, idx) => (
-            <motion.div
-              key={idx}
-              className="bg-white/80 dark:bg-gray-900/80 backdrop-blur-xl rounded-2xl p-6 border border-gray-200/50 dark:border-gray-800/50 shadow-lg hover:shadow-xl transition-all duration-300 hover:-translate-y-1"
-              variants={fadeInUp}
-            >
-              <div className="flex items-center gap-4">
-                <div
-                  className={`w-14 h-14 rounded-xl bg-gradient-to-br from-${stat.color}-400/20 to-${stat.color}-500/20 dark:from-${stat.color}-500/30 dark:to-${stat.color}-600/30 flex items-center justify-center text-2xl`}
-                >
-                  {stat.icon}
-                </div>
-                <div>
-                  <div className="text-3xl font-bold text-gray-900 dark:text-white">
-                    {stat.value}
+          {stats.map(stat => (
+            <motion.div key={stat.label} variants={fadeInUp}>
+              <Card className="p-5">
+                <div className="flex items-center gap-4">
+                  <div className="w-12 h-12 rounded-xl bg-zinc-100 dark:bg-zinc-800 flex items-center justify-center">
+                    <stat.icon
+                      className="h-5 w-5 text-zinc-700 dark:text-zinc-300"
+                      aria-hidden="true"
+                    />
                   </div>
-                  <div className="text-sm text-gray-500 dark:text-gray-400">{stat.label}</div>
+                  <div>
+                    <div className="text-2xl font-bold text-zinc-950 dark:text-white">
+                      {stat.value}
+                    </div>
+                    <div className="text-sm text-zinc-600 dark:text-zinc-400">{stat.label}</div>
+                  </div>
                 </div>
-              </div>
+              </Card>
             </motion.div>
           ))}
         </motion.section>
@@ -376,28 +370,29 @@ const Dashboard: React.FC = () => {
             <ListItemSkeleton />
           ) : (
             currentLocation && (
-              <div className="bg-white/80 dark:bg-gray-900/80 backdrop-blur-xl rounded-2xl p-6 border border-gray-200/50 dark:border-gray-800/50 shadow-lg">
+              <Card className="p-6">
                 <div className="flex flex-col md:flex-row md:items-start gap-4">
-                  <div className="w-14 h-14 rounded-xl bg-gradient-to-br from-amber-400/20 to-orange-500/20 dark:from-amber-500/30 dark:to-orange-600/30 flex items-center justify-center text-2xl flex-shrink-0">
-                    📍
+                  <div className="w-12 h-12 rounded-xl bg-zinc-100 dark:bg-zinc-800 flex items-center justify-center flex-shrink-0">
+                    <MapPin
+                      className="h-5 w-5 text-zinc-700 dark:text-zinc-300"
+                      aria-hidden="true"
+                    />
                   </div>
                   <div className="flex-1">
-                    <div
-                      className={`text-sm font-semibold mb-1 ${isLocationEnabled ? 'text-emerald-500' : 'text-amber-500'}`}
-                    >
+                    <Badge variant={isLocationEnabled ? 'success' : 'warning'} className="mb-2">
                       {isLocationEnabled ? '실제 GPS 위치' : '기본 위치 사용 중'}
-                    </div>
-                    <div className="text-gray-900 dark:text-white font-medium mb-2">
+                    </Badge>
+                    <div className="text-zinc-950 dark:text-white font-medium mb-2">
                       {currentLocation.address ||
                         `${currentLocation.latitude.toFixed(4)}, ${currentLocation.longitude.toFixed(4)}`}
                     </div>
-                    <div className="text-xs text-gray-400 dark:text-gray-500 font-mono mb-3">
+                    <div className="text-xs text-zinc-600 dark:text-zinc-400 font-mono mb-3">
                       {currentLocation.latitude.toFixed(6)}, {currentLocation.longitude.toFixed(6)}
                     </div>
                     <div className="flex items-center gap-3 mb-4">
                       <label
                         htmlFor="radius-select"
-                        className="text-sm text-gray-600 dark:text-gray-400"
+                        className="text-sm text-zinc-700 dark:text-zinc-300"
                       >
                         검색 반경:
                       </label>
@@ -405,7 +400,7 @@ const Dashboard: React.FC = () => {
                         id="radius-select"
                         value={searchRadius}
                         onChange={e => setSearchRadius(Number(e.target.value))}
-                        className="px-4 py-2 bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-sm text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-violet-500"
+                        className="px-4 py-2 bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-xl text-sm text-zinc-950 dark:text-white focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
                       >
                         <option value={1}>1km 이내</option>
                         <option value={3}>3km 이내</option>
@@ -416,123 +411,117 @@ const Dashboard: React.FC = () => {
                     </div>
                     {!isLocationEnabled && (
                       <>
-                        <p className="text-sm text-gray-500 dark:text-gray-400 italic mb-3">
+                        <p className="text-sm text-zinc-600 dark:text-zinc-400 mb-3">
                           더 정확한 위치를 원하시면 브라우저에서 위치 권한을 허용해주세요
                         </p>
                         <div className="flex flex-wrap gap-3">
-                          <button
-                            onClick={requestLocationPermission}
-                            className="px-4 py-2 bg-gradient-to-r from-violet-600 to-purple-600 text-white rounded-xl text-sm font-semibold hover:shadow-lg transition-all duration-300 flex items-center gap-2"
-                          >
-                            📍 위치 권한 요청
-                          </button>
-                          <button
-                            onClick={setManualLocation}
-                            className="px-4 py-2 bg-gradient-to-r from-emerald-500 to-teal-500 text-white rounded-xl text-sm font-semibold hover:shadow-lg transition-all duration-300"
-                          >
+                          <Button size="sm" onClick={requestLocationPermission}>
+                            <MapPin className="h-4 w-4" aria-hidden="true" />
+                            위치 권한 요청
+                          </Button>
+                          <Button size="sm" variant="outline" onClick={setManualLocation}>
                             경기광주로 설정
-                          </button>
+                          </Button>
                         </div>
                       </>
                     )}
                   </div>
                 </div>
-              </div>
+              </Card>
             )
           )}
         </motion.section>
 
         {/* Discovery Section */}
-        <motion.section
-          className="bg-white/80 dark:bg-gray-900/80 backdrop-blur-xl rounded-3xl p-8 border border-gray-200/50 dark:border-gray-800/50 shadow-xl mb-8"
-          {...fadeInUp}
-          transition={{ delay: 0.3 }}
-        >
-          <h2 className="text-2xl font-bold text-center text-gray-900 dark:text-white mb-8">
-            여행 메이트 발견하기
-          </h2>
+        <motion.section className="mb-8" {...fadeInUp} transition={{ delay: 0.3 }}>
+          <Card className="p-6 sm:p-8">
+            <h2 className="text-xl font-bold text-center text-zinc-950 dark:text-white mb-6">
+              여행 메이트 발견하기
+            </h2>
 
-          {/* Mood Selector */}
-          <fieldset className="mb-8">
-            <legend className="text-center text-gray-600 dark:text-gray-400 font-medium mb-4">
-              현재 나의 여행 기분
-            </legend>
-            <div
-              className="flex flex-wrap justify-center gap-3"
-              role="radiogroup"
-              aria-label="여행 기분 선택"
-            >
-              {moods.map(mood => (
-                <button
-                  key={mood}
-                  className={`px-5 py-2.5 rounded-full text-sm font-medium transition-all duration-300 ${
-                    currentMood === mood
-                      ? 'bg-gradient-to-r from-violet-600 to-pink-600 text-white shadow-lg shadow-violet-500/30'
-                      : 'bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-700 border border-gray-200 dark:border-gray-700'
-                  }`}
-                  onClick={() => setCurrentMood(mood)}
-                  role="radio"
-                  aria-checked={currentMood === mood}
-                >
-                  {mood}
-                </button>
-              ))}
-            </div>
-          </fieldset>
-
-          {/* Radar Animation */}
-          <div className="flex flex-col items-center">
-            <div className={`relative w-44 h-44 mb-8 ${isDiscovering ? 'animate-pulse' : ''}`}>
-              <div className="absolute inset-0 rounded-full border-2 border-violet-300/30 dark:border-violet-500/30" />
-              <div className="absolute inset-4 rounded-full border-2 border-violet-300/40 dark:border-violet-500/40" />
-              <div className="absolute inset-8 rounded-full border-2 border-violet-300/50 dark:border-violet-500/50" />
-              <div className="absolute inset-0 flex items-center justify-center">
-                <div
-                  className={`w-6 h-6 rounded-full bg-gradient-to-br from-violet-500 to-pink-500 shadow-lg ${isDiscovering ? 'animate-ping' : ''}`}
-                />
+            {/* Mood Selector */}
+            <fieldset className="mb-8">
+              <legend className="w-full text-center text-sm text-zinc-700 dark:text-zinc-300 font-medium mb-4">
+                현재 나의 여행 기분
+              </legend>
+              <div
+                className="flex flex-wrap justify-center gap-2"
+                role="radiogroup"
+                aria-label="여행 기분 선택"
+              >
+                {moods.map(mood => (
+                  <button
+                    key={mood}
+                    className={cn(
+                      'min-h-[40px] px-4 py-2 rounded-full text-sm font-medium transition-colors border focus:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 focus-visible:ring-offset-2',
+                      currentMood === mood
+                        ? 'bg-zinc-900 text-white border-zinc-900 dark:bg-white dark:text-zinc-900 dark:border-white'
+                        : 'bg-white text-zinc-700 border-zinc-200 hover:bg-zinc-50 dark:bg-zinc-900 dark:text-zinc-300 dark:border-zinc-700 dark:hover:bg-zinc-800'
+                    )}
+                    onClick={() => setCurrentMood(mood)}
+                    role="radio"
+                    aria-checked={currentMood === mood}
+                  >
+                    {mood}
+                  </button>
+                ))}
               </div>
-              {isDiscovering && (
-                <div
-                  className="absolute top-1/2 left-1/2 w-1 h-1/2 bg-gradient-to-b from-violet-500 to-transparent origin-bottom"
-                  style={{ animation: 'spin 2s linear infinite' }}
-                />
-              )}
+            </fieldset>
+
+            {/* Radar Animation */}
+            <div className="flex flex-col items-center">
+              <div
+                className={`relative w-40 h-40 mb-8 ${isDiscovering ? 'animate-pulse' : ''}`}
+                aria-hidden="true"
+              >
+                <div className="absolute inset-0 rounded-full border border-zinc-200 dark:border-zinc-700" />
+                <div className="absolute inset-4 rounded-full border border-zinc-300 dark:border-zinc-600" />
+                <div className="absolute inset-8 rounded-full border border-zinc-400/70 dark:border-zinc-500" />
+                <div className="absolute inset-0 flex items-center justify-center">
+                  <div
+                    className={`w-5 h-5 rounded-full bg-emerald-600 ${isDiscovering ? 'animate-ping' : ''}`}
+                  />
+                </div>
+                {isDiscovering && (
+                  <div
+                    className="absolute top-1/2 left-1/2 w-px h-1/2 bg-zinc-900/60 dark:bg-white/60 origin-bottom"
+                    style={{ animation: 'spin 2s linear infinite' }}
+                  />
+                )}
+              </div>
+
+              <Button
+                size="lg"
+                className="discovery-btn rounded-full px-8"
+                onClick={discoverNearbyMates}
+                disabled={isDiscovering}
+                aria-busy={isDiscovering}
+              >
+                {isDiscovering ? (
+                  <>
+                    <Loader2 className="w-5 h-5 animate-spin" aria-hidden="true" />
+                    <span>탐색 중...</span>
+                  </>
+                ) : (
+                  <>
+                    <RefreshCw className="w-5 h-5" aria-hidden="true" />
+                    <span>주변 메이트 발견하기</span>
+                  </>
+                )}
+              </Button>
+
+              <p className="text-zinc-600 dark:text-zinc-400 text-sm mt-4 text-center">
+                실시간 위치 기반으로 가까운 여행 메이트를 찾아드립니다
+              </p>
             </div>
-
-            <button
-              className={`discovery-btn px-10 py-4 rounded-full font-semibold text-white text-lg transition-all duration-300 flex items-center gap-3 ${
-                isDiscovering
-                  ? 'bg-gradient-to-r from-indigo-500 to-violet-500'
-                  : 'bg-gradient-to-r from-violet-600 to-pink-600 hover:shadow-xl hover:shadow-violet-500/30 hover:-translate-y-1'
-              }`}
-              onClick={discoverNearbyMates}
-              disabled={isDiscovering}
-              aria-busy={isDiscovering}
-            >
-              {isDiscovering ? (
-                <>
-                  <span className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                  <span>탐색 중...</span>
-                </>
-              ) : (
-                <>
-                  <span className="text-xl">🔄</span>
-                  <span>주변 메이트 발견하기</span>
-                </>
-              )}
-            </button>
-
-            <p className="text-gray-500 dark:text-gray-400 text-sm mt-4">
-              실시간 위치 기반으로 가까운 여행 메이트를 찾아드립니다
-            </p>
-          </div>
+          </Card>
         </motion.section>
 
         {/* Nearby Users - Discovering skeleton */}
         {isDiscovering && nearbyUsers.length === 0 && (
           <motion.section className="mb-8" {...fadeInUp} transition={{ delay: 0.4 }}>
             <div className="flex items-center gap-3 mb-6">
-              <h2 className="text-2xl font-bold text-gray-900 dark:text-white">
+              <h2 className="text-xl font-bold text-zinc-950 dark:text-white">
                 여행 메이트 탐색 중...
               </h2>
             </div>
@@ -553,114 +542,107 @@ const Dashboard: React.FC = () => {
             aria-label="발견된 여행 메이트 목록"
           >
             <div className="flex items-center gap-3 mb-6">
-              <h2 className="text-2xl font-bold text-gray-900 dark:text-white">
+              <h2 className="text-xl font-bold text-zinc-950 dark:text-white">
                 발견된 여행 메이트
               </h2>
-              <span className="px-3 py-1 bg-gradient-to-r from-violet-600 to-pink-600 text-white text-sm font-semibold rounded-full">
-                {nearbyUsers.length}명
-              </span>
+              <Badge variant="default">{nearbyUsers.length}명</Badge>
             </div>
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6" role="list">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4" role="list">
               {nearbyUsers.map(user => (
                 <motion.article
                   key={user.id}
-                  className="bg-white/80 dark:bg-gray-900/80 backdrop-blur-xl rounded-2xl p-6 border border-gray-200/50 dark:border-gray-800/50 shadow-lg hover:shadow-xl transition-all duration-300 hover:-translate-y-2"
+                  className="rounded-2xl border border-zinc-200/90 bg-white p-6 shadow-[0_1px_2px_rgba(0,0,0,0.03)] transition-shadow hover:shadow-md dark:border-zinc-800 dark:bg-zinc-900"
                   role="listitem"
-                  whileHover={{ scale: 1.02 }}
                 >
                   <div className="flex gap-4 mb-4">
-                    <Avatar name={user.name} image={user.profileImage} size={72} />
+                    <Avatar name={user.name} image={user.profileImage} size={64} />
                     <div className="flex-1">
                       <div className="flex items-center gap-2 mb-1">
-                        <h4 className="text-lg font-bold text-gray-900 dark:text-white">
+                        <h4 className="text-lg font-bold text-zinc-950 dark:text-white">
                           {user.name}
                         </h4>
-                        <span className="text-sm text-gray-500 dark:text-gray-400">
+                        <span className="text-sm text-zinc-600 dark:text-zinc-400">
                           {user.age}세
                         </span>
                         <span
-                          className={`w-2.5 h-2.5 rounded-full ml-auto ${user.isOnline ? 'bg-emerald-400 shadow-lg shadow-emerald-400/50' : 'bg-gray-300 dark:bg-gray-600'}`}
+                          className={`w-2.5 h-2.5 rounded-full ml-auto ${user.isOnline ? 'bg-emerald-500' : 'bg-zinc-300 dark:bg-zinc-600'}`}
                           aria-label={user.isOnline ? '온라인' : '오프라인'}
                         />
                       </div>
-                      <p className="text-violet-500 dark:text-violet-400 font-medium mb-1">
+                      <p className="text-zinc-800 dark:text-zinc-200 font-medium mb-1">
                         {user.mood}
                       </p>
-                      <p className="text-sm text-gray-500 dark:text-gray-400 flex items-center gap-1">
-                        📍 {user.distance}km · {user.travelStyle}
+                      <p className="text-sm text-zinc-600 dark:text-zinc-400 flex items-center gap-1">
+                        <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
+                        {user.distance}km · {user.travelStyle}
                       </p>
                     </div>
                   </div>
 
                   <div className="flex flex-wrap gap-2 mb-3">
                     {user.interests.slice(0, 3).map((interest, idx) => (
-                      <span
-                        key={idx}
-                        className="px-3 py-1 bg-violet-100 dark:bg-violet-900/30 text-violet-600 dark:text-violet-400 text-xs font-medium rounded-full"
-                      >
+                      <Badge key={idx} variant="secondary">
                         #{interest}
-                      </span>
+                      </Badge>
                     ))}
                   </div>
 
-                  <p className="text-sm text-gray-500 dark:text-gray-400 italic mb-4">{user.bio}</p>
+                  <p className="text-sm text-zinc-600 dark:text-zinc-400 mb-4">{user.bio}</p>
 
                   <div className="mb-4">
                     <div className="flex justify-between items-center mb-2">
-                      <span className="text-sm text-gray-600 dark:text-gray-400">매칭도</span>
-                      <span className="text-violet-600 dark:text-violet-400 font-bold">
+                      <span className="text-sm text-zinc-700 dark:text-zinc-300">매칭도</span>
+                      <span className="text-zinc-950 dark:text-white font-bold">
                         {user.matchScore}%
                       </span>
                     </div>
-                    <div className="h-2 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
+                    <div className="h-2 bg-zinc-100 dark:bg-zinc-800 rounded-full overflow-hidden">
                       <div
-                        className="h-full bg-gradient-to-r from-violet-500 to-pink-500 rounded-full transition-all duration-500"
+                        className="h-full bg-emerald-600 rounded-full transition-all duration-500"
                         style={{ width: `${user.matchScore}%` }}
                       />
                     </div>
                   </div>
 
                   <div className="flex gap-3">
-                    <button
-                      className="flex-1 py-3 bg-gradient-to-r from-violet-600 to-pink-600 text-white rounded-xl font-semibold hover:shadow-lg hover:shadow-violet-500/30 transition-all duration-300 flex items-center justify-center gap-2"
+                    <Button
+                      className="flex-1"
                       onClick={() => startChat(user)}
                       aria-label={`${user.name}님과 채팅 시작`}
                     >
-                      💬 채팅 시작
-                    </button>
-                    <button
-                      className="flex-1 py-3 bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 rounded-xl font-semibold border border-gray-200 dark:border-gray-700 hover:bg-gray-200 dark:hover:bg-gray-700 transition-all duration-300"
+                      <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                      채팅 시작
+                    </Button>
+                    <Button
+                      variant="outline"
+                      className="flex-1"
                       onClick={() => sendGreeting(user)}
                       aria-label={`${user.name}님에게 인사하기`}
                     >
                       인사하기
-                    </button>
+                    </Button>
                   </div>
                 </motion.article>
               ))}
             </div>
           </motion.section>
         ) : discoveryCount > 0 && !isDiscovering ? (
-          <motion.div
-            className="text-center py-16 bg-white/80 dark:bg-gray-900/80 backdrop-blur-xl rounded-2xl border border-gray-200/50 dark:border-gray-800/50 shadow-lg mb-8"
-            {...fadeInUp}
-            transition={{ delay: 0.4 }}
-          >
-            <div className="w-20 h-20 mx-auto mb-6 rounded-full bg-gradient-to-br from-violet-400/20 to-pink-400/20 dark:from-violet-500/30 dark:to-pink-500/30 flex items-center justify-center text-4xl">
-              👥
-            </div>
-            <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-2">
-              주변에 여행 메이트가 없어요
-            </h3>
-            <p className="text-gray-500 dark:text-gray-400 mb-6">
-              검색 반경을 넓히거나 다른 시간에 다시 시도해보세요
-            </p>
-            <button
-              className="px-6 py-3 bg-gradient-to-r from-violet-600 to-pink-600 text-white rounded-full font-semibold hover:shadow-lg hover:shadow-violet-500/30 transition-all duration-300 flex items-center gap-2 mx-auto"
-              onClick={discoverNearbyMates}
-            >
-              🔄 다시 검색하기
-            </button>
+          <motion.div className="mb-8" {...fadeInUp} transition={{ delay: 0.4 }}>
+            <Card className="text-center py-14 px-6">
+              <div className="w-14 h-14 mx-auto mb-5 rounded-full bg-zinc-100 dark:bg-zinc-800 flex items-center justify-center">
+                <Users className="h-6 w-6 text-zinc-700 dark:text-zinc-300" aria-hidden="true" />
+              </div>
+              <h3 className="text-lg font-bold text-zinc-950 dark:text-white mb-2">
+                주변에 여행 메이트가 없어요
+              </h3>
+              <p className="text-zinc-600 dark:text-zinc-400 mb-6">
+                검색 반경을 넓히거나 다른 시간에 다시 시도해보세요
+              </p>
+              <Button className="rounded-full" onClick={discoverNearbyMates}>
+                <RefreshCw className="h-4 w-4" aria-hidden="true" />
+                다시 검색하기
+              </Button>
+            </Card>
           </motion.div>
         ) : null}
 
@@ -670,35 +652,30 @@ const Dashboard: React.FC = () => {
         </div>
 
         {/* Quick Actions */}
-        <motion.nav
-          className="bg-white/80 dark:bg-gray-900/80 backdrop-blur-xl rounded-3xl p-8 border border-gray-200/50 dark:border-gray-800/50 shadow-xl"
-          {...fadeInUp}
-          transition={{ delay: 0.5 }}
-          aria-label="빠른 액션"
-        >
-          <h2 className="text-2xl font-bold text-center text-gray-900 dark:text-white mb-8">
-            빠른 액션
-          </h2>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            {quickActions.map((action, idx) => (
-              <motion.button
-                key={idx}
-                className="group p-6 bg-gray-50 dark:bg-gray-800/50 rounded-2xl border border-gray-200/50 dark:border-gray-700/50 hover:shadow-lg transition-all duration-300 hover:-translate-y-1"
-                onClick={() => navigate(action.path)}
-                whileHover={{ scale: 1.02 }}
-                aria-label={action.label}
-              >
-                <div
-                  className={`w-12 h-12 mx-auto mb-3 rounded-xl bg-gradient-to-br ${action.gradient} flex items-center justify-center text-2xl shadow-lg`}
+        <motion.nav {...fadeInUp} transition={{ delay: 0.5 }} aria-label="빠른 액션">
+          <Card className="p-6 sm:p-8">
+            <h2 className="text-xl font-bold text-zinc-950 dark:text-white mb-6">빠른 액션</h2>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+              {quickActions.map(action => (
+                <button
+                  key={action.path}
+                  className="group flex flex-col items-center gap-3 p-5 rounded-xl border border-zinc-200 bg-white hover:bg-zinc-50 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 focus-visible:ring-offset-2 dark:border-zinc-800 dark:bg-zinc-900 dark:hover:bg-zinc-800"
+                  onClick={() => navigate(action.path)}
+                  aria-label={action.label}
                 >
-                  {action.icon}
-                </div>
-                <div className="text-sm font-semibold text-gray-700 dark:text-gray-300 group-hover:text-gray-900 dark:group-hover:text-white transition-colors">
-                  {action.label}
-                </div>
-              </motion.button>
-            ))}
-          </div>
+                  <span className="w-10 h-10 rounded-lg bg-zinc-100 dark:bg-zinc-800 flex items-center justify-center">
+                    <action.icon
+                      className="h-5 w-5 text-zinc-800 dark:text-zinc-200"
+                      aria-hidden="true"
+                    />
+                  </span>
+                  <span className="text-sm font-semibold text-zinc-800 dark:text-zinc-200">
+                    {action.label}
+                  </span>
+                </button>
+              ))}
+            </div>
+          </Card>
         </motion.nav>
       </div>
 

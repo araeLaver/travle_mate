@@ -2,7 +2,9 @@ import React, { ReactNode, useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import NotificationCenter from '../components/NotificationCenter';
 import ThemeToggle from '../components/ThemeToggle';
+import MobileTabBar from '../components/MobileTabBar';
 import { authService } from '../services/authService';
+import { COMING_SOON_LABEL, FeatureKey, isFeatureEnabled } from '../config/features';
 import './Layout.css';
 
 // SVG Icons
@@ -286,16 +288,16 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
     navigate('/login');
   };
 
-  const navItems = [
+  const navItems: { path: string; label: string; icon: ReactNode; feature?: FeatureKey }[] = [
     { path: '/dashboard', label: '여행 메이트 찾기', icon: <SearchIcon /> },
     { path: '/itineraries', label: '여행 일정', icon: <CalendarIcon /> },
     { path: '/chat', label: '채팅', icon: <MessageIcon /> },
     { path: '/groups', label: '여행 그룹', icon: <UsersIcon /> },
     { path: '/nft/map', label: 'NFT 지도', icon: <MapIcon /> },
     { path: '/nft/collection', label: '내 NFT', icon: <NftIcon /> },
-    { path: '/marketplace', label: 'NFT 마켓', icon: <StoreIcon /> },
-    { path: '/points/shop', label: '포인트 샵', icon: <PointsIcon /> },
-    { path: '/wallet', label: '지갑 연결', icon: <WalletIcon /> },
+    { path: '/marketplace', label: 'NFT 마켓', icon: <StoreIcon />, feature: 'marketplace' },
+    { path: '/points/shop', label: '포인트 샵', icon: <PointsIcon />, feature: 'pointShop' },
+    { path: '/wallet', label: '지갑 연결', icon: <WalletIcon />, feature: 'wallet' },
     { path: '/profile', label: '내 프로필', icon: <UserIcon /> },
     { path: '/', label: '홈으로', icon: <HomeIcon /> },
   ];
@@ -379,6 +381,22 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
         >
           <nav className="nav" aria-label="메인 메뉴">
             {navItems.map(item => {
+              if (item.feature && !isFeatureEnabled(item.feature)) {
+                return (
+                  <span
+                    key={item.path}
+                    className="nav-item nav-item-disabled"
+                    aria-disabled="true"
+                    title={`${item.label} (${COMING_SOON_LABEL})`}
+                  >
+                    <span className="nav-icon" aria-hidden="true">
+                      {item.icon}
+                    </span>
+                    <span className="nav-label">{item.label}</span>
+                    <span className="nav-coming-soon">{COMING_SOON_LABEL}</span>
+                  </span>
+                );
+              }
               const isActive =
                 item.path === '/'
                   ? location.pathname === item.path
@@ -446,6 +464,8 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
           {children}
         </main>
       </div>
+
+      <MobileTabBar />
     </div>
   );
 };
