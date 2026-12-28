@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { useToast } from '../components/Toast';
-import { useGeolocation } from '../hooks/useGeolocation';
+import { useMapLocation } from '../hooks/useMapLocation';
 import { nftService } from '../services/nftService';
 import { pointService } from '../services/pointService';
 import {
@@ -13,6 +13,7 @@ import {
   LocationCategory,
 } from '../types';
 import PageBackground from '../components/PageBackground';
+import { getPreviewSpots } from '../utils/previewLocation';
 
 // Rarity 색상 및 라벨 매핑 (WCAG AA 고대비)
 const rarityConfig: Record<Rarity, { badgeClass: string; label: string; emoji: string }> = {
@@ -56,13 +57,20 @@ const NFTMap: React.FC = () => {
   const navigate = useNavigate();
   const toast = useToast();
   const {
+    mode: locationMode,
+    isPreview,
+    canVerify,
     latitude,
     longitude,
     accuracy,
-    error: geoError,
-    loading: geoLoading,
+    geoError,
+    isDesktop,
+    previewLabel,
+    enablePreview,
+    exitPreview,
     refresh,
-  } = useGeolocation();
+  } = useMapLocation();
+  const geoLoading = locationMode === 'locating';
 
   const [nearbyLocations, setNearbyLocations] = useState<CollectibleLocationResponse[]>([]);
   const [pointBalance, setPointBalance] = useState<PointBalanceResponse | null>(null);
@@ -88,13 +96,22 @@ const NFTMap: React.FC = () => {
     setIsLoading(true);
     try {
       const locations = await nftService.getNearbyLocations(latitude, longitude, searchRadius);
-      setNearbyLocations(locations);
+      // 미리보기 모드에서 서버 데이터가 비어 있으면 예시 장소로 채워 빈 화면을 피한다.
+      setNearbyLocations(
+        isPreview && locations.length === 0
+          ? getPreviewSpots(latitude, longitude, searchRadius)
+          : locations
+      );
     } catch {
-      toast.error('주변 장소를 불러오는데 실패했습니다.');
+      if (isPreview) {
+        setNearbyLocations(getPreviewSpots(latitude, longitude, searchRadius));
+      } else {
+        toast.error('주변 장소를 불러오는데 실패했습니다.');
+      }
     } finally {
       setIsLoading(false);
     }
-  }, [latitude, longitude, searchRadius, toast]);
+  }, [latitude, longitude, searchRadius, toast, isPreview]);
 
   useEffect(() => {
     loadPointBalance();
@@ -108,6 +125,12 @@ const NFTMap: React.FC = () => {
 
   // NFT 수집
   const handleCollect = async (location: CollectibleLocationResponse) => {
+    if (!canVerify) {
+      toast.info(
+        '미리보기 모드에서는 위치 인증을 할 수 없어요. 현장에서 위치 권한을 허용해주세요.'
+      );
+      return;
+    }
     if (!latitude || !longitude) {
       toast.error('현재 위치를 확인할 수 없습니다.');
       return;
@@ -166,6 +189,7 @@ const NFTMap: React.FC = () => {
   // 수집 가능 여부 확인
   const canCollect = (location: CollectibleLocationResponse) => {
     return (
+      canVerify &&
       !location.isCollected &&
       location.distance !== undefined &&
       location.distance <= location.collectRadius
@@ -184,12 +208,19 @@ const NFTMap: React.FC = () => {
           aria-hidden="true"
         />
         <p className="text-gray-700 dark:text-gray-200 font-medium">위치 정보를 가져오는 중...</p>
+        <button
+          type="button"
+          onClick={enablePreview}
+          className="mt-6 min-h-[44px] px-5 py-3 rounded-xl border border-violet-300 dark:border-violet-700 bg-white dark:bg-gray-900 text-violet-800 dark:text-violet-200 font-semibold hover:bg-violet-50 dark:hover:bg-violet-950 transition-colors"
+        >
+          <span aria-hidden="true">🗺️</span> {previewLabel} 기본 위치로 미리보기
+        </button>
       </div>
     );
   }
 
   // 위치 오류 상태
-  if (geoError) {
+  if (locationMode === 'error') {
     return (
       <div
         className="min-h-[calc(100vh-68px)] bg-[#fafafa] dark:bg-[#0a0a0b] flex flex-col items-center justify-center px-4"
@@ -207,6 +238,17 @@ const NFTMap: React.FC = () => {
         >
           <span aria-hidden="true">🔄</span> 다시 시도
         </button>
+        <button
+          type="button"
+          onClick={enablePreview}
+          className="mt-3 min-h-[44px] px-6 py-3 rounded-xl border border-violet-300 dark:border-violet-700 bg-white dark:bg-gray-900 text-violet-800 dark:text-violet-200 font-semibold hover:bg-violet-50 dark:hover:bg-violet-950 transition-colors"
+        >
+          <span aria-hidden="true">🗺️</span> {previewLabel} 기본 위치로 미리보기
+        </button>
+        <p className="mt-3 max-w-sm text-center text-xs text-gray-600 dark:text-gray-300">
+          미리보기에서는 주변 명소와 보상을 둘러볼 수 있어요. 실제 수집(위치 인증)은 현장에서 위치
+          권한을 허용한 뒤 가능합니다.
+        </p>
       </div>
     );
   }
@@ -241,6 +283,31 @@ const NFTMap: React.FC = () => {
           </button>
         </motion.header>
 
+        {/* 기본 위치 미리보기 안내 */}
+        {isPreview && (
+          <div
+            role="status"
+            className="rounded-2xl border border-violet-300 dark:border-violet-700 bg-violet-50 dark:bg-violet-950/60 p-4 flex flex-col sm:flex-row sm:items-center gap-3"
+          >
+            <div className="flex-1">
+              <p className="font-semibold text-violet-900 dark:text-violet-100">
+                <span aria-hidden="true">🗺️</span> {previewLabel} 기본 위치로 미리보는 중
+              </p>
+              <p className="text-sm text-violet-900/90 dark:text-violet-100/90">
+                미리보기 모드에서는 NFT 수집(위치 인증)이 비활성화돼요. 현장에서 위치 권한을
+                허용하면 바로 수집할 수 있어요.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={exitPreview}
+              className="min-h-[44px] px-4 py-2 rounded-xl bg-violet-700 text-white text-sm font-semibold hover:bg-violet-800 transition-colors whitespace-nowrap"
+            >
+              <span aria-hidden="true">📍</span> 내 위치 사용
+            </button>
+          </div>
+        )}
+
         {/* 포인트 배너 */}
         {pointBalance && (
           <motion.div
@@ -273,18 +340,31 @@ const NFTMap: React.FC = () => {
             📍
           </div>
           <div className="flex-1">
-            <p className="text-sm font-medium text-gray-600 dark:text-gray-300">현재 위치</p>
+            <p className="text-sm font-medium text-gray-600 dark:text-gray-300">
+              {isPreview ? `미리보기 위치 · ${previewLabel}` : '현재 위치'}
+            </p>
             <p className="font-mono font-medium text-gray-900 dark:text-white">
               {latitude?.toFixed(5)}, {longitude?.toFixed(5)}
             </p>
             <p className="text-xs text-gray-600 dark:text-gray-300">
-              정확도: {accuracy ? `${Math.round(accuracy)}m` : '측정 중'}
+              {isPreview
+                ? '실제 GPS가 아닌 기본 위치예요'
+                : `정확도: ${accuracy ? `${Math.round(accuracy)}m` : '측정 중'}`}
             </p>
+            {!isPreview && isDesktop && (
+              <button
+                type="button"
+                onClick={enablePreview}
+                className="mt-1 text-xs font-semibold text-violet-800 dark:text-violet-200 underline underline-offset-2"
+              >
+                PC라 위치가 부정확한가요? {previewLabel} 기본 위치로 미리보기
+              </button>
+            )}
           </div>
           <button
             type="button"
-            onClick={refresh}
-            aria-label="현재 위치 새로고침"
+            onClick={isPreview ? exitPreview : refresh}
+            aria-label={isPreview ? '내 위치 사용' : '현재 위치 새로고침'}
             className="min-w-[44px] min-h-[44px] p-3 rounded-xl bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-gray-100 hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors flex items-center justify-center"
           >
             <span aria-hidden="true">🔄</span>
@@ -458,7 +538,16 @@ const NFTMap: React.FC = () => {
 
                 {/* 수집 버튼 */}
                 <div className="px-4 pb-4">
-                  {location.isCollected ? (
+                  {isPreview ? (
+                    <button
+                      type="button"
+                      disabled
+                      title="미리보기 모드에서는 위치 인증을 할 수 없어요"
+                      className="w-full min-h-[44px] py-3 bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-200 font-medium rounded-xl flex items-center justify-center gap-2 cursor-not-allowed"
+                    >
+                      🔒 미리보기 모드 · 현장에서 위치 인증 후 수집 가능
+                    </button>
+                  ) : location.isCollected ? (
                     <button
                       type="button"
                       disabled
