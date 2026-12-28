@@ -19,6 +19,7 @@ import groupRoutes from './routes/groupRoutes';
 import matchingRoutes from './routes/matchingRoutes';
 import chatRoutes from './routes/chatRoutes';
 import aiRoutes from './routes/aiRoutes';
+import accountRoutes from './routes/accountRoutes';
 
 // Load environment variables
 dotenv.config();
@@ -62,6 +63,7 @@ app.use('/api/itineraries', itineraryRoutes);
 app.use('/api/nft', nftRoutes);
 app.use('/api/nfts', nftRoutes);
 app.use('/api/system', systemRoutes);
+app.use('/api', accountRoutes); // notifications, push, settings, location, conversations, messages
 
 // Health Checks
 app.get('/api/health/live', (_req, res) => {

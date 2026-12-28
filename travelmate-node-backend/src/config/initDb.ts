@@ -4,6 +4,7 @@
  */
 
 import { query, isDatabaseConfigured } from './db';
+import { ACCOUNT_SCHEMA_SQL } from './accountSchema';
 
 const SCHEMA_SQL = `
 CREATE TABLE IF NOT EXISTS users (
@@ -266,6 +267,7 @@ export const initializeDatabase = async (): Promise<boolean> => {
 
   try {
     await query(SCHEMA_SQL);
+    await query(ACCOUNT_SCHEMA_SQL);
     initialized = true;
     console.log('[DB] Schema verified / initialized successfully.');
     return true;
