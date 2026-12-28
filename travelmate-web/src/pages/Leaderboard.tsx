@@ -3,8 +3,22 @@ import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useToast } from '../components/Toast';
 import { pointService } from '../services/pointService';
-import Logo from '../components/Logo';
-import ThemeToggle from '../components/ThemeToggle';
+import {
+  ArrowDownRight,
+  ArrowLeft,
+  ArrowUpRight,
+  Coins,
+  History,
+  Inbox,
+  Loader2,
+  Send,
+  Trophy,
+  type LucideIcon,
+} from 'lucide-react';
+import SiteHeader from '../components/SiteHeader';
+import { Button } from '../components/ui/button';
+import { Card } from '../components/ui/card';
+import { cn } from '../lib/utils';
 import AdBanner from '../components/ads/AdBanner';
 import {
   PointBalanceResponse,
@@ -12,7 +26,6 @@ import {
   LeaderboardEntry,
   PointTransactionType,
 } from '../types';
-import PageBackground from '../components/PageBackground';
 
 const transactionTypeLabels: Record<
   PointTransactionType,
@@ -180,74 +193,64 @@ const Leaderboard: React.FC = () => {
   // 순위 뱃지 색상 (WCAG AA 고대비)
   const getRankStyle = (rank: number) => {
     if (rank === 1) return 'bg-amber-700 text-white';
-    if (rank === 2) return 'bg-slate-600 text-white';
+    if (rank === 2) return 'bg-zinc-600 text-white';
     if (rank === 3) return 'bg-orange-700 text-white';
-    return 'bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-100';
+    return 'bg-zinc-100 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-100';
   };
 
-  const tabs = [
-    { id: 'leaderboard' as TabType, label: '랭킹', icon: '🏆' },
-    { id: 'history' as TabType, label: '내역', icon: '📋' },
-    { id: 'transfer' as TabType, label: '전송', icon: '📤' },
+  const tabs: { id: TabType; label: string; icon: LucideIcon }[] = [
+    { id: 'leaderboard', label: '랭킹', icon: Trophy },
+    { id: 'history', label: '내역', icon: History },
+    { id: 'transfer', label: '전송', icon: Send },
   ];
 
   return (
-    <div className="min-h-screen bg-[#fafafa] dark:bg-[#0a0a0b] relative overflow-hidden">
-      <PageBackground />
+    <div className="min-h-screen bg-[#f8f8f7] dark:bg-zinc-950">
+      <SiteHeader maxWidthClass="max-w-4xl" />
 
-      {/* Navigation */}
-      <motion.nav
-        aria-label="상단 내비게이션"
-        initial={{ y: -20, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        className="sticky top-0 z-50 bg-white/85 dark:bg-gray-900/85 backdrop-blur-xl border-b border-gray-200/80 dark:border-gray-700/80"
-      >
-        <div className="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <button
-              type="button"
-              onClick={() => navigate(-1)}
-              aria-label="뒤로 가기"
-              className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-gray-800 dark:text-gray-100 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
-            >
-              <span className="text-xl" aria-hidden="true">
-                ←
-              </span>
-            </button>
-            <Logo size="sm" />
-          </div>
-          <h1 className="text-lg font-bold text-gray-900 dark:text-white">포인트</h1>
-          <ThemeToggle />
+      <main id="main-content" className="max-w-4xl mx-auto px-5 sm:px-8 py-6">
+        <div className="flex items-center gap-2 mb-6">
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={() => navigate(-1)}
+            aria-label="뒤로 가기"
+            className="h-11 w-11 px-0"
+          >
+            <ArrowLeft className="h-5 w-5" aria-hidden="true" />
+          </Button>
+          <h1 className="text-2xl font-bold tracking-tight text-zinc-950 dark:text-white">
+            포인트
+          </h1>
         </div>
-      </motion.nav>
 
-      <main className="max-w-4xl mx-auto px-4 py-6 relative z-10">
         {/* 잔액 카드 */}
         {balance && (
           <motion.div
             {...fadeInUp}
-            className="bg-gradient-to-r from-amber-700 to-orange-700 rounded-2xl p-6 mb-6 text-white shadow-xl"
+            className="rounded-2xl bg-zinc-900 p-6 mb-6 text-white shadow-sm dark:bg-zinc-900 dark:border dark:border-zinc-800"
           >
             <div className="flex items-center gap-3 mb-4">
-              <span className="text-4xl" aria-hidden="true">
-                💰
+              <span className="flex h-11 w-11 items-center justify-center rounded-full bg-white/10">
+                <Coins className="h-6 w-6 text-amber-300" aria-hidden="true" />
               </span>
               <div>
                 <span className="text-3xl font-bold">{balance.totalPoints.toLocaleString()}</span>
-                <span className="text-xl ml-1 text-white/95">P</span>
+                <span className="text-xl ml-1 text-white/90">P</span>
               </div>
             </div>
-            <div className="grid grid-cols-3 gap-4 mt-4 pt-4 border-t border-white/25">
+            <div className="grid grid-cols-3 gap-4 mt-4 pt-4 border-t border-white/15">
               <div>
-                <p className="text-sm text-white/90">총 획득</p>
+                <p className="text-sm text-zinc-300">총 획득</p>
                 <p className="font-bold text-white">{balance.lifetimeEarned.toLocaleString()}P</p>
               </div>
               <div>
-                <p className="text-sm text-white/90">총 사용</p>
+                <p className="text-sm text-zinc-300">총 사용</p>
                 <p className="font-bold text-white">{balance.lifetimeSpent.toLocaleString()}P</p>
               </div>
               <div>
-                <p className="text-sm text-white/90">현재 순위</p>
+                <p className="text-sm text-zinc-300">현재 순위</p>
                 <p className="font-bold text-white">#{balance.currentRank}</p>
               </div>
             </div>
@@ -260,7 +263,7 @@ const Leaderboard: React.FC = () => {
           aria-label="포인트 및 랭킹 탭"
           {...fadeInUp}
           transition={{ delay: 0.1 }}
-          className="flex gap-2 p-1 bg-gray-100 dark:bg-gray-800 rounded-xl mb-6"
+          className="flex gap-1 p-1 bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl mb-6"
         >
           {tabs.map(tab => (
             <button
@@ -269,13 +272,14 @@ const Leaderboard: React.FC = () => {
               role="tab"
               aria-selected={activeTab === tab.id}
               onClick={() => setActiveTab(tab.id)}
-              className={`flex-1 min-h-[44px] py-3 px-4 rounded-lg font-semibold transition-all flex items-center justify-center gap-2 ${
+              className={cn(
+                'flex-1 min-h-[44px] py-2.5 px-4 rounded-lg text-sm font-semibold transition-colors flex items-center justify-center gap-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900',
                 activeTab === tab.id
-                  ? 'bg-white dark:bg-gray-700 text-gray-900 dark:text-white shadow-sm'
-                  : 'text-gray-700 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white'
-              }`}
+                  ? 'bg-white dark:bg-zinc-800 text-zinc-950 dark:text-white shadow-sm'
+                  : 'text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white'
+              )}
             >
-              <span aria-hidden="true">{tab.icon}</span>
+              <tab.icon className="h-4 w-4" aria-hidden="true" />
               <span>{tab.label}</span>
             </button>
           ))}
@@ -294,8 +298,8 @@ const Leaderboard: React.FC = () => {
                   onClick={() => setShowSeason(false)}
                   className={`min-h-[40px] px-4 py-2 rounded-lg font-semibold transition-all ${
                     !showSeason
-                      ? 'bg-gradient-to-r from-violet-600 to-pink-600 text-white'
-                      : 'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-200 hover:bg-gray-200 dark:hover:bg-gray-700'
+                      ? 'bg-zinc-900 text-white dark:bg-white dark:text-zinc-900'
+                      : 'bg-white border border-zinc-200 text-zinc-700 hover:bg-zinc-50 dark:bg-zinc-900 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800'
                   }`}
                 >
                   전체
@@ -306,8 +310,8 @@ const Leaderboard: React.FC = () => {
                   onClick={() => setShowSeason(true)}
                   className={`min-h-[40px] px-4 py-2 rounded-lg font-semibold transition-all ${
                     showSeason
-                      ? 'bg-gradient-to-r from-violet-600 to-pink-600 text-white'
-                      : 'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-200 hover:bg-gray-200 dark:hover:bg-gray-700'
+                      ? 'bg-zinc-900 text-white dark:bg-white dark:text-zinc-900'
+                      : 'bg-white border border-zinc-200 text-zinc-700 hover:bg-zinc-50 dark:bg-zinc-900 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800'
                   }`}
                 >
                   시즌
@@ -320,8 +324,8 @@ const Leaderboard: React.FC = () => {
                   role="status"
                   aria-label="불러오는 중"
                 >
-                  <div
-                    className="w-12 h-12 border-4 border-violet-600 border-t-transparent rounded-full animate-spin"
+                  <Loader2
+                    className="w-10 h-10 animate-spin text-zinc-700 dark:text-zinc-300"
                     aria-hidden="true"
                   />
                 </div>
@@ -336,9 +340,10 @@ const Leaderboard: React.FC = () => {
                     <motion.div
                       key={entry.userId}
                       variants={fadeInUp}
-                      className={`bg-white/90 dark:bg-gray-900/90 backdrop-blur-xl rounded-xl p-4 border border-gray-200/80 dark:border-gray-700/80 flex items-center gap-4 ${
-                        entry.rank <= 3 ? 'ring-2 ring-amber-500/60' : ''
-                      }`}
+                      className={cn(
+                        'bg-white dark:bg-zinc-900 rounded-xl p-4 border border-zinc-200 dark:border-zinc-800 flex items-center gap-4',
+                        entry.rank <= 3 && 'border-amber-300 dark:border-amber-700'
+                      )}
                     >
                       <div
                         className={`w-10 h-10 rounded-full flex items-center justify-center font-bold text-sm ${getRankStyle(
@@ -346,9 +351,13 @@ const Leaderboard: React.FC = () => {
                         )}`}
                         aria-label={`${entry.rank}위`}
                       >
-                        {entry.rank <= 3 ? '🏆' : entry.rank}
+                        {entry.rank <= 3 ? (
+                          <Trophy className="h-4 w-4" aria-hidden="true" />
+                        ) : (
+                          entry.rank
+                        )}
                       </div>
-                      <div className="w-12 h-12 rounded-full bg-gradient-to-br from-violet-600 to-pink-600 flex items-center justify-center text-white font-bold overflow-hidden">
+                      <div className="w-12 h-12 rounded-full bg-zinc-900 dark:bg-zinc-100 flex items-center justify-center text-white dark:text-zinc-900 font-bold overflow-hidden">
                         {entry.profileImageUrl ? (
                           <img
                             src={entry.profileImageUrl}
@@ -360,17 +369,15 @@ const Leaderboard: React.FC = () => {
                         )}
                       </div>
                       <div className="flex-1">
-                        <h3 className="font-semibold text-gray-900 dark:text-white">
+                        <h3 className="font-semibold text-zinc-900 dark:text-white">
                           {entry.nickname}
                         </h3>
-                        <p className="text-sm text-gray-600 dark:text-gray-300">
+                        <p className="text-sm text-zinc-600 dark:text-zinc-300">
                           {entry.totalNftsCollected} NFTs
                         </p>
                       </div>
                       <div className="flex items-center gap-2 text-amber-700 dark:text-amber-300">
-                        <span className="text-lg" aria-hidden="true">
-                          💰
-                        </span>
+                        <Coins className="h-4 w-4" aria-hidden="true" />
                         <span className="font-bold">{entry.totalPoints.toLocaleString()}</span>
                       </div>
                     </motion.div>
@@ -389,20 +396,23 @@ const Leaderboard: React.FC = () => {
                   role="status"
                   aria-label="불러오는 중"
                 >
-                  <div
-                    className="w-12 h-12 border-4 border-violet-600 border-t-transparent rounded-full animate-spin"
+                  <Loader2
+                    className="w-10 h-10 animate-spin text-zinc-700 dark:text-zinc-300"
                     aria-hidden="true"
                   />
                 </div>
               ) : transactions.length === 0 ? (
                 <div className="flex flex-col items-center justify-center py-16 text-center">
-                  <span className="text-6xl mb-4" aria-hidden="true">
-                    📭
+                  <span className="flex h-14 w-14 items-center justify-center rounded-full bg-zinc-100 dark:bg-zinc-800 mb-4">
+                    <Inbox
+                      className="h-6 w-6 text-zinc-700 dark:text-zinc-300"
+                      aria-hidden="true"
+                    />
                   </span>
-                  <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">
+                  <h3 className="text-xl font-semibold text-zinc-900 dark:text-white mb-2">
                     거래 내역이 없습니다
                   </h3>
-                  <p className="text-gray-600 dark:text-gray-300">
+                  <p className="text-zinc-600 dark:text-zinc-300">
                     NFT를 수집하여 포인트를 획득해보세요!
                   </p>
                 </div>
@@ -421,26 +431,30 @@ const Leaderboard: React.FC = () => {
                       <motion.div
                         key={tx.id}
                         variants={fadeInUp}
-                        className="bg-white/90 dark:bg-gray-900/90 backdrop-blur-xl rounded-xl p-4 border border-gray-200/80 dark:border-gray-700/80 flex items-center gap-4"
+                        className="bg-white dark:bg-zinc-900 rounded-xl p-4 border border-zinc-200 dark:border-zinc-800 flex items-center gap-4"
                       >
                         <div
-                          className={`w-12 h-12 rounded-full flex items-center justify-center text-2xl ${typeInfo.bgClass}`}
+                          className={`w-12 h-12 rounded-full flex items-center justify-center ${typeInfo.bgClass} ${typeInfo.textClass}`}
                           aria-hidden="true"
                         >
-                          {isPositive ? '📈' : '📉'}
+                          {isPositive ? (
+                            <ArrowUpRight className="h-5 w-5" />
+                          ) : (
+                            <ArrowDownRight className="h-5 w-5" />
+                          )}
                         </div>
                         <div className="flex-1">
-                          <p className="font-medium text-gray-900 dark:text-white">
+                          <p className="font-medium text-zinc-900 dark:text-white">
                             {tx.description}
                           </p>
                           <div className="flex items-center gap-2 text-sm">
                             <span className={`font-semibold ${typeInfo.textClass}`}>
                               {typeInfo.label}
                             </span>
-                            <span className="text-gray-600 dark:text-gray-300" aria-hidden="true">
+                            <span className="text-zinc-600 dark:text-zinc-300" aria-hidden="true">
                               •
                             </span>
-                            <span className="text-gray-600 dark:text-gray-300">
+                            <span className="text-zinc-600 dark:text-zinc-300">
                               {new Date(tx.createdAt).toLocaleDateString()}
                             </span>
                           </div>
@@ -466,104 +480,101 @@ const Leaderboard: React.FC = () => {
           {/* 전송 탭 */}
           {activeTab === 'transfer' && (
             <motion.div key="transfer" role="tabpanel" {...fadeInUp}>
-              <form
-                onSubmit={handleTransfer}
-                className="bg-white/90 dark:bg-gray-900/90 backdrop-blur-xl rounded-2xl p-6 border border-gray-200/80 dark:border-gray-700/80"
-              >
-                {transferError && (
-                  <p
-                    role="alert"
-                    className="mb-4 p-3 rounded-xl bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-300 text-sm font-medium"
-                  >
-                    {transferError}
-                  </p>
-                )}
-
-                <div className="mb-4">
-                  <label
-                    htmlFor="transfer-receiver-id"
-                    className="block text-sm font-semibold text-gray-700 dark:text-gray-200 mb-2"
-                  >
-                    받는 사람 ID
-                  </label>
-                  <input
-                    id="transfer-receiver-id"
-                    type="number"
-                    value={transferReceiverId}
-                    onChange={e => setTransferReceiverId(e.target.value)}
-                    placeholder="사용자 ID를 입력하세요"
-                    required
-                    className="w-full min-h-[44px] bg-gray-100 dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-xl px-4 py-3 outline-none text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:ring-2 focus:ring-violet-600/50 transition-all"
-                  />
-                </div>
-
-                <div className="mb-4">
-                  <label
-                    htmlFor="transfer-amount"
-                    className="block text-sm font-semibold text-gray-700 dark:text-gray-200 mb-2"
-                  >
-                    전송 금액
-                  </label>
-                  <div className="relative">
-                    <input
-                      id="transfer-amount"
-                      type="number"
-                      value={transferAmount}
-                      onChange={e => setTransferAmount(e.target.value)}
-                      placeholder="0"
-                      required
-                      min="1"
-                      className="w-full min-h-[44px] bg-gray-100 dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-xl px-4 py-3 pr-12 outline-none text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:ring-2 focus:ring-violet-600/50 transition-all"
-                    />
-                    <span className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-600 dark:text-gray-300 font-semibold">
-                      P
-                    </span>
-                  </div>
-                  {balance && (
-                    <p className="text-sm text-gray-600 dark:text-gray-300 mt-2">
-                      보유: {balance.totalPoints.toLocaleString()}P
+              <Card className="p-6">
+                <form onSubmit={handleTransfer}>
+                  {transferError && (
+                    <p
+                      role="alert"
+                      className="mb-4 p-3 rounded-xl bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-300 text-sm font-medium"
+                    >
+                      {transferError}
                     </p>
                   )}
-                </div>
 
-                <div className="mb-6">
-                  <label
-                    htmlFor="transfer-message"
-                    className="block text-sm font-semibold text-gray-700 dark:text-gray-200 mb-2"
-                  >
-                    메시지 (선택)
-                  </label>
-                  <input
-                    id="transfer-message"
-                    type="text"
-                    value={transferMessage}
-                    onChange={e => setTransferMessage(e.target.value)}
-                    placeholder="전송 메시지를 입력하세요"
-                    className="w-full min-h-[44px] bg-gray-100 dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-xl px-4 py-3 outline-none text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:ring-2 focus:ring-violet-600/50 transition-all"
-                  />
-                </div>
+                  <div className="mb-4">
+                    <label
+                      htmlFor="transfer-receiver-id"
+                      className="block text-sm font-semibold text-zinc-700 dark:text-zinc-200 mb-2"
+                    >
+                      받는 사람 ID
+                    </label>
+                    <input
+                      id="transfer-receiver-id"
+                      type="number"
+                      value={transferReceiverId}
+                      onChange={e => setTransferReceiverId(e.target.value)}
+                      placeholder="사용자 ID를 입력하세요"
+                      required
+                      className="w-full min-h-[44px] bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-xl px-4 py-3 outline-none text-zinc-900 dark:text-white placeholder-zinc-500 dark:placeholder-zinc-400 focus:ring-2 focus:ring-zinc-900/20 focus:border-zinc-900 dark:focus:ring-zinc-100/20 dark:focus:border-zinc-300 transition-all"
+                    />
+                  </div>
 
-                <button
-                  type="submit"
-                  disabled={isSending}
-                  className="w-full min-h-[48px] py-4 bg-gradient-to-r from-violet-600 to-pink-600 text-white font-semibold rounded-xl hover:opacity-90 transition-opacity disabled:opacity-50 flex items-center justify-center gap-2"
-                >
-                  {isSending ? (
-                    <>
-                      <div
-                        className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"
-                        aria-hidden="true"
+                  <div className="mb-4">
+                    <label
+                      htmlFor="transfer-amount"
+                      className="block text-sm font-semibold text-zinc-700 dark:text-zinc-200 mb-2"
+                    >
+                      전송 금액
+                    </label>
+                    <div className="relative">
+                      <input
+                        id="transfer-amount"
+                        type="number"
+                        value={transferAmount}
+                        onChange={e => setTransferAmount(e.target.value)}
+                        placeholder="0"
+                        required
+                        min="1"
+                        className="w-full min-h-[44px] bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-xl px-4 py-3 pr-12 outline-none text-zinc-900 dark:text-white placeholder-zinc-500 dark:placeholder-zinc-400 focus:ring-2 focus:ring-zinc-900/20 focus:border-zinc-900 dark:focus:ring-zinc-100/20 dark:focus:border-zinc-300 transition-all"
                       />
-                      전송 중...
-                    </>
-                  ) : (
-                    <>
-                      <span aria-hidden="true">📤</span>
-                      포인트 전송
-                    </>
-                  )}
-                </button>
-              </form>
+                      <span className="absolute right-4 top-1/2 -translate-y-1/2 text-zinc-600 dark:text-zinc-300 font-semibold">
+                        P
+                      </span>
+                    </div>
+                    {balance && (
+                      <p className="text-sm text-zinc-600 dark:text-zinc-300 mt-2">
+                        보유: {balance.totalPoints.toLocaleString()}P
+                      </p>
+                    )}
+                  </div>
+
+                  <div className="mb-6">
+                    <label
+                      htmlFor="transfer-message"
+                      className="block text-sm font-semibold text-zinc-700 dark:text-zinc-200 mb-2"
+                    >
+                      메시지 (선택)
+                    </label>
+                    <input
+                      id="transfer-message"
+                      type="text"
+                      value={transferMessage}
+                      onChange={e => setTransferMessage(e.target.value)}
+                      placeholder="전송 메시지를 입력하세요"
+                      className="w-full min-h-[44px] bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-xl px-4 py-3 outline-none text-zinc-900 dark:text-white placeholder-zinc-500 dark:placeholder-zinc-400 focus:ring-2 focus:ring-zinc-900/20 focus:border-zinc-900 dark:focus:ring-zinc-100/20 dark:focus:border-zinc-300 transition-all"
+                    />
+                  </div>
+
+                  <Button
+                    type="submit"
+                    size="lg"
+                    disabled={isSending}
+                    className="w-full min-h-[48px]"
+                  >
+                    {isSending ? (
+                      <>
+                        <Loader2 className="w-5 h-5 animate-spin" aria-hidden="true" />
+                        전송 중...
+                      </>
+                    ) : (
+                      <>
+                        <Send className="h-4 w-4" aria-hidden="true" />
+                        포인트 전송
+                      </>
+                    )}
+                  </Button>
+                </form>
+              </Card>
             </motion.div>
           )}
         </AnimatePresence>

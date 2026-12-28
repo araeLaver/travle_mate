@@ -5,6 +5,7 @@ import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
 import { GoogleOAuthProvider } from '@react-oauth/google';
 import { queryClient } from './lib/queryClient';
 import ErrorBoundary from './components/ErrorBoundary';
+import FeatureGate from './components/FeatureGate';
 import './styles/accessibility.css';
 import Layout from './layouts/Layout';
 import AdminRoute from './components/auth/AdminRoute';
@@ -209,9 +210,11 @@ function App() {
                     <Route
                       path="/admin"
                       element={
-                        <AdminRoute>
-                          <AdminDashboard />
-                        </AdminRoute>
+                        <FeatureGate feature="admin">
+                          <AdminRoute>
+                            <AdminDashboard />
+                          </AdminRoute>
+                        </FeatureGate>
                       }
                     />
 
@@ -257,13 +260,29 @@ function App() {
                       element={
                         <ProtectedRoute>
                           <Layout>
-                            <Payment />
+                            <FeatureGate feature="payment">
+                              <Payment />
+                            </FeatureGate>
                           </Layout>
                         </ProtectedRoute>
                       }
                     />
-                    <Route path="/payment/success" element={<PaymentSuccess />} />
-                    <Route path="/payment/fail" element={<PaymentFail />} />
+                    <Route
+                      path="/payment/success"
+                      element={
+                        <FeatureGate feature="payment">
+                          <PaymentSuccess />
+                        </FeatureGate>
+                      }
+                    />
+                    <Route
+                      path="/payment/fail"
+                      element={
+                        <FeatureGate feature="payment">
+                          <PaymentFail />
+                        </FeatureGate>
+                      }
+                    />
 
                     {/* NFT/마켓/지갑/포인트 기능 */}
                     <Route
@@ -291,7 +310,9 @@ function App() {
                       element={
                         <AuthRequiredRoute>
                           <Layout>
-                            <Marketplace />
+                            <FeatureGate feature="marketplace">
+                              <Marketplace />
+                            </FeatureGate>
                           </Layout>
                         </AuthRequiredRoute>
                       }
@@ -301,7 +322,9 @@ function App() {
                       element={
                         <AuthRequiredRoute>
                           <Layout>
-                            <PointShop />
+                            <FeatureGate feature="pointShop">
+                              <PointShop />
+                            </FeatureGate>
                           </Layout>
                         </AuthRequiredRoute>
                       }
@@ -311,7 +334,9 @@ function App() {
                       element={
                         <AuthRequiredRoute>
                           <Layout>
-                            <WalletConnect />
+                            <FeatureGate feature="wallet">
+                              <WalletConnect />
+                            </FeatureGate>
                           </Layout>
                         </AuthRequiredRoute>
                       }

@@ -6,9 +6,9 @@ import { authService } from '../services/authService';
 import { useKakaoSDK } from '../hooks/useKakaoSDK';
 import { useToast } from '../components/Toast';
 import { getErrorMessage, logError } from '../utils/errorHandler';
-import Logo from '../components/Logo';
-import ThemeToggle from '../components/ThemeToggle';
-import PageBackground from '../components/PageBackground';
+import SiteHeader from '../components/SiteHeader';
+import { Button, buttonVariants } from '../components/ui/button';
+import { Card } from '../components/ui/card';
 import { trackEvent, trackSignUpComplete } from '../utils/analytics';
 
 const GOOGLE_CLIENT_ID = process.env.REACT_APP_GOOGLE_CLIENT_ID || '';
@@ -48,7 +48,7 @@ const GoogleSignupButtonInner: React.FC<{
       type="button"
       onClick={() => handleLogin()}
       disabled={disabled}
-      className="w-full min-h-[48px] flex items-center justify-center gap-3 py-3.5 px-4 bg-white dark:bg-gray-800 border-2 border-gray-300 dark:border-gray-600 rounded-xl text-gray-800 dark:text-gray-100 font-semibold hover:bg-gray-50 dark:hover:bg-gray-700 hover:border-gray-400 dark:hover:border-gray-500 focus:outline-none focus:ring-2 focus:ring-violet-600 focus:ring-offset-2 dark:focus:ring-offset-gray-900 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+      className="w-full min-h-[48px] flex items-center justify-center gap-3 py-3.5 px-4 bg-white dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 rounded-xl text-zinc-800 dark:text-zinc-100 font-semibold hover:bg-zinc-50 dark:hover:bg-zinc-700 hover:border-zinc-400 dark:hover:border-zinc-500 focus:outline-none focus:ring-2 focus:ring-zinc-900 focus:ring-offset-2 dark:focus:ring-offset-zinc-900 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
     >
       {loading ? (
         <svg className="animate-spin h-5 w-5" fill="none" viewBox="0 0 24 24" aria-hidden="true">
@@ -381,7 +381,7 @@ const Register: React.FC = () => {
     if (state.checked && !state.available) {
       return 'bg-red-600 hover:bg-red-700 focus:ring-red-600';
     }
-    return 'bg-violet-600 hover:bg-violet-700 focus:ring-violet-600';
+    return 'bg-zinc-900 hover:bg-zinc-800 focus:ring-zinc-900 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200';
   };
 
   const getCheckButtonText = (field: 'email' | 'username') => {
@@ -400,51 +400,34 @@ const Register: React.FC = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-[#fafafa] dark:bg-[#0a0a0b] flex items-center justify-center pt-24 pb-10 px-4 relative overflow-x-hidden">
-      <PageBackground variant="auth" />
-
-      {/* Navigation */}
-      <nav aria-label="인증 내비게이션" className="fixed top-0 left-0 right-0 z-50">
-        <div className="mx-3 sm:mx-4 mt-3 sm:mt-4">
-          <div className="max-w-6xl mx-auto bg-white/90 dark:bg-gray-900/90 backdrop-blur-xl rounded-2xl border border-gray-200/80 dark:border-gray-700/80 shadow-lg shadow-gray-900/5 dark:shadow-black/30">
-            <div className="flex items-center justify-between h-16 px-4 sm:px-6">
-              <Link to="/" className="flex items-center gap-2.5 sm:gap-3 group">
-                <Logo
-                  variant="gradient"
-                  size="md"
-                  className="group-hover:scale-105 transition-transform duration-300"
-                />
-                <span className="text-xl font-bold text-gray-950 dark:text-white tracking-tight">
-                  Fryndo
-                </span>
-              </Link>
-              <div className="flex items-center gap-2 sm:gap-3">
-                <ThemeToggle />
-                <Link
-                  to="/login"
-                  className="inline-flex items-center justify-center min-h-[40px] px-4 sm:px-5 py-2 text-sm font-semibold text-white bg-gray-900 dark:bg-white dark:text-gray-900 rounded-xl hover:bg-gray-800 dark:hover:bg-gray-100 transition-all duration-200 shadow-sm hover:shadow-md hover:-translate-y-0.5"
-                >
-                  로그인
-                </Link>
-              </div>
-            </div>
-          </div>
-        </div>
-      </nav>
+    <div className="min-h-screen bg-[#f8f8f7] dark:bg-zinc-950">
+      <SiteHeader
+        maxWidthClass="max-w-6xl"
+        showTabBar={false}
+        actions={
+          <Link to="/login" className={buttonVariants({ variant: 'default', size: 'sm' })}>
+            로그인
+          </Link>
+        }
+      />
 
       {/* Register Card */}
-      <main id="main-content" className="relative z-10 w-full max-w-md">
+      <main
+        id="main-content"
+        className="mx-auto flex w-full max-w-md items-center justify-center px-4 py-10 sm:py-16"
+      >
         <motion.div
-          initial={{ opacity: 0, scale: 0.96, y: 16 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          transition={{ duration: 0.45 }}
+          className="w-full"
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.35 }}
         >
-          <div className="bg-white/95 dark:bg-gray-900/95 backdrop-blur-xl rounded-3xl border border-gray-200/90 dark:border-gray-700/90 shadow-2xl shadow-gray-900/10 dark:shadow-black/40 p-6 sm:p-8 md:p-10">
+          <Card className="p-6 sm:p-8 md:p-10">
             <motion.div {...fadeInUp} className="text-center mb-7">
-              <h1 className="text-3xl md:text-4xl font-extrabold text-gray-950 dark:text-white mb-2">
+              <h1 className="text-3xl font-bold tracking-tight text-zinc-950 dark:text-white mb-2">
                 회원가입
               </h1>
-              <p className="text-gray-700 dark:text-gray-300 text-sm sm:text-base keep-all">
+              <p className="text-zinc-700 dark:text-zinc-300 text-sm sm:text-base keep-all">
                 여행 동반자와 함께할 모험을 시작하세요
               </p>
             </motion.div>
@@ -482,14 +465,14 @@ const Register: React.FC = () => {
               <motion.div {...fadeInUp} transition={{ delay: 0.1 }}>
                 <label
                   htmlFor="username"
-                  className="block text-sm font-semibold text-gray-800 dark:text-gray-200 mb-2"
+                  className="block text-sm font-semibold text-zinc-800 dark:text-zinc-200 mb-2"
                 >
                   닉네임
                 </label>
                 <div className="flex gap-2">
                   <div className="relative flex-1">
                     <svg
-                      className="absolute left-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-500 dark:text-gray-400 pointer-events-none"
+                      className="absolute left-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-zinc-500 dark:text-zinc-400 pointer-events-none"
                       fill="none"
                       viewBox="0 0 24 24"
                       stroke="currentColor"
@@ -512,12 +495,12 @@ const Register: React.FC = () => {
                       placeholder="한글, 영문, 숫자 가능 (2-20자)"
                       required
                       aria-invalid={touched.username && !validation.username}
-                      className={`w-full min-h-[48px] pl-11 pr-3.5 py-3 bg-white dark:bg-gray-800 border-2 rounded-xl text-gray-950 dark:text-white placeholder:text-gray-500 dark:placeholder:text-gray-400 focus:outline-none focus:ring-4 transition-all ${
+                      className={`w-full min-h-[48px] pl-11 pr-3.5 py-3 bg-white dark:bg-zinc-800 border-2 rounded-xl text-zinc-950 dark:text-white placeholder:text-zinc-500 dark:placeholder:text-zinc-400 focus:outline-none focus:ring-4 transition-all ${
                         touched.username
                           ? validation.username
                             ? 'border-emerald-600 dark:border-emerald-500 focus:border-emerald-600 focus:ring-emerald-500/20'
                             : 'border-red-600 dark:border-red-500 focus:border-red-600 focus:ring-red-500/20'
-                          : 'border-gray-300 dark:border-gray-600 focus:border-violet-600 dark:focus:border-violet-400 focus:ring-violet-500/20'
+                          : 'border-zinc-300 dark:border-zinc-600 focus:border-zinc-900 dark:focus:border-zinc-300 focus:ring-zinc-900/10'
                       }`}
                     />
                   </div>
@@ -525,7 +508,7 @@ const Register: React.FC = () => {
                     type="button"
                     onClick={checkUsernameDuplicate}
                     disabled={!formData.username || duplicateCheck.username.loading}
-                    className={`min-h-[48px] px-4 py-3 text-white text-sm font-semibold rounded-xl whitespace-nowrap shrink-0 focus:outline-none focus:ring-2 focus:ring-offset-2 dark:focus:ring-offset-gray-900 transition-all disabled:opacity-50 disabled:cursor-not-allowed ${getCheckButtonStyle('username')}`}
+                    className={`min-h-[48px] px-4 py-3 text-white text-sm font-semibold rounded-xl whitespace-nowrap shrink-0 focus:outline-none focus:ring-2 focus:ring-offset-2 dark:focus:ring-offset-zinc-900 transition-all disabled:opacity-50 disabled:cursor-not-allowed ${getCheckButtonStyle('username')}`}
                   >
                     {getCheckButtonText('username')}
                   </button>
@@ -560,14 +543,14 @@ const Register: React.FC = () => {
               <motion.div {...fadeInUp} transition={{ delay: 0.15 }}>
                 <label
                   htmlFor="email"
-                  className="block text-sm font-semibold text-gray-800 dark:text-gray-200 mb-2"
+                  className="block text-sm font-semibold text-zinc-800 dark:text-zinc-200 mb-2"
                 >
                   이메일
                 </label>
                 <div className="flex gap-2">
                   <div className="relative flex-1">
                     <svg
-                      className="absolute left-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-500 dark:text-gray-400 pointer-events-none"
+                      className="absolute left-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-zinc-500 dark:text-zinc-400 pointer-events-none"
                       fill="none"
                       viewBox="0 0 24 24"
                       stroke="currentColor"
@@ -591,12 +574,12 @@ const Register: React.FC = () => {
                       required
                       autoComplete="email"
                       aria-invalid={touched.email && !validation.email}
-                      className={`w-full min-h-[48px] pl-11 pr-3.5 py-3 bg-white dark:bg-gray-800 border-2 rounded-xl text-gray-950 dark:text-white placeholder:text-gray-500 dark:placeholder:text-gray-400 focus:outline-none focus:ring-4 transition-all ${
+                      className={`w-full min-h-[48px] pl-11 pr-3.5 py-3 bg-white dark:bg-zinc-800 border-2 rounded-xl text-zinc-950 dark:text-white placeholder:text-zinc-500 dark:placeholder:text-zinc-400 focus:outline-none focus:ring-4 transition-all ${
                         touched.email
                           ? validation.email
                             ? 'border-emerald-600 dark:border-emerald-500 focus:border-emerald-600 focus:ring-emerald-500/20'
                             : 'border-red-600 dark:border-red-500 focus:border-red-600 focus:ring-red-500/20'
-                          : 'border-gray-300 dark:border-gray-600 focus:border-violet-600 dark:focus:border-violet-400 focus:ring-violet-500/20'
+                          : 'border-zinc-300 dark:border-zinc-600 focus:border-zinc-900 dark:focus:border-zinc-300 focus:ring-zinc-900/10'
                       }`}
                     />
                   </div>
@@ -604,7 +587,7 @@ const Register: React.FC = () => {
                     type="button"
                     onClick={checkEmailDuplicate}
                     disabled={!formData.email || duplicateCheck.email.loading}
-                    className={`min-h-[48px] px-4 py-3 text-white text-sm font-semibold rounded-xl whitespace-nowrap shrink-0 focus:outline-none focus:ring-2 focus:ring-offset-2 dark:focus:ring-offset-gray-900 transition-all disabled:opacity-50 disabled:cursor-not-allowed ${getCheckButtonStyle('email')}`}
+                    className={`min-h-[48px] px-4 py-3 text-white text-sm font-semibold rounded-xl whitespace-nowrap shrink-0 focus:outline-none focus:ring-2 focus:ring-offset-2 dark:focus:ring-offset-zinc-900 transition-all disabled:opacity-50 disabled:cursor-not-allowed ${getCheckButtonStyle('email')}`}
                   >
                     {getCheckButtonText('email')}
                   </button>
@@ -639,13 +622,13 @@ const Register: React.FC = () => {
               <motion.div {...fadeInUp} transition={{ delay: 0.2 }}>
                 <label
                   htmlFor="password"
-                  className="block text-sm font-semibold text-gray-800 dark:text-gray-200 mb-2"
+                  className="block text-sm font-semibold text-zinc-800 dark:text-zinc-200 mb-2"
                 >
                   비밀번호
                 </label>
                 <div className="relative">
                   <svg
-                    className="absolute left-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-500 dark:text-gray-400 pointer-events-none"
+                    className="absolute left-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-zinc-500 dark:text-zinc-400 pointer-events-none"
                     fill="none"
                     viewBox="0 0 24 24"
                     stroke="currentColor"
@@ -669,12 +652,12 @@ const Register: React.FC = () => {
                     required
                     autoComplete="new-password"
                     aria-invalid={touched.password && !validation.password}
-                    className={`w-full min-h-[48px] pl-11 pr-14 py-3 bg-white dark:bg-gray-800 border-2 rounded-xl text-gray-950 dark:text-white placeholder:text-gray-500 dark:placeholder:text-gray-400 focus:outline-none focus:ring-4 transition-all ${
+                    className={`w-full min-h-[48px] pl-11 pr-14 py-3 bg-white dark:bg-zinc-800 border-2 rounded-xl text-zinc-950 dark:text-white placeholder:text-zinc-500 dark:placeholder:text-zinc-400 focus:outline-none focus:ring-4 transition-all ${
                       touched.password
                         ? validation.password
                           ? 'border-emerald-600 dark:border-emerald-500 focus:border-emerald-600 focus:ring-emerald-500/20'
                           : 'border-red-600 dark:border-red-500 focus:border-red-600 focus:ring-red-500/20'
-                        : 'border-gray-300 dark:border-gray-600 focus:border-violet-600 dark:focus:border-violet-400 focus:ring-violet-500/20'
+                        : 'border-zinc-300 dark:border-zinc-600 focus:border-zinc-900 dark:focus:border-zinc-300 focus:ring-zinc-900/10'
                     }`}
                   />
                   <button
@@ -682,7 +665,7 @@ const Register: React.FC = () => {
                     onClick={() => setShowPassword(!showPassword)}
                     aria-label={showPassword ? '비밀번호 숨기기' : '비밀번호 보기'}
                     aria-pressed={showPassword}
-                    className="absolute right-1.5 top-1/2 -translate-y-1/2 w-11 h-11 flex items-center justify-center rounded-lg text-gray-600 dark:text-gray-300 hover:text-gray-950 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-violet-600 transition-colors"
+                    className="absolute right-1.5 top-1/2 -translate-y-1/2 w-11 h-11 flex items-center justify-center rounded-lg text-zinc-600 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-zinc-700 focus:outline-none focus:ring-2 focus:ring-zinc-900 transition-colors"
                   >
                     {showPassword ? (
                       <svg
@@ -725,10 +708,10 @@ const Register: React.FC = () => {
                 </div>
 
                 {/* Password Strength & Requirement Checklist */}
-                <div className="mt-2.5 p-3 rounded-xl bg-gray-50 dark:bg-gray-800/80 border border-gray-200 dark:border-gray-700 space-y-2.5">
+                <div className="mt-2.5 p-3 rounded-xl bg-zinc-50 dark:bg-zinc-800/80 border border-zinc-200 dark:border-zinc-700 space-y-2.5">
                   {formData.password && (
                     <div className="flex items-center gap-2.5" aria-live="polite">
-                      <span className="text-xs font-semibold text-gray-700 dark:text-gray-300 shrink-0">
+                      <span className="text-xs font-semibold text-zinc-700 dark:text-zinc-300 shrink-0">
                         비밀번호 강도
                       </span>
                       <div className="flex-1 flex gap-1.5">
@@ -738,7 +721,7 @@ const Register: React.FC = () => {
                             className={`h-2 flex-1 rounded-full transition-all ${
                               passwordStrength.level >= level
                                 ? passwordStrength.barColor
-                                : 'bg-gray-200 dark:bg-gray-700'
+                                : 'bg-zinc-200 dark:bg-zinc-700'
                             }`}
                           />
                         ))}
@@ -761,7 +744,7 @@ const Register: React.FC = () => {
                             ? 'text-emerald-700 dark:text-emerald-400'
                             : touched.password
                               ? 'text-red-700 dark:text-red-400'
-                              : 'text-gray-600 dark:text-gray-400'
+                              : 'text-zinc-600 dark:text-zinc-400'
                         }`}
                       >
                         {rule.met ? (
@@ -788,7 +771,7 @@ const Register: React.FC = () => {
                               className={`w-1.5 h-1.5 rounded-full ${
                                 touched.password
                                   ? 'bg-red-500 dark:bg-red-400'
-                                  : 'bg-gray-400 dark:bg-gray-500'
+                                  : 'bg-zinc-400 dark:bg-zinc-500'
                               }`}
                             />
                           </span>
@@ -801,7 +784,7 @@ const Register: React.FC = () => {
                   {!passwordChecks.allowedOnly && (
                     <p
                       role="alert"
-                      className="text-xs font-semibold text-red-700 dark:text-red-400 pt-1 border-t border-gray-200 dark:border-gray-700"
+                      className="text-xs font-semibold text-red-700 dark:text-red-400 pt-1 border-t border-zinc-200 dark:border-zinc-700"
                     >
                       허용되지 않는 문자가 포함되어 있습니다. 특수문자는 @$!%*?&amp; 만 사용할 수
                       있습니다.
@@ -814,13 +797,13 @@ const Register: React.FC = () => {
               <motion.div {...fadeInUp} transition={{ delay: 0.25 }}>
                 <label
                   htmlFor="confirmPassword"
-                  className="block text-sm font-semibold text-gray-800 dark:text-gray-200 mb-2"
+                  className="block text-sm font-semibold text-zinc-800 dark:text-zinc-200 mb-2"
                 >
                   비밀번호 확인
                 </label>
                 <div className="relative">
                   <svg
-                    className="absolute left-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-500 dark:text-gray-400 pointer-events-none"
+                    className="absolute left-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-zinc-500 dark:text-zinc-400 pointer-events-none"
                     fill="none"
                     viewBox="0 0 24 24"
                     stroke="currentColor"
@@ -848,12 +831,12 @@ const Register: React.FC = () => {
                       Boolean(formData.confirmPassword) &&
                       !validation.confirmPassword
                     }
-                    className={`w-full min-h-[48px] pl-11 pr-14 py-3 bg-white dark:bg-gray-800 border-2 rounded-xl text-gray-950 dark:text-white placeholder:text-gray-500 dark:placeholder:text-gray-400 focus:outline-none focus:ring-4 transition-all ${
+                    className={`w-full min-h-[48px] pl-11 pr-14 py-3 bg-white dark:bg-zinc-800 border-2 rounded-xl text-zinc-950 dark:text-white placeholder:text-zinc-500 dark:placeholder:text-zinc-400 focus:outline-none focus:ring-4 transition-all ${
                       touched.confirmPassword && formData.confirmPassword
                         ? validation.confirmPassword
                           ? 'border-emerald-600 dark:border-emerald-500 focus:border-emerald-600 focus:ring-emerald-500/20'
                           : 'border-red-600 dark:border-red-500 focus:border-red-600 focus:ring-red-500/20'
-                        : 'border-gray-300 dark:border-gray-600 focus:border-violet-600 dark:focus:border-violet-400 focus:ring-violet-500/20'
+                        : 'border-zinc-300 dark:border-zinc-600 focus:border-zinc-900 dark:focus:border-zinc-300 focus:ring-zinc-900/10'
                     }`}
                   />
                   <button
@@ -861,7 +844,7 @@ const Register: React.FC = () => {
                     onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                     aria-label={showConfirmPassword ? '비밀번호 확인 숨기기' : '비밀번호 확인 보기'}
                     aria-pressed={showConfirmPassword}
-                    className="absolute right-1.5 top-1/2 -translate-y-1/2 w-11 h-11 flex items-center justify-center rounded-lg text-gray-600 dark:text-gray-300 hover:text-gray-950 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-violet-600 transition-colors"
+                    className="absolute right-1.5 top-1/2 -translate-y-1/2 w-11 h-11 flex items-center justify-center rounded-lg text-zinc-600 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-zinc-700 focus:outline-none focus:ring-2 focus:ring-zinc-900 transition-colors"
                   >
                     {showConfirmPassword ? (
                       <svg
@@ -922,12 +905,11 @@ const Register: React.FC = () => {
                 )}
               </motion.div>
 
-              <motion.button
-                {...fadeInUp}
-                transition={{ delay: 0.3 }}
+              <Button
                 type="submit"
+                size="lg"
                 disabled={loading}
-                className="w-full min-h-[52px] py-3.5 mt-2 bg-gradient-to-r from-violet-600 to-purple-600 text-white font-bold rounded-xl hover:from-violet-700 hover:to-purple-700 focus:outline-none focus:ring-2 focus:ring-violet-600 focus:ring-offset-2 dark:focus:ring-offset-gray-900 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 shadow-md shadow-violet-600/25 hover:shadow-lg hover:shadow-violet-600/30 hover:-translate-y-0.5 flex items-center justify-center gap-2"
+                className="mt-2 w-full min-h-[52px]"
               >
                 {loading ? (
                   <>
@@ -956,16 +938,16 @@ const Register: React.FC = () => {
                 ) : (
                   <span>회원가입</span>
                 )}
-              </motion.button>
+              </Button>
             </form>
 
             <motion.div {...fadeInUp} transition={{ delay: 0.35 }} className="mt-6">
               <div className="relative">
                 <div className="absolute inset-0 flex items-center">
-                  <div className="w-full border-t border-gray-300 dark:border-gray-700" />
+                  <div className="w-full border-t border-zinc-300 dark:border-zinc-700" />
                 </div>
                 <div className="relative flex justify-center text-sm">
-                  <span className="px-4 bg-white dark:bg-gray-900 text-gray-600 dark:text-gray-400 font-medium">
+                  <span className="px-4 bg-white dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 font-medium">
                     또는
                   </span>
                 </div>
@@ -987,7 +969,7 @@ const Register: React.FC = () => {
                   type="button"
                   onClick={handleKakaoSignup}
                   disabled={oauthLoading !== null}
-                  className="w-full min-h-[48px] flex items-center justify-center gap-3 py-3.5 px-4 bg-[#FEE500] rounded-xl text-[#191600] font-semibold hover:bg-[#F5DC00] focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2 dark:focus:ring-offset-gray-900 disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-sm"
+                  className="w-full min-h-[48px] flex items-center justify-center gap-3 py-3.5 px-4 bg-[#FEE500] rounded-xl text-[#191600] font-semibold hover:bg-[#F5DC00] focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2 dark:focus:ring-offset-zinc-900 disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-sm"
                 >
                   {oauthLoading === 'kakao' ? (
                     <svg
@@ -1025,7 +1007,7 @@ const Register: React.FC = () => {
                     type="button"
                     onClick={handleNaverSignup}
                     disabled={oauthLoading !== null}
-                    className="w-full min-h-[48px] flex items-center justify-center gap-3 py-3.5 px-4 bg-[#03A94D] rounded-xl text-white font-semibold hover:bg-[#029443] focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:ring-offset-2 dark:focus:ring-offset-gray-900 disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-sm"
+                    className="w-full min-h-[48px] flex items-center justify-center gap-3 py-3.5 px-4 bg-[#03A94D] rounded-xl text-white font-semibold hover:bg-[#029443] focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:ring-offset-2 dark:focus:ring-offset-zinc-900 disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-sm"
                   >
                     {oauthLoading === 'naver' ? (
                       <svg
@@ -1066,17 +1048,17 @@ const Register: React.FC = () => {
             <motion.p
               {...fadeInUp}
               transition={{ delay: 0.4 }}
-              className="mt-6 text-center text-sm text-gray-700 dark:text-gray-300"
+              className="mt-6 text-center text-sm text-zinc-700 dark:text-zinc-300"
             >
               이미 계정이 있으신가요?{' '}
               <Link
                 to="/login"
-                className="font-bold text-violet-700 dark:text-violet-400 hover:text-violet-800 dark:hover:text-violet-300 underline-offset-4 hover:underline transition-colors"
+                className="font-bold text-zinc-950 dark:text-white underline underline-offset-4 hover:text-zinc-700 dark:hover:text-zinc-300 transition-colors"
               >
                 로그인
               </Link>
             </motion.p>
-          </div>
+          </Card>
         </motion.div>
       </main>
     </div>

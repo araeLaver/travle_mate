@@ -5,7 +5,21 @@ import { groupService, CreateGroupRequest } from '../services/groupService';
 import { useToast } from '../components/Toast';
 import { getErrorMessage, logError } from '../utils/errorHandler';
 import { trackEvent } from '../utils/analytics';
-import PageBackground from '../components/PageBackground';
+import {
+  ArrowLeft,
+  CalendarDays,
+  ClipboardList,
+  PencilLine,
+  Plus,
+  Sparkles,
+  Tag,
+  Users,
+  Wallet,
+  X,
+} from 'lucide-react';
+import { Badge } from '../components/ui/badge';
+import { Button } from '../components/ui/button';
+import { Card } from '../components/ui/card';
 
 const fadeInUp = {
   initial: { opacity: 0, y: 20 },
@@ -196,34 +210,32 @@ const CreateGroup: React.FC = () => {
   };
 
   return (
-    <div className="min-h-[calc(100vh-68px)] bg-[#fafafa] dark:bg-[#0a0a0b] relative overflow-hidden">
-      <PageBackground />
-
+    <div className="min-h-[calc(100vh-68px)] bg-[#f8f8f7] dark:bg-zinc-950">
       {/* Main Content */}
-      <div className="relative z-10 py-6 sm:py-8 px-4 sm:px-6">
+      <div className="py-6 sm:py-8 px-5 sm:px-8">
         <div className="max-w-2xl mx-auto">
           {/* Top Action Bar */}
           <div className="flex items-center justify-between mb-6">
-            <button
+            <Button
               type="button"
+              variant="outline"
+              size="sm"
               onClick={() => navigate('/groups')}
-              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/80 dark:bg-gray-900/80 border border-gray-200 dark:border-gray-800 hover:bg-gray-100 dark:hover:bg-gray-800 text-sm font-medium text-gray-700 dark:text-gray-200 transition-colors"
               aria-label="그룹 목록으로 돌아가기"
             >
-              <span aria-hidden="true">←</span>
+              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
               <span>그룹 목록</span>
-            </button>
+            </Button>
           </div>
           {/* Header */}
-          <motion.header className="text-center mb-8" {...fadeInUp}>
-            <div className="inline-flex items-center gap-3 px-4 py-2 bg-white/60 dark:bg-gray-800/60 backdrop-blur-sm rounded-full border border-gray-200/50 dark:border-gray-700/50 mb-4">
-              <span className="text-2xl">🗺️</span>
-              <span className="text-gray-600 dark:text-gray-300 font-medium">새 그룹</span>
-            </div>
-            <h1 className="text-3xl md:text-4xl font-bold text-gray-800 dark:text-white mb-2">
+          <motion.header className="mb-8" {...fadeInUp}>
+            <Badge variant="outline" className="mb-3">
+              새 그룹
+            </Badge>
+            <h1 className="text-3xl font-bold tracking-tight text-zinc-950 dark:text-white mb-2">
               새 여행 그룹 만들기
             </h1>
-            <p className="text-gray-500 dark:text-gray-400">함께할 여행 메이트들을 모집해보세요!</p>
+            <p className="text-zinc-600 dark:text-zinc-400">함께할 여행 메이트들을 모집해보세요!</p>
           </motion.header>
 
           {/* Form */}
@@ -237,18 +249,22 @@ const CreateGroup: React.FC = () => {
             transition={{ delay: 0.1 }}
           >
             {/* Basic Info */}
-            <div className="bg-white/80 dark:bg-gray-900/80 backdrop-blur-xl rounded-2xl p-6 border border-gray-200/50 dark:border-gray-800/50 shadow-lg">
-              <h2 className="text-lg font-bold text-gray-800 dark:text-white mb-4 flex items-center gap-2">
-                <span>✏️</span> 기본 정보
+            <Card className="p-6">
+              <h2 className="text-lg font-bold text-zinc-950 dark:text-white mb-4 flex items-center gap-2">
+                <PencilLine
+                  className="h-5 w-5 text-zinc-700 dark:text-zinc-300"
+                  aria-hidden="true"
+                />
+                기본 정보
               </h2>
 
               <div className="space-y-4">
                 <div>
                   <label
                     htmlFor="name"
-                    className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+                    className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-2"
                   >
-                    그룹명 <span className="text-pink-500">*</span>
+                    그룹명 <span className="text-red-600 dark:text-red-400">*</span>
                   </label>
                   <input
                     type="text"
@@ -257,16 +273,16 @@ const CreateGroup: React.FC = () => {
                     onChange={e => handleInputChange('name', e.target.value)}
                     onBlur={() => handleBlur('name')}
                     placeholder="예: 🌸 봄 벚꽃 여행"
-                    className={`w-full bg-gray-100 dark:bg-gray-800 rounded-xl px-4 py-3 outline-none text-gray-800 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:ring-2 transition-all ${
+                    className={`w-full bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-xl px-4 py-3 outline-none text-zinc-950 dark:text-white placeholder-zinc-500 dark:placeholder-zinc-400 focus:ring-2 transition-all ${
                       touched.name && !validation.name
                         ? 'ring-2 ring-red-500 focus:ring-red-500'
-                        : 'focus:ring-violet-500/50'
+                        : 'focus:ring-zinc-900/20 focus:border-zinc-900 dark:focus:ring-zinc-100/20 dark:focus:border-zinc-300'
                     }`}
                     maxLength={50}
                     required
                   />
                   {touched.name && !validation.name && (
-                    <p className="mt-1 text-sm text-red-500" role="alert">
+                    <p className="mt-1 text-sm text-red-600 dark:text-red-400" role="alert">
                       그룹명은 2~50자로 입력해주세요
                     </p>
                   )}
@@ -275,9 +291,9 @@ const CreateGroup: React.FC = () => {
                 <div>
                   <label
                     htmlFor="destination"
-                    className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+                    className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-2"
                   >
-                    목적지 <span className="text-pink-500">*</span>
+                    목적지 <span className="text-red-600 dark:text-red-400">*</span>
                   </label>
                   <input
                     type="text"
@@ -286,15 +302,15 @@ const CreateGroup: React.FC = () => {
                     onChange={e => handleInputChange('destination', e.target.value)}
                     onBlur={() => handleBlur('destination')}
                     placeholder="예: 제주도, 부산, 경주"
-                    className={`w-full bg-gray-100 dark:bg-gray-800 rounded-xl px-4 py-3 outline-none text-gray-800 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:ring-2 transition-all ${
+                    className={`w-full bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-xl px-4 py-3 outline-none text-zinc-950 dark:text-white placeholder-zinc-500 dark:placeholder-zinc-400 focus:ring-2 transition-all ${
                       touched.destination && !validation.destination
                         ? 'ring-2 ring-red-500 focus:ring-red-500'
-                        : 'focus:ring-violet-500/50'
+                        : 'focus:ring-zinc-900/20 focus:border-zinc-900 dark:focus:ring-zinc-100/20 dark:focus:border-zinc-300'
                     }`}
                     required
                   />
                   {touched.destination && !validation.destination && (
-                    <p className="mt-1 text-sm text-red-500" role="alert">
+                    <p className="mt-1 text-sm text-red-600 dark:text-red-400" role="alert">
                       목적지는 2자 이상 입력해주세요
                     </p>
                   )}
@@ -303,7 +319,7 @@ const CreateGroup: React.FC = () => {
                 <div>
                   <label
                     htmlFor="description"
-                    className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+                    className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-2"
                   >
                     그룹 설명
                   </label>
@@ -312,34 +328,38 @@ const CreateGroup: React.FC = () => {
                     value={formData.description}
                     onChange={e => handleInputChange('description', e.target.value)}
                     placeholder="어떤 여행을 계획하고 있는지 자세히 설명해주세요..."
-                    className="w-full bg-gray-100 dark:bg-gray-800 rounded-xl px-4 py-3 outline-none text-gray-800 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:ring-2 focus:ring-violet-500/50 transition-all resize-none"
+                    className="w-full bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-xl px-4 py-3 outline-none text-zinc-950 dark:text-white placeholder-zinc-500 dark:placeholder-zinc-400 focus:ring-2 focus:ring-zinc-900/20 focus:border-zinc-900 dark:focus:ring-zinc-100/20 dark:focus:border-zinc-300 transition-all resize-none"
                     rows={4}
                     maxLength={500}
                   />
                 </div>
               </div>
-            </div>
+            </Card>
 
             {/* Schedule */}
-            <div className="bg-white/80 dark:bg-gray-900/80 backdrop-blur-xl rounded-2xl p-6 border border-gray-200/50 dark:border-gray-800/50 shadow-lg">
-              <h2 className="text-lg font-bold text-gray-800 dark:text-white mb-4 flex items-center gap-2">
-                <span>📅</span> 여행 일정
+            <Card className="p-6">
+              <h2 className="text-lg font-bold text-zinc-950 dark:text-white mb-4 flex items-center gap-2">
+                <CalendarDays
+                  className="h-5 w-5 text-zinc-700 dark:text-zinc-300"
+                  aria-hidden="true"
+                />
+                여행 일정
               </h2>
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label
                     htmlFor="startDate"
-                    className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+                    className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-2"
                   >
-                    시작일 <span className="text-pink-500">*</span>
+                    시작일 <span className="text-red-600 dark:text-red-400">*</span>
                   </label>
                   <input
                     type="date"
                     id="startDate"
                     value={formatDate(formData.startDate)}
                     onChange={e => handleInputChange('startDate', parseDate(e.target.value))}
-                    className="w-full bg-gray-100 dark:bg-gray-800 rounded-xl px-4 py-3 outline-none text-gray-800 dark:text-white focus:ring-2 focus:ring-violet-500/50 transition-all"
+                    className="w-full bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-xl px-4 py-3 outline-none text-zinc-950 dark:text-white focus:ring-2 focus:ring-zinc-900/20 focus:border-zinc-900 dark:focus:ring-zinc-100/20 dark:focus:border-zinc-300 transition-all"
                     min={formatDate(new Date())}
                     required
                   />
@@ -348,34 +368,35 @@ const CreateGroup: React.FC = () => {
                 <div>
                   <label
                     htmlFor="endDate"
-                    className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+                    className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-2"
                   >
-                    종료일 <span className="text-pink-500">*</span>
+                    종료일 <span className="text-red-600 dark:text-red-400">*</span>
                   </label>
                   <input
                     type="date"
                     id="endDate"
                     value={formatDate(formData.endDate)}
                     onChange={e => handleInputChange('endDate', parseDate(e.target.value))}
-                    className="w-full bg-gray-100 dark:bg-gray-800 rounded-xl px-4 py-3 outline-none text-gray-800 dark:text-white focus:ring-2 focus:ring-violet-500/50 transition-all"
+                    className="w-full bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-xl px-4 py-3 outline-none text-zinc-950 dark:text-white focus:ring-2 focus:ring-zinc-900/20 focus:border-zinc-900 dark:focus:ring-zinc-100/20 dark:focus:border-zinc-300 transition-all"
                     min={formatDate(formData.startDate)}
                     required
                   />
                 </div>
               </div>
-            </div>
+            </Card>
 
             {/* Group Settings */}
-            <div className="bg-white/80 dark:bg-gray-900/80 backdrop-blur-xl rounded-2xl p-6 border border-gray-200/50 dark:border-gray-800/50 shadow-lg">
-              <h2 className="text-lg font-bold text-gray-800 dark:text-white mb-4 flex items-center gap-2">
-                <span>👥</span> 그룹 설정
+            <Card className="p-6">
+              <h2 className="text-lg font-bold text-zinc-950 dark:text-white mb-4 flex items-center gap-2">
+                <Users className="h-5 w-5 text-zinc-700 dark:text-zinc-300" aria-hidden="true" />
+                그룹 설정
               </h2>
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label
                     htmlFor="maxMembers"
-                    className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+                    className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-2"
                   >
                     최대 인원
                   </label>
@@ -383,7 +404,7 @@ const CreateGroup: React.FC = () => {
                     id="maxMembers"
                     value={formData.maxMembers}
                     onChange={e => handleInputChange('maxMembers', parseInt(e.target.value))}
-                    className="w-full bg-gray-100 dark:bg-gray-800 rounded-xl px-4 py-3 outline-none text-gray-800 dark:text-white focus:ring-2 focus:ring-violet-500/50 transition-all"
+                    className="w-full bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-xl px-4 py-3 outline-none text-zinc-950 dark:text-white focus:ring-2 focus:ring-zinc-900/20 focus:border-zinc-900 dark:focus:ring-zinc-100/20 dark:focus:border-zinc-300 transition-all"
                   >
                     {[2, 3, 4, 5, 6, 7, 8, 9, 10].map(num => (
                       <option key={num} value={num}>
@@ -396,7 +417,7 @@ const CreateGroup: React.FC = () => {
                 <div>
                   <label
                     htmlFor="travelStyle"
-                    className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+                    className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-2"
                   >
                     여행 스타일
                   </label>
@@ -404,7 +425,7 @@ const CreateGroup: React.FC = () => {
                     id="travelStyle"
                     value={formData.travelStyle}
                     onChange={e => handleInputChange('travelStyle', e.target.value)}
-                    className="w-full bg-gray-100 dark:bg-gray-800 rounded-xl px-4 py-3 outline-none text-gray-800 dark:text-white focus:ring-2 focus:ring-violet-500/50 transition-all"
+                    className="w-full bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-xl px-4 py-3 outline-none text-zinc-950 dark:text-white focus:ring-2 focus:ring-zinc-900/20 focus:border-zinc-900 dark:focus:ring-zinc-100/20 dark:focus:border-zinc-300 transition-all"
                   >
                     {travelStyles.map(style => (
                       <option key={style.value} value={style.value}>
@@ -414,19 +435,20 @@ const CreateGroup: React.FC = () => {
                   </select>
                 </div>
               </div>
-            </div>
+            </Card>
 
             {/* Budget */}
-            <div className="bg-white/80 dark:bg-gray-900/80 backdrop-blur-xl rounded-2xl p-6 border border-gray-200/50 dark:border-gray-800/50 shadow-lg">
-              <h2 className="text-lg font-bold text-gray-800 dark:text-white mb-4 flex items-center gap-2">
-                <span>💰</span> 예산
+            <Card className="p-6">
+              <h2 className="text-lg font-bold text-zinc-950 dark:text-white mb-4 flex items-center gap-2">
+                <Wallet className="h-5 w-5 text-zinc-700 dark:text-zinc-300" aria-hidden="true" />
+                예산
               </h2>
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label
                     htmlFor="minBudget"
-                    className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+                    className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-2"
                   >
                     최소 예산 (원)
                   </label>
@@ -435,7 +457,7 @@ const CreateGroup: React.FC = () => {
                     id="minBudget"
                     value={formData.budget?.min || 0}
                     onChange={e => handleBudgetChange('min', parseInt(e.target.value) || 0)}
-                    className="w-full bg-gray-100 dark:bg-gray-800 rounded-xl px-4 py-3 outline-none text-gray-800 dark:text-white focus:ring-2 focus:ring-violet-500/50 transition-all"
+                    className="w-full bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-xl px-4 py-3 outline-none text-zinc-950 dark:text-white focus:ring-2 focus:ring-zinc-900/20 focus:border-zinc-900 dark:focus:ring-zinc-100/20 dark:focus:border-zinc-300 transition-all"
                     min="0"
                     step="10000"
                   />
@@ -444,7 +466,7 @@ const CreateGroup: React.FC = () => {
                 <div>
                   <label
                     htmlFor="maxBudget"
-                    className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+                    className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-2"
                   >
                     최대 예산 (원)
                   </label>
@@ -453,20 +475,21 @@ const CreateGroup: React.FC = () => {
                     id="maxBudget"
                     value={formData.budget?.max || 0}
                     onChange={e => handleBudgetChange('max', parseInt(e.target.value) || 0)}
-                    className="w-full bg-gray-100 dark:bg-gray-800 rounded-xl px-4 py-3 outline-none text-gray-800 dark:text-white focus:ring-2 focus:ring-violet-500/50 transition-all"
+                    className="w-full bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-xl px-4 py-3 outline-none text-zinc-950 dark:text-white focus:ring-2 focus:ring-zinc-900/20 focus:border-zinc-900 dark:focus:ring-zinc-100/20 dark:focus:border-zinc-300 transition-all"
                     min="0"
                     step="10000"
                   />
                 </div>
               </div>
-            </div>
+            </Card>
 
             {/* Tags */}
-            <div className="bg-white/80 dark:bg-gray-900/80 backdrop-blur-xl rounded-2xl p-6 border border-gray-200/50 dark:border-gray-800/50 shadow-lg">
-              <h2 className="text-lg font-bold text-gray-800 dark:text-white mb-2 flex items-center gap-2">
-                <span>🏷️</span> 태그
+            <Card className="p-6">
+              <h2 className="text-lg font-bold text-zinc-950 dark:text-white mb-2 flex items-center gap-2">
+                <Tag className="h-5 w-5 text-zinc-700 dark:text-zinc-300" aria-hidden="true" />
+                태그
               </h2>
-              <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">
+              <p className="text-sm text-zinc-600 dark:text-zinc-400 mb-4">
                 여행의 특징을 나타내는 태그를 추가해주세요.
               </p>
 
@@ -476,31 +499,28 @@ const CreateGroup: React.FC = () => {
                   value={newTag}
                   onChange={e => setNewTag(e.target.value)}
                   placeholder="태그 입력..."
-                  className="flex-1 bg-gray-100 dark:bg-gray-800 rounded-xl px-4 py-3 outline-none text-gray-800 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:ring-2 focus:ring-violet-500/50 transition-all"
+                  className="flex-1 bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-xl px-4 py-3 outline-none text-zinc-950 dark:text-white placeholder-zinc-500 dark:placeholder-zinc-400 focus:ring-2 focus:ring-zinc-900/20 focus:border-zinc-900 dark:focus:ring-zinc-100/20 dark:focus:border-zinc-300 transition-all"
                   maxLength={20}
                   onKeyPress={e => e.key === 'Enter' && (e.preventDefault(), addTag())}
                 />
-                <button
-                  type="button"
-                  onClick={addTag}
-                  className="px-4 py-3 bg-violet-600 text-white font-medium rounded-xl hover:bg-violet-700 transition-colors"
-                >
+                <Button type="button" onClick={addTag} className="h-auto py-3">
+                  <Plus className="h-4 w-4" aria-hidden="true" />
                   추가
-                </button>
+                </Button>
               </div>
 
               <div className="mb-4">
-                <p className="text-sm text-gray-500 dark:text-gray-400 mb-2">인기 태그:</p>
+                <p className="text-sm text-zinc-600 dark:text-zinc-400 mb-2">인기 태그:</p>
                 <div className="flex flex-wrap gap-2">
                   {popularTags.map(tag => (
                     <button
                       key={tag}
                       type="button"
                       onClick={() => addPopularTag(tag)}
-                      className={`px-3 py-1.5 rounded-full text-sm transition-all ${
+                      className={`px-3 py-1.5 rounded-full text-sm border transition-colors ${
                         formData.tags.includes(tag)
-                          ? 'bg-violet-600 text-white'
-                          : 'bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700'
+                          ? 'bg-zinc-900 text-white border-zinc-900 dark:bg-white dark:text-zinc-900 dark:border-white'
+                          : 'bg-white text-zinc-700 border-zinc-200 hover:bg-zinc-50 dark:bg-zinc-900 dark:text-zinc-300 dark:border-zinc-700 dark:hover:bg-zinc-800'
                       }`}
                       disabled={formData.tags.includes(tag)}
                     >
@@ -513,31 +533,32 @@ const CreateGroup: React.FC = () => {
               {formData.tags.length > 0 && (
                 <div className="flex flex-wrap gap-2">
                   {formData.tags.map(tag => (
-                    <span
-                      key={tag}
-                      className="inline-flex items-center gap-1 px-3 py-1.5 bg-gradient-to-r from-violet-500 to-pink-500 text-white rounded-full text-sm"
-                    >
+                    <Badge key={tag} variant="default" className="py-1 pl-3 pr-1.5 text-sm">
                       #{tag}
                       <button
                         type="button"
                         onClick={() => removeTag(tag)}
-                        className="ml-1 hover:bg-white/20 rounded-full w-4 h-4 flex items-center justify-center"
+                        className="ml-1 hover:bg-white/20 dark:hover:bg-zinc-900/10 rounded-full w-5 h-5 flex items-center justify-center"
                         aria-label={`${tag} 태그 삭제`}
                       >
-                        ×
+                        <X className="h-3.5 w-3.5" aria-hidden="true" />
                       </button>
-                    </span>
+                    </Badge>
                   ))}
                 </div>
               )}
-            </div>
+            </Card>
 
             {/* Requirements */}
-            <div className="bg-white/80 dark:bg-gray-900/80 backdrop-blur-xl rounded-2xl p-6 border border-gray-200/50 dark:border-gray-800/50 shadow-lg">
-              <h2 className="text-lg font-bold text-gray-800 dark:text-white mb-2 flex items-center gap-2">
-                <span>📋</span> 참가 조건
+            <Card className="p-6">
+              <h2 className="text-lg font-bold text-zinc-950 dark:text-white mb-2 flex items-center gap-2">
+                <ClipboardList
+                  className="h-5 w-5 text-zinc-700 dark:text-zinc-300"
+                  aria-hidden="true"
+                />
+                참가 조건
               </h2>
-              <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">
+              <p className="text-sm text-zinc-600 dark:text-zinc-400 mb-4">
                 그룹 참가자에게 요구하는 조건이 있다면 추가해주세요.
               </p>
 
@@ -547,17 +568,14 @@ const CreateGroup: React.FC = () => {
                   value={newRequirement}
                   onChange={e => setNewRequirement(e.target.value)}
                   placeholder="예: 금연자, 새벽 일찍 출발 가능한 분"
-                  className="flex-1 bg-gray-100 dark:bg-gray-800 rounded-xl px-4 py-3 outline-none text-gray-800 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:ring-2 focus:ring-violet-500/50 transition-all"
+                  className="flex-1 bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-xl px-4 py-3 outline-none text-zinc-950 dark:text-white placeholder-zinc-500 dark:placeholder-zinc-400 focus:ring-2 focus:ring-zinc-900/20 focus:border-zinc-900 dark:focus:ring-zinc-100/20 dark:focus:border-zinc-300 transition-all"
                   maxLength={100}
                   onKeyPress={e => e.key === 'Enter' && (e.preventDefault(), addRequirement())}
                 />
-                <button
-                  type="button"
-                  onClick={addRequirement}
-                  className="px-4 py-3 bg-violet-600 text-white font-medium rounded-xl hover:bg-violet-700 transition-colors"
-                >
+                <Button type="button" onClick={addRequirement} className="h-auto py-3">
+                  <Plus className="h-4 w-4" aria-hidden="true" />
                   추가
-                </button>
+                </Button>
               </div>
 
               {formData.requirements.length > 0 && (
@@ -565,45 +583,43 @@ const CreateGroup: React.FC = () => {
                   {formData.requirements.map((req, index) => (
                     <div
                       key={index}
-                      className="flex items-center justify-between p-3 bg-gray-100 dark:bg-gray-800 rounded-xl"
+                      className="flex items-center justify-between p-3 bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-xl"
                     >
-                      <span className="text-gray-700 dark:text-gray-300">• {req}</span>
+                      <span className="text-zinc-800 dark:text-zinc-200">• {req}</span>
                       <button
                         type="button"
                         onClick={() => removeRequirement(req)}
-                        className="text-red-500 hover:text-red-600 p-1"
+                        className="text-red-600 hover:text-red-700 dark:text-red-400 p-1 rounded-md"
                         aria-label={`${req} 조건 삭제`}
                       >
-                        ×
+                        <X className="h-4 w-4" aria-hidden="true" />
                       </button>
                     </div>
                   ))}
                 </div>
               )}
-            </div>
+            </Card>
 
             {/* Actions */}
             <div className="flex gap-4">
-              <button
+              <Button
                 type="button"
+                variant="secondary"
+                size="lg"
                 onClick={() => navigate('/groups')}
-                className="flex-1 py-4 bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 font-semibold rounded-xl hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors"
+                className="flex-1 h-14"
               >
                 취소
-              </button>
-              <button
-                type="submit"
-                disabled={isLoading}
-                className="flex-1 py-4 bg-gradient-to-r from-violet-600 to-pink-600 text-white font-semibold rounded-xl hover:shadow-lg hover:shadow-violet-500/25 transition-all duration-300 hover:-translate-y-0.5 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:transform-none flex items-center justify-center gap-2"
-              >
+              </Button>
+              <Button type="submit" size="lg" disabled={isLoading} className="flex-1 h-14">
                 {isLoading ? (
                   '생성 중...'
                 ) : (
                   <>
-                    <span>✨</span> 그룹 만들기
+                    <Sparkles className="h-4 w-4" aria-hidden="true" /> 그룹 만들기
                   </>
                 )}
-              </button>
+              </Button>
             </div>
           </motion.form>
         </div>

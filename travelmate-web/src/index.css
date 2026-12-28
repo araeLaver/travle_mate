@@ -386,3 +386,10 @@
     @apply hidden;
   }
 }
+
+/* 모바일 하단 탭 바(MobileTabBar)가 있을 때 콘텐츠가 가려지지 않도록 하단 여백 확보 */
+@media (max-width: 767.98px) {
+  body.has-mobile-tab-bar {
+    padding-bottom: calc(4rem + env(safe-area-inset-bottom));
+  }
+}

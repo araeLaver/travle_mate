@@ -8,7 +8,33 @@ import { useFollowStats, useFollowStatus, useFollowToggle } from '../hooks/useFo
 import { authService } from '../services/authService';
 import FollowerList from '../components/social/FollowerList';
 import PhoneVerification from '../components/PhoneVerification';
-import PageBackground from '../components/PageBackground';
+import {
+  BedDouble,
+  CalendarDays,
+  Car,
+  Check,
+  ClipboardList,
+  Gauge,
+  Globe,
+  Languages,
+  Loader2,
+  MapPin,
+  PencilLine,
+  Plane,
+  Plus,
+  Save,
+  Settings2,
+  ShieldCheck,
+  Sparkles,
+  Target,
+  UserPlus,
+  Users,
+  Wallet,
+  type LucideIcon,
+} from 'lucide-react';
+import { Badge } from '../components/ui/badge';
+import { Button } from '../components/ui/button';
+import { cn } from '../lib/utils';
 
 const fadeInUp = {
   initial: { opacity: 0, y: 20 },
@@ -160,18 +186,21 @@ const Profile: React.FC = () => {
     }).format(date);
   };
 
-  const tabs = [
-    { id: 'info', label: '기본 정보', icon: '📋' },
-    { id: 'travel', label: '여행 기록', icon: '✈️' },
-    { id: 'preferences', label: '선호도', icon: '⚙️' },
-  ] as const;
+  const tabs: { id: 'info' | 'travel' | 'preferences'; label: string; icon: LucideIcon }[] = [
+    { id: 'info', label: '기본 정보', icon: ClipboardList },
+    { id: 'travel', label: '여행 기록', icon: Plane },
+    { id: 'preferences', label: '선호도', icon: Settings2 },
+  ];
 
   if (isLoading) {
     return (
-      <div className="min-h-[calc(100vh-68px)] bg-[#fafafa] dark:bg-[#0a0a0b] flex items-center justify-center">
+      <div className="min-h-[calc(100vh-68px)] bg-[#f8f8f7] dark:bg-zinc-950 flex items-center justify-center">
         <div className="text-center">
-          <div className="w-16 h-16 rounded-full border-4 border-violet-200 dark:border-violet-800 border-t-violet-600 animate-spin mb-4 mx-auto" />
-          <p className="text-gray-500 dark:text-gray-400">프로필을 불러오는 중...</p>
+          <Loader2
+            className="w-10 h-10 animate-spin text-zinc-700 dark:text-zinc-300 mb-4 mx-auto"
+            aria-hidden="true"
+          />
+          <p className="text-zinc-600 dark:text-zinc-400">프로필을 불러오는 중...</p>
         </div>
       </div>
     );
@@ -179,47 +208,36 @@ const Profile: React.FC = () => {
 
   if (!profile) {
     return (
-      <div className="min-h-[calc(100vh-68px)] bg-[#fafafa] dark:bg-[#0a0a0b] flex items-center justify-center">
+      <div className="min-h-[calc(100vh-68px)] bg-[#f8f8f7] dark:bg-zinc-950 flex items-center justify-center">
         <div className="text-center">
-          <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-4">
+          <h2 className="text-xl font-bold text-zinc-900 dark:text-white mb-4">
             프로필을 불러올 수 없습니다
           </h2>
-          <button
-            onClick={loadProfile}
-            className="px-6 py-3 bg-gradient-to-r from-violet-600 to-pink-600 text-white rounded-xl font-semibold"
-          >
-            다시 시도
-          </button>
+          <Button onClick={loadProfile}>다시 시도</Button>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-[calc(100vh-68px)] bg-[#fafafa] dark:bg-[#0a0a0b] relative overflow-hidden">
-      <PageBackground />
-
+    <div className="min-h-[calc(100vh-68px)] bg-[#f8f8f7] dark:bg-zinc-950">
       {/* Main Content */}
-      <div className="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 py-8">
+      <div className="max-w-4xl mx-auto px-5 sm:px-8 py-8">
         {/* Top Action Bar */}
         <div className="flex items-center justify-end mb-4">
-          <button
-            type="button"
-            onClick={() => navigate('/dashboard')}
-            className="px-4 py-2 text-sm font-medium rounded-xl bg-white/80 dark:bg-gray-900/80 border border-gray-200 dark:border-gray-800 text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
-          >
+          <Button type="button" variant="outline" size="sm" onClick={() => navigate('/dashboard')}>
             대시보드
-          </button>
+          </Button>
         </div>
         {/* Profile Header */}
         <motion.div
-          className="bg-white/80 dark:bg-gray-900/80 backdrop-blur-xl rounded-3xl border border-gray-200/50 dark:border-gray-800/50 shadow-xl overflow-hidden mb-8"
+          className="bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200/90 dark:border-zinc-800 shadow-[0_1px_2px_rgba(0,0,0,0.03)] overflow-hidden mb-8"
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6 }}
         >
           {/* Cover */}
-          <div className="h-32 bg-gradient-to-r from-violet-500 via-purple-500 to-pink-500 relative">
+          <div className="h-32 bg-zinc-200 dark:bg-zinc-800 relative">
             {profile.coverImage && (
               <img src={profile.coverImage} alt="" className="w-full h-full object-cover" />
             )}
@@ -229,7 +247,7 @@ const Profile: React.FC = () => {
           <div className="px-6 pb-6">
             <div className="flex flex-col md:flex-row md:items-end gap-4 -mt-12">
               {/* Avatar */}
-              <div className="w-24 h-24 rounded-full border-4 border-white dark:border-gray-900 bg-gradient-to-br from-violet-500 to-pink-500 flex items-center justify-center text-white text-3xl font-bold shadow-xl overflow-hidden">
+              <div className="w-24 h-24 rounded-full border-4 border-white dark:border-zinc-900 bg-zinc-900 dark:bg-zinc-100 flex items-center justify-center text-white dark:text-zinc-900 text-3xl font-bold shadow-sm overflow-hidden">
                 {profile.profileImage ? (
                   <img
                     src={profile.profileImage}
@@ -244,61 +262,65 @@ const Profile: React.FC = () => {
               {/* Info */}
               <div className="flex-1">
                 <div className="flex flex-col md:flex-row md:items-center gap-2 md:gap-4">
-                  <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
+                  <h1 className="text-2xl font-bold text-zinc-900 dark:text-white">
                     {profile.name}
                   </h1>
                   {profile.age && (
-                    <span className="text-gray-500 dark:text-gray-400">{profile.age}세</span>
+                    <span className="text-zinc-600 dark:text-zinc-400">{profile.age}세</span>
                   )}
                 </div>
                 {profile.location && (
-                  <p className="text-gray-500 dark:text-gray-400 flex items-center gap-1 mt-1">
-                    📍 {profile.location.city}, {profile.location.country}
+                  <p className="text-zinc-600 dark:text-zinc-400 flex items-center gap-1 mt-1">
+                    <MapPin className="h-4 w-4" aria-hidden="true" />
+                    {profile.location.city}, {profile.location.country}
                   </p>
                 )}
-                <p className="text-gray-600 dark:text-gray-300 mt-2">{profile.bio}</p>
+                <p className="text-zinc-600 dark:text-zinc-300 mt-2">{profile.bio}</p>
               </div>
 
               {/* Actions */}
               <div className="flex gap-2">
                 {isOwnProfile ? (
                   !isEditing ? (
-                    <button
-                      onClick={handleEditStart}
-                      className="edit-btn px-5 py-2.5 bg-gradient-to-r from-violet-600 to-pink-600 text-white rounded-xl font-semibold hover:shadow-lg transition-all flex items-center gap-2"
-                    >
-                      ✏️ 편집
-                    </button>
+                    <Button onClick={handleEditStart} className="edit-btn">
+                      <PencilLine className="h-4 w-4" aria-hidden="true" />
+                      편집
+                    </Button>
                   ) : (
                     <div className="flex gap-2">
-                      <button
-                        onClick={handleEditSave}
-                        disabled={isSaving}
-                        className="px-5 py-2.5 bg-gradient-to-r from-emerald-500 to-teal-500 text-white rounded-xl font-semibold hover:shadow-lg transition-all disabled:opacity-50"
-                      >
-                        {isSaving ? '저장중...' : '💾 저장'}
-                      </button>
-                      <button
-                        onClick={handleEditCancel}
-                        disabled={isSaving}
-                        className="px-5 py-2.5 bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 rounded-xl font-semibold border border-gray-200 dark:border-gray-700"
-                      >
+                      <Button variant="accent" onClick={handleEditSave} disabled={isSaving}>
+                        {isSaving ? (
+                          '저장중...'
+                        ) : (
+                          <>
+                            <Save className="h-4 w-4" aria-hidden="true" />
+                            저장
+                          </>
+                        )}
+                      </Button>
+                      <Button variant="outline" onClick={handleEditCancel} disabled={isSaving}>
                         취소
-                      </button>
+                      </Button>
                     </div>
                   )
                 ) : (
-                  <button
+                  <Button
                     onClick={handleFollowToggle}
                     disabled={isFollowLoading}
-                    className={`px-5 py-2.5 rounded-xl font-semibold transition-all flex items-center gap-2 ${
-                      followStatus?.isFollowing
-                        ? 'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-gray-700'
-                        : 'bg-gradient-to-r from-violet-600 to-pink-600 text-white hover:shadow-lg'
-                    }`}
+                    variant={followStatus?.isFollowing ? 'outline' : 'default'}
                   >
-                    {followStatus?.isFollowing ? '✓ 팔로잉' : '➕ 팔로우'}
-                  </button>
+                    {followStatus?.isFollowing ? (
+                      <>
+                        <Check className="h-4 w-4" aria-hidden="true" />
+                        팔로잉
+                      </>
+                    ) : (
+                      <>
+                        <UserPlus className="h-4 w-4" aria-hidden="true" />
+                        팔로우
+                      </>
+                    )}
+                  </Button>
                 )}
               </div>
             </div>
@@ -313,39 +335,39 @@ const Profile: React.FC = () => {
         >
           <button
             onClick={() => setShowFollowerList('followers')}
-            className="bg-white/80 dark:bg-gray-900/80 backdrop-blur-xl rounded-2xl p-4 border border-gray-200/50 dark:border-gray-800/50 shadow-lg hover:shadow-xl transition-all hover:-translate-y-1 text-center"
+            className="bg-white dark:bg-zinc-900 rounded-2xl p-4 border border-zinc-200/90 dark:border-zinc-800 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors text-center focus:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900"
           >
-            <div className="text-2xl font-bold text-gray-900 dark:text-white">
+            <div className="text-2xl font-bold text-zinc-900 dark:text-white">
               {followStats?.followerCount || 0}
             </div>
-            <div className="text-sm text-gray-500 dark:text-gray-400">팔로워</div>
+            <div className="text-sm text-zinc-600 dark:text-zinc-400">팔로워</div>
           </button>
           <button
             onClick={() => setShowFollowerList('following')}
-            className="bg-white/80 dark:bg-gray-900/80 backdrop-blur-xl rounded-2xl p-4 border border-gray-200/50 dark:border-gray-800/50 shadow-lg hover:shadow-xl transition-all hover:-translate-y-1 text-center"
+            className="bg-white dark:bg-zinc-900 rounded-2xl p-4 border border-zinc-200/90 dark:border-zinc-800 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors text-center focus:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900"
           >
-            <div className="text-2xl font-bold text-gray-900 dark:text-white">
+            <div className="text-2xl font-bold text-zinc-900 dark:text-white">
               {followStats?.followingCount || 0}
             </div>
-            <div className="text-sm text-gray-500 dark:text-gray-400">팔로잉</div>
+            <div className="text-sm text-zinc-600 dark:text-zinc-400">팔로잉</div>
           </button>
-          <div className="bg-white/80 dark:bg-gray-900/80 backdrop-blur-xl rounded-2xl p-4 border border-gray-200/50 dark:border-gray-800/50 shadow-lg text-center">
-            <div className="text-2xl font-bold text-gray-900 dark:text-white">
+          <div className="bg-white dark:bg-zinc-900 rounded-2xl p-4 border border-zinc-200/90 dark:border-zinc-800 text-center">
+            <div className="text-2xl font-bold text-zinc-900 dark:text-white">
               {profile.stats.totalTrips}
             </div>
-            <div className="text-sm text-gray-500 dark:text-gray-400">여행 횟수</div>
+            <div className="text-sm text-zinc-600 dark:text-zinc-400">여행 횟수</div>
           </div>
-          <div className="bg-white/80 dark:bg-gray-900/80 backdrop-blur-xl rounded-2xl p-4 border border-gray-200/50 dark:border-gray-800/50 shadow-lg text-center">
-            <div className="text-2xl font-bold text-gray-900 dark:text-white">
+          <div className="bg-white dark:bg-zinc-900 rounded-2xl p-4 border border-zinc-200/90 dark:border-zinc-800 text-center">
+            <div className="text-2xl font-bold text-zinc-900 dark:text-white">
               {profile.stats.totalCountries}
             </div>
-            <div className="text-sm text-gray-500 dark:text-gray-400">방문 국가</div>
+            <div className="text-sm text-zinc-600 dark:text-zinc-400">방문 국가</div>
           </div>
-          <div className="bg-white/80 dark:bg-gray-900/80 backdrop-blur-xl rounded-2xl p-4 border border-gray-200/50 dark:border-gray-800/50 shadow-lg text-center col-span-2 md:col-span-1">
-            <div className="text-2xl font-bold text-gray-900 dark:text-white">
+          <div className="bg-white dark:bg-zinc-900 rounded-2xl p-4 border border-zinc-200/90 dark:border-zinc-800 text-center col-span-2 md:col-span-1">
+            <div className="text-2xl font-bold text-zinc-900 dark:text-white">
               {profile.stats.averageRating.toFixed(1)}
             </div>
-            <div className="text-sm text-gray-500 dark:text-gray-400">평균 평점</div>
+            <div className="text-sm text-zinc-600 dark:text-zinc-400">평균 평점</div>
           </div>
         </motion.div>
 
@@ -359,13 +381,16 @@ const Profile: React.FC = () => {
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
-              className={`px-5 py-2.5 rounded-xl font-medium transition-all flex items-center gap-2 ${
+              aria-label={tab.label}
+              aria-pressed={activeTab === tab.id}
+              className={cn(
+                'min-h-[44px] px-5 py-2.5 rounded-xl font-medium transition-colors flex items-center gap-2 border focus:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 focus-visible:ring-offset-2',
                 activeTab === tab.id
-                  ? 'bg-gradient-to-r from-violet-600 to-pink-600 text-white shadow-lg shadow-violet-500/30'
-                  : 'bg-white/80 dark:bg-gray-900/80 text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 border border-gray-200/50 dark:border-gray-800/50'
-              }`}
+                  ? 'bg-zinc-900 text-white border-zinc-900 dark:bg-white dark:text-zinc-900 dark:border-white'
+                  : 'bg-white text-zinc-700 border-zinc-200 hover:bg-zinc-50 dark:bg-zinc-900 dark:text-zinc-300 dark:border-zinc-800 dark:hover:bg-zinc-800'
+              )}
             >
-              <span>{tab.icon}</span>
+              <tab.icon className="h-4 w-4" aria-hidden="true" />
               <span className="hidden sm:inline">{tab.label}</span>
             </button>
           ))}
@@ -373,7 +398,7 @@ const Profile: React.FC = () => {
 
         {/* Tab Content */}
         <motion.div
-          className="bg-white/80 dark:bg-gray-900/80 backdrop-blur-xl rounded-3xl p-6 border border-gray-200/50 dark:border-gray-800/50 shadow-xl"
+          className="bg-white dark:bg-zinc-900 rounded-2xl p-6 border border-zinc-200/90 dark:border-zinc-800 shadow-[0_1px_2px_rgba(0,0,0,0.03)]"
           {...fadeInUp}
           transition={{ delay: 0.3 }}
         >
@@ -382,20 +407,20 @@ const Profile: React.FC = () => {
               {isEditing ? (
                 <div className="space-y-6">
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                    <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-2">
                       이름
                     </label>
                     <input
                       type="text"
                       value={editForm.name || ''}
                       onChange={e => handleInputChange('name', e.target.value)}
-                      className="w-full px-4 py-3 bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-violet-500"
+                      className="w-full px-4 py-3 bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-xl text-zinc-950 dark:text-white focus:outline-none focus:ring-2 focus:ring-zinc-900/20 focus:border-zinc-900 dark:focus:ring-zinc-100/20 dark:focus:border-zinc-300"
                     />
                   </div>
 
                   <div className="grid grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                      <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-2">
                         나이
                       </label>
                       <input
@@ -404,13 +429,13 @@ const Profile: React.FC = () => {
                         onChange={e =>
                           handleInputChange('age', parseInt(e.target.value) || undefined)
                         }
-                        className="w-full px-4 py-3 bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-violet-500"
+                        className="w-full px-4 py-3 bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-xl text-zinc-950 dark:text-white focus:outline-none focus:ring-2 focus:ring-zinc-900/20 focus:border-zinc-900 dark:focus:ring-zinc-100/20 dark:focus:border-zinc-300"
                         min="18"
                         max="99"
                       />
                     </div>
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                      <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-2">
                         성별
                       </label>
                       <select
@@ -418,7 +443,7 @@ const Profile: React.FC = () => {
                         onChange={e =>
                           handleInputChange('gender', e.target.value as 'male' | 'female' | 'other')
                         }
-                        className="w-full px-4 py-3 bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-violet-500"
+                        className="w-full px-4 py-3 bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-xl text-zinc-950 dark:text-white focus:outline-none focus:ring-2 focus:ring-zinc-900/20 focus:border-zinc-900 dark:focus:ring-zinc-100/20 dark:focus:border-zinc-300"
                       >
                         <option value="">선택 안함</option>
                         <option value="male">남성</option>
@@ -429,26 +454,26 @@ const Profile: React.FC = () => {
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                    <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-2">
                       자기소개
                     </label>
                     <textarea
                       value={editForm.bio || ''}
                       onChange={e => handleInputChange('bio', e.target.value)}
-                      className="w-full px-4 py-3 bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-violet-500 resize-none"
+                      className="w-full px-4 py-3 bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-xl text-zinc-950 dark:text-white focus:outline-none focus:ring-2 focus:ring-zinc-900/20 focus:border-zinc-900 dark:focus:ring-zinc-100/20 dark:focus:border-zinc-300 resize-none"
                       rows={4}
                       placeholder="자신에 대해 소개해주세요..."
                     />
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                    <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-2">
                       여행 스타일
                     </label>
                     <select
                       value={editForm.travelStyle || ''}
                       onChange={e => handleInputChange('travelStyle', e.target.value)}
-                      className="w-full px-4 py-3 bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-violet-500"
+                      className="w-full px-4 py-3 bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-xl text-zinc-950 dark:text-white focus:outline-none focus:ring-2 focus:ring-zinc-900/20 focus:border-zinc-900 dark:focus:ring-zinc-100/20 dark:focus:border-zinc-300"
                     >
                       {profileService.getAvailableTravelStyles().map(style => (
                         <option key={style.value} value={style.value}>
@@ -459,7 +484,7 @@ const Profile: React.FC = () => {
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
+                    <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-3">
                       관심사
                     </label>
                     <div className="flex flex-wrap gap-2">
@@ -470,8 +495,8 @@ const Profile: React.FC = () => {
                           onClick={() => handleInterestToggle(interest)}
                           className={`px-4 py-2 rounded-full text-sm font-medium transition-all ${
                             (editForm.interests || []).includes(interest)
-                              ? 'bg-gradient-to-r from-violet-600 to-pink-600 text-white'
-                              : 'bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 border border-gray-200 dark:border-gray-700'
+                              ? 'bg-zinc-900 text-white border border-zinc-900 dark:bg-white dark:text-zinc-900 dark:border-white'
+                              : 'bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-800'
                           }`}
                         >
                           {interest}
@@ -481,7 +506,7 @@ const Profile: React.FC = () => {
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
+                    <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-3">
                       언어
                     </label>
                     <div className="flex flex-wrap gap-2">
@@ -492,8 +517,8 @@ const Profile: React.FC = () => {
                           onClick={() => handleLanguageToggle(language)}
                           className={`px-4 py-2 rounded-full text-sm font-medium transition-all ${
                             (editForm.languages || []).includes(language)
-                              ? 'bg-gradient-to-r from-violet-600 to-pink-600 text-white'
-                              : 'bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 border border-gray-200 dark:border-gray-700'
+                              ? 'bg-zinc-900 text-white border border-zinc-900 dark:bg-white dark:text-zinc-900 dark:border-white'
+                              : 'bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-800'
                           }`}
                         >
                           {language}
@@ -505,23 +530,31 @@ const Profile: React.FC = () => {
               ) : (
                 <div className="space-y-6">
                   <div>
-                    <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-3 flex items-center gap-2">
-                      🎯 여행 스타일
+                    <h3 className="text-lg font-semibold text-zinc-900 dark:text-white mb-3 flex items-center gap-2">
+                      <Target
+                        className="h-5 w-5 text-zinc-700 dark:text-zinc-300"
+                        aria-hidden="true"
+                      />
+                      여행 스타일
                     </h3>
-                    <span className="px-4 py-2 bg-gradient-to-r from-violet-600 to-pink-600 text-white rounded-full font-medium">
+                    <Badge variant="default" className="px-4 py-1.5 text-sm">
                       {profileService.getTravelStyleLabel(profile.travelStyle)}
-                    </span>
+                    </Badge>
                   </div>
 
                   <div>
-                    <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-3 flex items-center gap-2">
-                      ✨ 관심사
+                    <h3 className="text-lg font-semibold text-zinc-900 dark:text-white mb-3 flex items-center gap-2">
+                      <Sparkles
+                        className="h-5 w-5 text-zinc-700 dark:text-zinc-300"
+                        aria-hidden="true"
+                      />
+                      관심사
                     </h3>
                     <div className="flex flex-wrap gap-2">
                       {profile.interests.map((interest, idx) => (
                         <span
                           key={idx}
-                          className="px-3 py-1.5 bg-violet-100 dark:bg-violet-900/30 text-violet-600 dark:text-violet-400 rounded-full text-sm font-medium"
+                          className="px-3 py-1.5 bg-zinc-100 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 rounded-full text-sm font-medium"
                         >
                           #{interest}
                         </span>
@@ -530,14 +563,18 @@ const Profile: React.FC = () => {
                   </div>
 
                   <div>
-                    <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-3 flex items-center gap-2">
-                      💬 구사 언어
+                    <h3 className="text-lg font-semibold text-zinc-900 dark:text-white mb-3 flex items-center gap-2">
+                      <Languages
+                        className="h-5 w-5 text-zinc-700 dark:text-zinc-300"
+                        aria-hidden="true"
+                      />
+                      구사 언어
                     </h3>
                     <div className="flex flex-wrap gap-2">
                       {profile.languages.map((language, idx) => (
                         <span
                           key={idx}
-                          className="px-3 py-1.5 bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 rounded-full text-sm font-medium"
+                          className="px-3 py-1.5 bg-sky-50 dark:bg-sky-950/50 text-sky-800 dark:text-sky-300 border border-sky-200/80 dark:border-sky-800 rounded-full text-sm font-medium"
                         >
                           {language}
                         </span>
@@ -548,20 +585,22 @@ const Profile: React.FC = () => {
                   {/* 본인 인증 상태 */}
                   {isOwnProfile && (
                     <div>
-                      <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-3 flex items-center gap-2">
-                        🔒 본인 인증
+                      <h3 className="text-lg font-semibold text-zinc-900 dark:text-white mb-3 flex items-center gap-2">
+                        <ShieldCheck
+                          className="h-5 w-5 text-zinc-700 dark:text-zinc-300"
+                          aria-hidden="true"
+                        />
+                        본인 인증
                       </h3>
                       {profile.phoneVerified ? (
-                        <span className="inline-flex items-center gap-1.5 px-4 py-2 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 rounded-full text-sm font-medium">
-                          <span>&#10003;</span> 인증 완료
-                        </span>
+                        <Badge variant="success" className="px-4 py-1.5 text-sm">
+                          <Check className="h-4 w-4" aria-hidden="true" /> 인증 완료
+                        </Badge>
                       ) : (
-                        <button
-                          onClick={() => setShowPhoneVerification(true)}
-                          className="px-4 py-2 bg-gradient-to-r from-green-600 to-blue-600 text-white rounded-xl text-sm font-medium hover:opacity-90 transition-opacity"
-                        >
+                        <Button size="sm" onClick={() => setShowPhoneVerification(true)}>
+                          <ShieldCheck className="h-4 w-4" aria-hidden="true" />
                           휴대폰 본인 인증하기
-                        </button>
+                        </Button>
                       )}
                     </div>
                   )}
@@ -573,48 +612,55 @@ const Profile: React.FC = () => {
           {activeTab === 'travel' && (
             <div>
               <div className="flex items-center justify-between mb-6">
-                <h3 className="text-lg font-semibold text-gray-900 dark:text-white flex items-center gap-2">
-                  ✈️ 여행 기록
+                <h3 className="text-lg font-semibold text-zinc-900 dark:text-white flex items-center gap-2">
+                  <Plane className="h-5 w-5 text-zinc-700 dark:text-zinc-300" aria-hidden="true" />
+                  여행 기록
                 </h3>
                 {isOwnProfile && (
-                  <button
-                    onClick={addTravelHistory}
-                    className="px-4 py-2 bg-gradient-to-r from-violet-600 to-pink-600 text-white rounded-xl font-medium text-sm hover:shadow-lg transition-all"
-                  >
-                    + 여행 추가
-                  </button>
+                  <Button size="sm" onClick={addTravelHistory}>
+                    <Plus className="h-4 w-4" aria-hidden="true" />
+                    여행 추가
+                  </Button>
                 )}
               </div>
 
               {profile.travelHistory.length === 0 ? (
                 <div className="text-center py-12">
-                  <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-gradient-to-br from-violet-400/20 to-pink-400/20 dark:from-violet-500/30 dark:to-pink-500/30 flex items-center justify-center text-3xl">
-                    🌍
+                  <div className="w-14 h-14 mx-auto mb-4 rounded-full bg-zinc-100 dark:bg-zinc-800 flex items-center justify-center">
+                    <Globe
+                      className="h-6 w-6 text-zinc-700 dark:text-zinc-300"
+                      aria-hidden="true"
+                    />
                   </div>
-                  <h4 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
+                  <h4 className="text-lg font-semibold text-zinc-900 dark:text-white mb-2">
                     아직 여행 기록이 없습니다
                   </h4>
-                  <p className="text-gray-500 dark:text-gray-400">첫 번째 여행을 추가해보세요!</p>
+                  <p className="text-zinc-600 dark:text-zinc-400">첫 번째 여행을 추가해보세요!</p>
                 </div>
               ) : (
                 <div className="space-y-4">
                   {profile.travelHistory.map(travel => (
                     <div
                       key={travel.id}
-                      className="p-4 bg-gray-50 dark:bg-gray-800/50 rounded-2xl border border-gray-200/50 dark:border-gray-700/50"
+                      className="p-4 bg-zinc-50 dark:bg-zinc-800/60 rounded-2xl border border-zinc-200 dark:border-zinc-700"
                     >
-                      <h4 className="font-semibold text-gray-900 dark:text-white flex items-center gap-2 mb-2">
-                        📍 {travel.destination}
+                      <h4 className="font-semibold text-zinc-900 dark:text-white flex items-center gap-2 mb-2">
+                        <MapPin className="h-4 w-4" aria-hidden="true" />
+                        {travel.destination}
                       </h4>
-                      <p className="text-sm text-gray-500 dark:text-gray-400 mb-2">
-                        📅 {formatDate(travel.startDate)} - {formatDate(travel.endDate)}
+                      <p className="text-sm text-zinc-600 dark:text-zinc-400 mb-2">
+                        <CalendarDays
+                          className="mr-1 inline h-4 w-4 align-[-2px]"
+                          aria-hidden="true"
+                        />
+                        {formatDate(travel.startDate)} - {formatDate(travel.endDate)}
                       </p>
-                      <p className="text-gray-600 dark:text-gray-300 mb-3">{travel.description}</p>
+                      <p className="text-zinc-600 dark:text-zinc-300 mb-3">{travel.description}</p>
                       <div className="flex flex-wrap gap-2">
                         {travel.tags.map((tag, idx) => (
                           <span
                             key={idx}
-                            className="px-2 py-1 bg-violet-100 dark:bg-violet-900/30 text-violet-600 dark:text-violet-400 rounded-full text-xs font-medium"
+                            className="px-2 py-1 bg-zinc-100 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 rounded-full text-xs font-medium"
                           >
                             #{tag}
                           </span>
@@ -629,25 +675,30 @@ const Profile: React.FC = () => {
 
           {activeTab === 'preferences' && (
             <div className="space-y-6">
-              <div className="p-4 bg-gray-50 dark:bg-gray-800/50 rounded-2xl">
-                <h4 className="font-semibold text-gray-900 dark:text-white flex items-center gap-2 mb-2">
-                  💰 예산 선호도
+              <div className="p-4 bg-zinc-50 dark:bg-zinc-800/60 border border-zinc-200 dark:border-zinc-700 rounded-2xl">
+                <h4 className="font-semibold text-zinc-900 dark:text-white flex items-center gap-2 mb-2">
+                  <Wallet className="h-5 w-5 text-zinc-700 dark:text-zinc-300" aria-hidden="true" />
+                  예산 선호도
                 </h4>
-                <p className="text-gray-600 dark:text-gray-300">
+                <p className="text-zinc-600 dark:text-zinc-300">
                   {(profile.preferences.budget.min / 10000).toFixed(0)}만원 -{' '}
                   {(profile.preferences.budget.max / 10000).toFixed(0)}만원
                 </p>
               </div>
 
-              <div className="p-4 bg-gray-50 dark:bg-gray-800/50 rounded-2xl">
-                <h4 className="font-semibold text-gray-900 dark:text-white flex items-center gap-2 mb-3">
-                  🏨 숙박 선호도
+              <div className="p-4 bg-zinc-50 dark:bg-zinc-800/60 border border-zinc-200 dark:border-zinc-700 rounded-2xl">
+                <h4 className="font-semibold text-zinc-900 dark:text-white flex items-center gap-2 mb-3">
+                  <BedDouble
+                    className="h-5 w-5 text-zinc-700 dark:text-zinc-300"
+                    aria-hidden="true"
+                  />
+                  숙박 선호도
                 </h4>
                 <div className="flex flex-wrap gap-2">
                   {profile.preferences.accommodationType.map((type, idx) => (
                     <span
                       key={idx}
-                      className="px-3 py-1.5 bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400 rounded-full text-sm font-medium"
+                      className="px-3 py-1.5 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-800 rounded-full text-sm font-medium"
                     >
                       {type}
                     </span>
@@ -655,15 +706,16 @@ const Profile: React.FC = () => {
                 </div>
               </div>
 
-              <div className="p-4 bg-gray-50 dark:bg-gray-800/50 rounded-2xl">
-                <h4 className="font-semibold text-gray-900 dark:text-white flex items-center gap-2 mb-3">
-                  🚗 교통 선호도
+              <div className="p-4 bg-zinc-50 dark:bg-zinc-800/60 border border-zinc-200 dark:border-zinc-700 rounded-2xl">
+                <h4 className="font-semibold text-zinc-900 dark:text-white flex items-center gap-2 mb-3">
+                  <Car className="h-5 w-5 text-zinc-700 dark:text-zinc-300" aria-hidden="true" />
+                  교통 선호도
                 </h4>
                 <div className="flex flex-wrap gap-2">
                   {profile.preferences.transportPreference.map((transport, idx) => (
                     <span
                       key={idx}
-                      className="px-3 py-1.5 bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 rounded-full text-sm font-medium"
+                      className="px-3 py-1.5 bg-sky-50 dark:bg-sky-950/50 text-sky-800 dark:text-sky-300 border border-sky-200/80 dark:border-sky-800 rounded-full text-sm font-medium"
                     >
                       {transport}
                     </span>
@@ -671,27 +723,29 @@ const Profile: React.FC = () => {
                 </div>
               </div>
 
-              <div className="p-4 bg-gray-50 dark:bg-gray-800/50 rounded-2xl">
-                <h4 className="font-semibold text-gray-900 dark:text-white flex items-center gap-2 mb-2">
-                  👥 그룹 크기
+              <div className="p-4 bg-zinc-50 dark:bg-zinc-800/60 border border-zinc-200 dark:border-zinc-700 rounded-2xl">
+                <h4 className="font-semibold text-zinc-900 dark:text-white flex items-center gap-2 mb-2">
+                  <Users className="h-5 w-5 text-zinc-700 dark:text-zinc-300" aria-hidden="true" />
+                  그룹 크기
                 </h4>
-                <p className="text-gray-600 dark:text-gray-300">
+                <p className="text-zinc-600 dark:text-zinc-300">
                   {profile.preferences.groupSize.min}명 - {profile.preferences.groupSize.max}명
                 </p>
               </div>
 
-              <div className="p-4 bg-gray-50 dark:bg-gray-800/50 rounded-2xl">
-                <h4 className="font-semibold text-gray-900 dark:text-white flex items-center gap-2 mb-2">
-                  ⚡ 여행 스타일
+              <div className="p-4 bg-zinc-50 dark:bg-zinc-800/60 border border-zinc-200 dark:border-zinc-700 rounded-2xl">
+                <h4 className="font-semibold text-zinc-900 dark:text-white flex items-center gap-2 mb-2">
+                  <Gauge className="h-5 w-5 text-zinc-700 dark:text-zinc-300" aria-hidden="true" />
+                  여행 스타일
                 </h4>
-                <p className="text-gray-600 dark:text-gray-300">
+                <p className="text-zinc-600 dark:text-zinc-300">
                   여행 페이스:{' '}
-                  <span className="font-medium text-violet-600 dark:text-violet-400">
+                  <span className="font-semibold text-zinc-950 dark:text-white">
                     {profile.preferences.travelPace}
                   </span>
                   {' | '}
                   활동 레벨:{' '}
-                  <span className="font-medium text-violet-600 dark:text-violet-400">
+                  <span className="font-semibold text-zinc-950 dark:text-white">
                     {profile.preferences.activityLevel}
                   </span>
                 </p>
@@ -712,7 +766,7 @@ const Profile: React.FC = () => {
             onClick={() => setShowFollowerList(null)}
           >
             <motion.div
-              className="bg-white dark:bg-gray-900 rounded-2xl shadow-2xl max-w-md w-full max-h-[80vh] overflow-hidden"
+              className="bg-white dark:bg-zinc-900 rounded-2xl shadow-2xl max-w-md w-full max-h-[80vh] overflow-hidden"
               initial={{ scale: 0.9, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.9, opacity: 0 }}
