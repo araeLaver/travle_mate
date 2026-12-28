@@ -4,7 +4,7 @@
  * and prominent safe-area bottom CTA
  */
 
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { useEffect, useState, useCallback, useRef } from 'react';
 import {
   View,
   Text,
@@ -12,7 +12,6 @@ import {
   ScrollView,
   Image,
   Alert,
-  ActivityIndicator,
   Linking,
   Share,
 } from 'react-native';
@@ -23,8 +22,12 @@ import * as Location from 'expo-location';
 import { RootStackParamList } from '../navigation/AppNavigator';
 import { nftService, CollectibleLocation } from '../services/nftService';
 import { useTheme } from '../contexts/ThemeContext';
+import { useOffline } from '../contexts/OfflineContext';
 import { getRarityStyle } from '../theme';
 import { Badge, Button, StateView } from '../components/ui';
+import { LocationDetailSkeleton } from '../components/SkeletonLoader';
+import CachedDataBanner from '../components/CachedDataBanner';
+import { fetchWithCacheFallback, loadSpot, saveSpot } from '../services/courseCache';
 
 type LocationDetailScreenRouteProp = RouteProp<RootStackParamList, 'LocationDetail'>;
 type LocationDetailScreenNavigationProp = NativeStackNavigationProp<
@@ -55,6 +58,11 @@ const LocationDetailScreen: React.FC<Props> = ({ route, navigation }) => {
   } | null>(null);
   const [distance, setDistance] = useState<number | null>(null);
   const [isCollected, setIsCollected] = useState(false);
+  const [cachedSavedAt, setCachedSavedAt] = useState<number | null>(null);
+  const [isShowingCache, setIsShowingCache] = useState(false);
+  const { isOnline } = useOffline();
+  const isOnlineRef = useRef(isOnline);
+  isOnlineRef.current = isOnline;
 
   const calculateDistance = useCallback(
     (lat1: number, lon1: number, lat2: number, lon2: number): number => {
@@ -110,9 +118,21 @@ const LocationDetailScreen: React.FC<Props> = ({ route, navigation }) => {
     setIsLoading(true);
     setLoadError(null);
     try {
-      const locationData = await nftService.getLocationDetails(locationId);
-      setLocation(locationData);
-      await checkUserProximity(locationData);
+      const result = await fetchWithCacheFallback({
+        fetcher: () => nftService.getLocationDetails(locationId),
+        readCache: () => loadSpot(locationId),
+        writeCache: (data) => saveSpot(data),
+        isOnline: isOnlineRef.current,
+        onFreshData: (fresh) => {
+          setLocation(fresh);
+          setIsShowingCache(false);
+          setCachedSavedAt(null);
+        },
+      });
+      setLocation(result.data);
+      setIsShowingCache(result.fromCache);
+      setCachedSavedAt(result.savedAt);
+      await checkUserProximity(result.data);
     } catch (error: any) {
       setLoadError(error?.message || '장소 정보를 불러오는데 실패했습니다. 네트워크 상태를 확인해주세요.');
     } finally {
@@ -170,14 +190,7 @@ const LocationDetailScreen: React.FC<Props> = ({ route, navigation }) => {
   };
 
   if (isLoading) {
-    return (
-      <View style={[styles.centerState, { backgroundColor: colors.background }]}>
-        <ActivityIndicator size="large" color={colors.primary} />
-        <Text style={[styles.loadingText, { color: colors.textSecondary }]}>
-          장소 정보를 불러오는 중...
-        </Text>
-      </View>
-    );
+    return <LocationDetailSkeleton />;
   }
 
   if (loadError || !location) {
@@ -253,6 +266,13 @@ const LocationDetailScreen: React.FC<Props> = ({ route, navigation }) => {
 
         {/* Main Content */}
         <View style={styles.content}>
+          {isShowingCache && (
+            <CachedDataBanner
+              savedAt={cachedSavedAt}
+              onRetry={isOnline ? fetchData : undefined}
+              style={styles.cachedBanner}
+            />
+          )}
           {/* Title & Meta */}
           <Text style={[styles.title, { color: colors.textPrimary }]}>{location.name}</Text>
 
@@ -555,10 +575,8 @@ const styles = StyleSheet.create({
   fullWidthState: {
     width: '100%',
   },
-  loadingText: {
-    marginTop: 14,
-    fontSize: 15,
-    fontWeight: '500',
+  cachedBanner: {
+    marginBottom: -4,
   },
   heroWrap: {
     position: 'relative',

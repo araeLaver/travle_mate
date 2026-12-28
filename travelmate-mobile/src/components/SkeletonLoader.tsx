@@ -76,20 +76,72 @@ export const CardSkeleton: React.FC = () => {
   );
 };
 
-export const LocationCardSkeleton: React.FC = () => {
+export const LocationCardSkeleton: React.FC<{ width?: number }> = ({ width }) => {
   const { theme } = useTheme();
   return (
     <View
       style={[
         styles.locationCard,
+        width ? { width, marginRight: 0 } : null,
         { backgroundColor: theme.colors.surface, borderColor: theme.colors.border },
       ]}
+      importantForAccessibility="no-hide-descendants"
+      accessibilityElementsHidden
     >
-      <SkeletonBlock width="100%" height={120} borderRadius={0} />
+      <SkeletonBlock width="100%" height={132} borderRadius={0} />
       <View style={styles.locationContent}>
-        <SkeletonBlock width="70%" height={15} />
-        <SkeletonBlock width="90%" height={12} style={styles.mt6} />
-        <SkeletonBlock width="35%" height={12} style={styles.mt6} />
+        <SkeletonBlock width="70%" height={16} />
+        <SkeletonBlock width="95%" height={12} style={styles.mt6} />
+        <SkeletonBlock width="60%" height={12} style={styles.mt6} />
+        <View style={[styles.skeletonFooter, { borderTopColor: theme.colors.divider }]}>
+          <SkeletonBlock width={56} height={12} />
+          <SkeletonBlock width={64} height={20} borderRadius={10} />
+        </View>
+      </View>
+    </View>
+  );
+};
+
+/** Mirrors LocationDetailScreen layout (hero image, title, badges, metric grid, CTA). */
+export const LocationDetailSkeleton: React.FC = () => {
+  const { theme } = useTheme();
+  const insets = useSafeAreaInsets();
+  return (
+    <View
+      style={[styles.container, { backgroundColor: theme.colors.background }]}
+      accessible
+      accessibilityRole="progressbar"
+      accessibilityLabel="장소 정보를 불러오는 중"
+      testID="location-detail-skeleton"
+    >
+      <SkeletonBlock width="100%" height={240} borderRadius={0} />
+      <View style={styles.detailBody}>
+        <View style={styles.detailBadges}>
+          <SkeletonBlock width={56} height={22} borderRadius={11} />
+          <SkeletonBlock width={72} height={22} borderRadius={11} />
+        </View>
+        <SkeletonBlock width="75%" height={26} style={styles.mt12} />
+        <SkeletonBlock width="45%" height={14} style={styles.mt6} />
+        <SkeletonBlock width="100%" height={13} style={styles.mt16} />
+        <SkeletonBlock width="96%" height={13} style={styles.mt6} />
+        <SkeletonBlock width="70%" height={13} style={styles.mt6} />
+        <View style={[styles.statsRow, styles.detailStats]}>
+          {[1, 2, 3].map((i) => (
+            <View
+              key={i}
+              style={[
+                styles.statItem,
+                { backgroundColor: theme.colors.surface, borderColor: theme.colors.border },
+              ]}
+            >
+              <SkeletonBlock width={44} height={18} />
+              <SkeletonBlock width={52} height={12} style={styles.mt6} />
+            </View>
+          ))}
+        </View>
+      </View>
+      <View style={[styles.detailCta, { paddingBottom: Math.max(insets.bottom, 16) + 8 }]}>
+        <SkeletonBlock width="100%" height={54} borderRadius={14} />
       </View>
     </View>
   );
@@ -206,6 +258,32 @@ const styles = StyleSheet.create({
   mt12: {
     marginTop: 12,
   },
+  mt16: {
+    marginTop: 16,
+  },
+  skeletonFooter: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginTop: 12,
+    paddingTop: 10,
+    borderTopWidth: 1,
+  },
+  detailBody: {
+    padding: 20,
+  },
+  detailBadges: {
+    flexDirection: 'row',
+    gap: 8,
+  },
+  detailStats: {
+    paddingHorizontal: 0,
+    marginTop: 24,
+  },
+  detailCta: {
+    marginTop: 'auto',
+    paddingHorizontal: 20,
+  },
   card: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -226,7 +304,7 @@ const styles = StyleSheet.create({
     marginRight: 12,
   },
   locationContent: {
-    padding: 12,
+    padding: 14,
   },
   gridCard: {
     flex: 1,

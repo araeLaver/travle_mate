@@ -3,7 +3,7 @@
  * Theme-aware, WCAG AA contrast, responsive wrapping quick-actions, and clear recovery states
  */
 
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { useEffect, useState, useCallback, useRef } from 'react';
 import {
   View,
   Text,
@@ -24,10 +24,17 @@ import { RootStackParamList, MainTabParamList } from '../navigation/AppNavigator
 import { useAuth } from '../contexts/AuthContext';
 import { useNotifications } from '../contexts/NotificationContext';
 import { useTheme } from '../contexts/ThemeContext';
+import { useOffline } from '../contexts/OfflineContext';
 import { getRarityStyle } from '../theme';
 import { nftService, NearbyLocation } from '../services/nftService';
 import { Badge, StateView } from '../components/ui';
 import { LocationCardSkeleton } from '../components/SkeletonLoader';
+import CachedDataBanner from '../components/CachedDataBanner';
+import {
+  fetchWithCacheFallback,
+  loadRecommendedCourses,
+  saveRecommendedCourses,
+} from '../services/courseCache';
 
 type HomeScreenNavigationProp = CompositeNavigationProp<
   BottomTabNavigationProp<MainTabParamList, 'Home'>,
@@ -63,6 +70,12 @@ const HomeScreen: React.FC<Props> = ({ navigation }) => {
     'checking'
   );
   const [error, setError] = useState<string | null>(null);
+  // Set when the list shows the last saved courses instead of fresh data.
+  const [cachedSavedAt, setCachedSavedAt] = useState<number | null>(null);
+  const [isShowingCache, setIsShowingCache] = useState(false);
+  const { isOnline } = useOffline();
+  const isOnlineRef = useRef(isOnline);
+  isOnlineRef.current = isOnline;
 
   const horizontalPadding = 20;
   const contentWidth = Math.max(width - horizontalPadding * 2, 280);
@@ -90,10 +103,32 @@ const HomeScreen: React.FC<Props> = ({ navigation }) => {
       const location = await Location.getCurrentPositionAsync({});
       const { latitude, longitude } = location.coords;
 
-      const locations = await nftService.getNearbyLocations(latitude, longitude, 10);
-      setNearbyLocations(locations);
+      const result = await fetchWithCacheFallback({
+        fetcher: () => nftService.getNearbyLocations(latitude, longitude, 10),
+        readCache: loadRecommendedCourses,
+        writeCache: (data) => saveRecommendedCourses(data),
+        isOnline: isOnlineRef.current,
+        onFreshData: (fresh) => {
+          // Slow network finally answered after we showed the snapshot.
+          setNearbyLocations(fresh);
+          setIsShowingCache(false);
+          setCachedSavedAt(null);
+        },
+      });
+      setNearbyLocations(result.data);
+      setIsShowingCache(result.fromCache);
+      setCachedSavedAt(result.savedAt);
     } catch (err: any) {
-      setError(err?.message || '주변 장소 정보를 불러오지 못했습니다. 네트워크를 확인해주세요.');
+      // GPS or network failed with no usable result: fall back to the last
+      // saved courses before showing an error.
+      const snapshot = await loadRecommendedCourses();
+      if (snapshot && snapshot.data.length > 0) {
+        setNearbyLocations(snapshot.data);
+        setIsShowingCache(true);
+        setCachedSavedAt(snapshot.savedAt);
+      } else {
+        setError(err?.message || '주변 장소 정보를 불러오지 못했습니다. 네트워크를 확인해주세요.');
+      }
     } finally {
       setIsLoading(false);
     }
@@ -102,6 +137,15 @@ const HomeScreen: React.FC<Props> = ({ navigation }) => {
   useEffect(() => {
     fetchNearbyLocations();
   }, [fetchNearbyLocations]);
+
+  // Back online while showing saved courses → refresh automatically.
+  const wasOnlineRef = useRef(isOnline);
+  useEffect(() => {
+    if (!wasOnlineRef.current && isOnline && isShowingCache) {
+      fetchNearbyLocations();
+    }
+    wasOnlineRef.current = isOnline;
+  }, [isOnline, isShowingCache, fetchNearbyLocations]);
 
   const onRefresh = useCallback(async () => {
     setRefreshing(true);
@@ -486,9 +530,13 @@ const HomeScreen: React.FC<Props> = ({ navigation }) => {
             horizontal
             showsHorizontalScrollIndicator={false}
             contentContainerStyle={styles.nearbyList}
+            accessible
+            accessibilityRole="progressbar"
+            accessibilityLabel="주변 수집 장소를 불러오는 중"
+            testID="nearby-skeleton"
           >
             {[1, 2, 3].map((i) => (
-              <LocationCardSkeleton key={i} />
+              <LocationCardSkeleton key={i} width={nearbyCardWidth} />
             ))}
           </ScrollView>
         ) : nearbyLocations.length === 0 ? (
@@ -501,13 +549,22 @@ const HomeScreen: React.FC<Props> = ({ navigation }) => {
             compact
           />
         ) : (
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.nearbyList}
-          >
-            {nearbyLocations.slice(0, 6).map(renderNearbyCard)}
-          </ScrollView>
+          <>
+            {isShowingCache && (
+              <CachedDataBanner
+                savedAt={cachedSavedAt}
+                onRetry={isOnline ? onRefresh : undefined}
+                style={styles.cachedBanner}
+              />
+            )}
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.nearbyList}
+            >
+              {nearbyLocations.slice(0, 6).map(renderNearbyCard)}
+            </ScrollView>
+          </>
         )}
       </View>
     </ScrollView>
@@ -680,6 +737,9 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: '500',
     marginTop: 2,
+  },
+  cachedBanner: {
+    marginBottom: 12,
   },
   nearbyList: {
     paddingRight: 8,

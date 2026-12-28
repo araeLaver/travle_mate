@@ -17,6 +17,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuth } from '../contexts/AuthContext';
 import { useTheme } from '../contexts/ThemeContext';
 import { linkingConfig, setNavigationRef } from '../services/deepLinkService';
+import { useOnboardingGate } from '../hooks/useOnboardingGate';
+import OnboardingScreen from '../screens/OnboardingScreen';
 
 // Screens
 import LoginScreen from '../screens/LoginScreen';
@@ -173,6 +175,8 @@ const MainTabNavigator = () => {
 const AppNavigator = () => {
   const { isAuthenticated, isLoading } = useAuth();
   const { theme, isDark } = useTheme();
+  const { status: onboardingStatus, complete: completeOnboarding } = useOnboardingGate();
+  const showOnboarding = onboardingStatus === 'show';
   const navigationRef = React.useRef<NavigationContainerRef<RootStackParamList>>(null);
 
   const navigationTheme = useMemo(() => {
@@ -191,7 +195,7 @@ const AppNavigator = () => {
     };
   }, [isDark, theme]);
 
-  if (isLoading) {
+  if (isLoading || onboardingStatus === 'checking') {
     return (
       <View
         style={[
@@ -225,77 +229,92 @@ const AppNavigator = () => {
     headerShadowVisible: true,
   };
 
+  // Onboarding is an overlay (not a route) so the auth flow and deep-link
+  // handling underneath stay untouched; a cold-start deep link lands on its
+  // screen and is revealed once onboarding is dismissed.
   return (
-    <NavigationContainer
-      ref={navigationRef}
-      theme={navigationTheme}
-      linking={isAuthenticated ? linkingConfig : undefined}
-      onReady={() => setNavigationRef(navigationRef.current)}
-    >
-      <Stack.Navigator screenOptions={{ headerShown: false }}>
-        {isAuthenticated ? (
-          <>
-            <Stack.Screen name="Main" component={MainTabNavigator} />
-            <Stack.Screen
-              name="LocationDetail"
-              component={LocationDetailScreen}
-              options={{ ...sharedHeaderOptions, headerTitle: '장소 상세' }}
-            />
-            <Stack.Screen
-              name="Settings"
-              component={SettingsScreen}
-              options={{ ...sharedHeaderOptions, headerTitle: '설정' }}
-            />
-            <Stack.Screen
-              name="ChatRoom"
-              component={ChatRoomScreen}
-              options={{ ...sharedHeaderOptions, headerTitle: '채팅' }}
-            />
-            <Stack.Screen
-              name="CreateGroup"
-              component={CreateGroupScreen}
-              options={{ ...sharedHeaderOptions, headerTitle: '새 그룹 만들기' }}
-            />
-            <Stack.Screen
-              name="Notifications"
-              component={NotificationsScreen}
-              options={{ ...sharedHeaderOptions, headerTitle: '알림' }}
-            />
-            <Stack.Screen
-              name="Premium"
-              component={PremiumScreen}
-              options={{ ...sharedHeaderOptions, headerTitle: '프리미엄' }}
-            />
-            <Stack.Screen
-              name="UserSearch"
-              component={UserSearchScreen}
-              options={{ ...sharedHeaderOptions, headerTitle: '동행자 찾기' }}
-            />
-            <Stack.Screen
-              name="UserProfile"
-              component={UserProfileScreen}
-              options={{ ...sharedHeaderOptions, headerTitle: '프로필' }}
-            />
-            <Stack.Screen
-              name="Review"
-              component={ReviewScreen}
-              options={{ ...sharedHeaderOptions, headerTitle: '리뷰 작성' }}
-            />
-            <Stack.Screen
-              name="Matching"
-              component={MatchingScreen}
-              options={{ ...sharedHeaderOptions, headerTitle: '매칭 관리' }}
-            />
-          </>
-        ) : (
-          <Stack.Screen name="Auth" component={AuthNavigator} />
-        )}
-      </Stack.Navigator>
-    </NavigationContainer>
+    <View style={styles.root}>
+      <View
+        style={styles.root}
+        importantForAccessibility={showOnboarding ? 'no-hide-descendants' : 'auto'}
+        accessibilityElementsHidden={showOnboarding}
+      >
+        <NavigationContainer
+          ref={navigationRef}
+          theme={navigationTheme}
+          linking={isAuthenticated ? linkingConfig : undefined}
+          onReady={() => setNavigationRef(navigationRef.current)}
+        >
+          <Stack.Navigator screenOptions={{ headerShown: false }}>
+            {isAuthenticated ? (
+              <>
+                <Stack.Screen name="Main" component={MainTabNavigator} />
+                <Stack.Screen
+                  name="LocationDetail"
+                  component={LocationDetailScreen}
+                  options={{ ...sharedHeaderOptions, headerTitle: '장소 상세' }}
+                />
+                <Stack.Screen
+                  name="Settings"
+                  component={SettingsScreen}
+                  options={{ ...sharedHeaderOptions, headerTitle: '설정' }}
+                />
+                <Stack.Screen
+                  name="ChatRoom"
+                  component={ChatRoomScreen}
+                  options={{ ...sharedHeaderOptions, headerTitle: '채팅' }}
+                />
+                <Stack.Screen
+                  name="CreateGroup"
+                  component={CreateGroupScreen}
+                  options={{ ...sharedHeaderOptions, headerTitle: '새 그룹 만들기' }}
+                />
+                <Stack.Screen
+                  name="Notifications"
+                  component={NotificationsScreen}
+                  options={{ ...sharedHeaderOptions, headerTitle: '알림' }}
+                />
+                <Stack.Screen
+                  name="Premium"
+                  component={PremiumScreen}
+                  options={{ ...sharedHeaderOptions, headerTitle: '프리미엄' }}
+                />
+                <Stack.Screen
+                  name="UserSearch"
+                  component={UserSearchScreen}
+                  options={{ ...sharedHeaderOptions, headerTitle: '동행자 찾기' }}
+                />
+                <Stack.Screen
+                  name="UserProfile"
+                  component={UserProfileScreen}
+                  options={{ ...sharedHeaderOptions, headerTitle: '프로필' }}
+                />
+                <Stack.Screen
+                  name="Review"
+                  component={ReviewScreen}
+                  options={{ ...sharedHeaderOptions, headerTitle: '리뷰 작성' }}
+                />
+                <Stack.Screen
+                  name="Matching"
+                  component={MatchingScreen}
+                  options={{ ...sharedHeaderOptions, headerTitle: '매칭 관리' }}
+                />
+              </>
+            ) : (
+              <Stack.Screen name="Auth" component={AuthNavigator} />
+            )}
+          </Stack.Navigator>
+        </NavigationContainer>
+      </View>
+      {showOnboarding && <OnboardingScreen onDone={completeOnboarding} />}
+    </View>
   );
 };
 
 const styles = StyleSheet.create({
+  root: {
+    flex: 1,
+  },
   loadingContainer: {
     flex: 1,
     justifyContent: 'center',
