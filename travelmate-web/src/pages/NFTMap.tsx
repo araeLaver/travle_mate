@@ -395,36 +395,56 @@ const NFTMap: React.FC = () => {
                         )}
                       </div>
 
-                      <div className="mt-4">
-                        {location.isCollected ? (
-                          <Button disabled variant="secondary" className="w-full gap-1.5">
-                            <CheckCircle2 className="h-4 w-4 text-emerald-600" />
-                            수집 완료
-                          </Button>
-                        ) : collectible ? (
-                          <Button
-                            onClick={() => handleCollect(location)}
-                            disabled={isCollecting === location.id}
-                            className="w-full gap-1.5"
-                          >
-                            {isCollecting === location.id ? (
-                              <>
-                                <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
-                                인증 중...
-                              </>
-                            ) : (
-                              <>
-                                <Award className="h-4 w-4" />
-                                방문 인증 &amp; 배지 획득
-                              </>
-                            )}
-                          </Button>
-                        ) : (
-                          <Button disabled variant="outline" className="w-full gap-1.5">
-                            <MapPin className="h-4 w-4" />
-                            {location.collectRadius}m 이내로 이동하면 인증 가능
-                          </Button>
-                        )}
+                      <div className="mt-4 flex flex-wrap gap-2">
+                        <a
+                          href={`https://map.kakao.com/link/to/${encodeURIComponent(location.name)},${location.latitude},${location.longitude}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex h-10 items-center justify-center gap-1 rounded-[12px] bg-[#FEE500] px-3.5 text-xs font-bold text-[#191600] hover:brightness-95"
+                        >
+                          <Navigation className="h-3.5 w-3.5" />
+                          카카오맵
+                        </a>
+                        <a
+                          href={`https://map.naver.com/p/search/${encodeURIComponent(location.name)}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex h-10 items-center justify-center gap-1 rounded-[12px] bg-[#03C75A] px-3.5 text-xs font-bold text-white hover:brightness-95"
+                        >
+                          <MapPin className="h-3.5 w-3.5" />
+                          네이버지도
+                        </a>
+                        <div className="min-w-[140px] flex-1">
+                          {location.isCollected ? (
+                            <Button disabled variant="secondary" className="h-10 w-full gap-1.5">
+                              <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+                              수집 완료
+                            </Button>
+                          ) : collectible ? (
+                            <Button
+                              onClick={() => handleCollect(location)}
+                              disabled={isCollecting === location.id}
+                              className="h-10 w-full gap-1.5"
+                            >
+                              {isCollecting === location.id ? (
+                                <>
+                                  <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
+                                  인증 중...
+                                </>
+                              ) : (
+                                <>
+                                  <Award className="h-4 w-4" />
+                                  GPS 인증
+                                </>
+                              )}
+                            </Button>
+                          ) : (
+                            <Button disabled variant="outline" className="h-10 w-full gap-1.5">
+                              <MapPin className="h-4 w-4" />
+                              {location.collectRadius}m 이내 인증
+                            </Button>
+                          )}
+                        </div>
                       </div>
                     </div>
                   </div>
