@@ -32,7 +32,7 @@ interface Props {
   navigation: RegisterScreenNavigationProp;
 }
 
-const PASSWORD_PATTERN = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,20}$/;
+const PASSWORD_PATTERN = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z\d\s])\S{8,20}$/;
 
 const RegisterScreen: React.FC<Props> = ({ navigation }) => {
   const { palette } = useTheme();
@@ -83,12 +83,15 @@ const RegisterScreen: React.FC<Props> = ({ navigation }) => {
   };
 
   const handleRegister = async () => {
-    if (!email || !password || !confirmPassword || !nickname) {
+    const trimmedEmail = email.trim();
+    const trimmedNickname = nickname.trim();
+
+    if (!trimmedEmail || !password || !confirmPassword || !trimmedNickname) {
       Alert.alert('오류', '모든 필드를 입력해주세요.');
       return;
     }
 
-    if (!validateEmail(email)) {
+    if (!validateEmail(trimmedEmail)) {
       Alert.alert('오류', '올바른 이메일 형식을 입력해주세요.');
       return;
     }
@@ -98,7 +101,7 @@ const RegisterScreen: React.FC<Props> = ({ navigation }) => {
     if (!PASSWORD_PATTERN.test(password)) {
       Alert.alert(
         '오류',
-        '비밀번호는 8~20자이며 대문자, 소문자, 숫자, 특수문자(@$!%*?&)를 각각 하나 이상 포함해야 합니다.'
+        '비밀번호는 8~20자이며 대문자, 소문자, 숫자, 특수문자를 각각 하나 이상 포함해야 합니다.'
       );
       return;
     }
@@ -108,14 +111,14 @@ const RegisterScreen: React.FC<Props> = ({ navigation }) => {
       return;
     }
 
-    if (nickname.length < 2 || nickname.length > 20) {
+    if (trimmedNickname.length < 2 || trimmedNickname.length > 20) {
       Alert.alert('오류', '닉네임은 2~20자 사이로 입력해주세요.');
       return;
     }
 
     setIsLoading(true);
     try {
-      await register({ email, password, nickname });
+      await register({ email: trimmedEmail, password, nickname: trimmedNickname });
     } catch (error: any) {
       Alert.alert('회원가입 실패', error.message || '회원가입에 실패했습니다.');
     } finally {

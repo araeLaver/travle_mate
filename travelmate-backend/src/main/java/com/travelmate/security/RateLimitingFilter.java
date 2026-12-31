@@ -1,6 +1,8 @@
 package com.travelmate.security;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.SerializationFeature;
+import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import com.travelmate.exception.ErrorResponse;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -30,7 +32,7 @@ public class RateLimitingFilter extends OncePerRequestFilter {
     @Value("${app.security.rate-limit.default-requests-per-minute:60}")
     private int defaultRequestsPerMinute;
 
-    @Value("${app.security.rate-limit.login-requests-per-minute:5}")
+    @Value("${app.security.rate-limit.login-requests-per-minute:20}")
     private int loginRequestsPerMinute;
 
     @Value("${app.security.rate-limit.api-requests-per-minute:30}")
@@ -41,7 +43,9 @@ public class RateLimitingFilter extends OncePerRequestFilter {
 
     private final ConcurrentHashMap<String, RateLimitInfo> rateLimitMap = new ConcurrentHashMap<>();
     private final ConcurrentHashMap<String, AtomicInteger> loginFailureMap = new ConcurrentHashMap<>();
-    private final ObjectMapper objectMapper = new ObjectMapper();
+    private final ObjectMapper objectMapper = new ObjectMapper()
+            .registerModule(new JavaTimeModule())
+            .disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
 
     private static class RateLimitInfo {
         private AtomicInteger requestCount = new AtomicInteger(0);
@@ -142,7 +146,10 @@ public class RateLimitingFilter extends OncePerRequestFilter {
     }
 
     private String getRateLimitCategory(String requestPath) {
-        if (requestPath.contains("/login") || requestPath.contains("/register") ||
+        if (requestPath.contains("/register")) {
+            return "register";
+        }
+        if (requestPath.contains("/login") ||
             requestPath.contains("/password") || requestPath.contains("/2fa")) {
             return "auth";
         }
@@ -207,8 +214,12 @@ public class RateLimitingFilter extends OncePerRequestFilter {
     protected boolean shouldNotFilter(HttpServletRequest request) throws ServletException {
         String path = request.getRequestURI();
 
-        // H2 콘솔, 정적 파일, WebSocket 등은 rate limiting 제외
+        // H2 콘솔, 헬스체크, 정적 파일, WebSocket 등은 rate limiting 제외
         return path.startsWith("/h2-console") ||
+               path.startsWith("/health") ||
+               path.startsWith("/api/health") ||
+               path.startsWith("/actuator/health") ||
+               path.startsWith("/api/actuator/health") ||
                path.startsWith("/uploads") ||
                path.startsWith("/ws") ||
                path.startsWith("/error") ||

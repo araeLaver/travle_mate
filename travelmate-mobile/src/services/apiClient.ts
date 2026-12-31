@@ -143,6 +143,7 @@ class ApiClient {
         const isSafeToRetry =
           originalRequest?.method?.toLowerCase() === 'get' ||
           originalRequest?.url?.includes('/auth/login') ||
+          originalRequest?.url?.includes('/users/register') ||
           originalRequest?.url?.includes('/quests/weekend');
 
         if (isTransientColdStart && isSafeToRetry && originalRequest && !originalRequest._networkRetry) {

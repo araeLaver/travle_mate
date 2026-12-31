@@ -21,13 +21,13 @@ public class UserDto {
         private String email;
 
         @NotBlank(message = "비밀번호는 필수 입력 항목입니다")
-        @Pattern(regexp = "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[@$!%*?&])[A-Za-z\\d@$!%*?&]{8,20}$",
+        @Pattern(regexp = "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[^A-Za-z\\d\\s])\\S{8,20}$",
                 message = "비밀번호는 8-20자리며, 대소문자, 숫자, 특수문자를 각각 하나 이상 포함해야 합니다")
         private String password;
 
         @NotBlank(message = "닉네임은 필수 입력 항목입니다")
         @Length(min = 2, max = 20, message = "닉네임은 2-20자 사이여야 합니다")
-        @Pattern(regexp = "^[가-힣a-zA-Z0-9_]+$", message = "닉네임은 한글, 영문, 숫자, 언더스코어만 사용 가능합니다")
+        @Pattern(regexp = "^[가-힣a-zA-Z0-9_\\- ]+$", message = "닉네임은 한글, 영문, 숫자, 공백, _, -만 사용 가능합니다")
         private String nickname;
 
         @Pattern(regexp = "^01[0-9]-\\d{4}-\\d{4}$", message = "휴대폰번호는 010-1234-5678 형식으로 입력해주세요")
