@@ -3,20 +3,19 @@ import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from '../../lib/utils';
 
 export const badgeVariants = cva(
-  'inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold transition-colors',
+  'inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold tracking-[-0.01em] transition-colors',
   {
     variants: {
       variant: {
-        default: 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900',
-        secondary: 'bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300',
-        outline: 'border border-zinc-200 text-zinc-700 dark:border-zinc-700 dark:text-zinc-300',
-        success:
-          'bg-emerald-50 text-emerald-700 border border-emerald-200/80 dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-800',
-        warning:
-          'bg-amber-50 text-amber-800 border border-amber-200/80 dark:bg-amber-950/50 dark:text-amber-300 dark:border-amber-800',
-        legendary: 'bg-amber-500 text-white',
-        epic: 'bg-violet-600 text-white',
-        rare: 'bg-sky-600 text-white',
+        default: 'bg-[#FFF1EC] text-[#D94111]',
+        secondary: 'bg-[#F2F4F6] text-[#4E5968] dark:bg-zinc-800 dark:text-zinc-300',
+        outline:
+          'border border-[#E5E8EB] bg-white text-[#4E5968] dark:border-zinc-700 dark:text-zinc-300',
+        success: 'bg-[#ECFDF5] text-[#059669] dark:bg-emerald-950/50 dark:text-emerald-300',
+        warning: 'bg-[#FFFBEB] text-[#D97706] dark:bg-amber-950/50 dark:text-amber-300',
+        legendary: 'bg-[#F59E0B] text-white',
+        epic: 'bg-[#7C3AED] text-white',
+        rare: 'bg-[#3182F6] text-white',
       },
     },
     defaultVariants: {

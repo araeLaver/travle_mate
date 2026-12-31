@@ -114,29 +114,38 @@ const Home: React.FC = () => {
   }, [groups, query]);
 
   return (
-    <div className="light-surface min-h-screen bg-[#f8f8f7] text-zinc-900">
+    <div className="light-surface min-h-screen bg-[#F4F5F7] text-[#191F28]">
       {/* Top Navigation */}
-      <header className="sticky top-0 z-30 border-b border-zinc-200/80 bg-white/90 backdrop-blur-md">
+      <header className="sticky top-0 z-30 border-b border-[#ECEEF2] bg-white/95 backdrop-blur-md">
         <nav
           aria-label="주요 메뉴"
           className="mx-auto flex h-16 max-w-5xl items-center justify-between px-5 sm:px-8"
         >
-          <Link to="/" className="flex items-center gap-2 text-lg font-bold tracking-tight">
+          <Link
+            to="/"
+            className="flex items-center gap-2 text-[17px] font-extrabold tracking-[-0.03em] text-[#191F28]"
+          >
             <Logo size="sm" />
             <span>두리메이트</span>
           </Link>
-          <div className="flex items-center gap-3 sm:gap-5 text-sm">
+          <div className="flex items-center gap-2 sm:gap-4 text-sm">
             <ThemeToggle />
-            <Link to="/quests" className="font-semibold text-zinc-700 hover:text-zinc-950">
+            <Link
+              to="/quests"
+              className="rounded-xl px-2.5 py-1.5 font-semibold text-[#4E5968] hover:bg-[#F2F4F6] hover:text-[#191F28]"
+            >
               주말 코스
             </Link>
             <Link
               to="/nft/map"
-              className="hidden font-medium text-zinc-600 hover:text-zinc-950 sm:inline"
+              className="hidden rounded-xl px-2.5 py-1.5 font-medium text-[#4E5968] hover:bg-[#F2F4F6] hover:text-[#191F28] sm:inline"
             >
               플레이 지도
             </Link>
-            <Link to="/login" className="font-medium text-zinc-600 hover:text-zinc-950">
+            <Link
+              to="/login"
+              className="rounded-xl px-2.5 py-1.5 font-medium text-[#4E5968] hover:bg-[#F2F4F6] hover:text-[#191F28]"
+            >
               로그인
             </Link>
             <Link
@@ -154,18 +163,18 @@ const Home: React.FC = () => {
 
       <main id="main-content" className="mx-auto max-w-5xl px-5 sm:px-8">
         {/* Hero: Split Editorial + Live Sample Course Preview */}
-        <section className="grid gap-10 border-b border-zinc-200/80 py-12 sm:py-16 lg:grid-cols-12 lg:items-center">
+        <section className="grid gap-10 border-b border-[#ECEEF2] py-12 sm:py-16 lg:grid-cols-12 lg:items-center">
           <div className="lg:col-span-7">
-            <div className="inline-flex items-center gap-2 rounded-full border border-zinc-200 bg-white px-3 py-1 text-xs font-medium text-zinc-600 shadow-xs">
-              <span className="h-2 w-2 rounded-full bg-emerald-500" />
+            <div className="inline-flex items-center gap-2 rounded-full bg-[#FFF1EC] px-3.5 py-1.5 text-xs font-semibold text-[#D94111]">
+              <span className="h-2 w-2 rounded-full bg-[#FF5A26]" />
               경기광주·남한산성 실제 장소 20곳 운영 중
             </div>
-            <h1 className="mt-5 text-[32px] font-extrabold leading-[1.24] tracking-tight text-zinc-950 sm:text-[44px]">
+            <h1 className="mt-5 text-[32px] font-extrabold leading-[1.26] tracking-[-0.03em] text-[#191F28] sm:text-[44px]">
               이번 주말 어디 갈지,
               <br />
               30초 만에 코스로 정해요.
             </h1>
-            <p className="mt-4 max-w-xl text-[15px] leading-7 text-zinc-600">
+            <p className="mt-4 max-w-xl text-[15px] leading-[1.65] text-[#4E5968]">
               검색창만 붙잡고 고민할 필요 없어요. 누구와 몇 시간 놀지만 고르면 실제 동선과 현장
               미션이 바로 나오고, 직접 도착해서 인증하면 나만의 도감이 쌓입니다.
             </p>

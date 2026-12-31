@@ -175,12 +175,12 @@ describe('NFTCollection', () => {
 
   test('renders page title', async () => {
     renderNFTCollection();
-    expect(await screen.findByText('배지 도감')).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: '배지 도감' })).toBeInTheDocument();
   });
 
   test('renders tabs', async () => {
     renderNFTCollection();
-    await screen.findByText('배지 도감');
+    await screen.findByRole('heading', { name: '배지 도감' });
     expect(screen.getByText('컬렉션')).toBeInTheDocument();
     expect(screen.getByText('도감')).toBeInTheDocument();
     expect(screen.getByText('업적')).toBeInTheDocument();
@@ -209,9 +209,9 @@ describe('NFTCollection', () => {
     renderNFTCollection();
     await screen.findByText('경복궁');
 
-    expect(screen.getByText('전체')).toBeInTheDocument();
-    expect(screen.getByText('레어')).toBeInTheDocument();
-    expect(screen.getByText('전설')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '전체' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '레어' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '전설' })).toBeInTheDocument();
   });
 
   test('shows empty collection message when no badges', async () => {

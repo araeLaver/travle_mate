@@ -1,39 +1,39 @@
 /**
  * Doorimate design system — color tokens.
- * Source of truth: claude.ai/design "Mobile app design brief" (Doorimate App.dc.html).
+ * Source of truth: repo-root DESIGN.md (Toss TDS + Karrot SEED Korean consumer palette).
  */
 
 export const palette = {
-  // Brand
-  primary: '#4A3AFF',
-  primarySoft: '#ECEBFF',
-  primaryDark: '#8E7BFF', // dark-mode primary; content on it is ink, not white
+  // Brand (Warm Coral Orange — replaces generic AI purple)
+  primary: '#FF5A26',
+  primarySoft: '#FFF1EC',
+  primaryDark: '#FF7A4D', // dark-mode primary; content on it is ink, not white
 
-  // Ink / text
-  ink: '#101014',
-  textSecondary: '#4A4A55',
-  textTertiary: '#74747F',
-  textMuted: '#8A8A95',
-  placeholder: '#9A9AA4',
-  disabled: '#C6C5C0',
+  // Ink / text (Toss TDS hierarchy)
+  ink: '#191F28',
+  textSecondary: '#4E5968',
+  textTertiary: '#6B7684',
+  textMuted: '#8B95A1',
+  placeholder: '#B0B8C1',
+  disabled: '#D1D6DB',
 
   // Surfaces (light)
   background: '#FFFFFF',
-  backgroundAlt: '#FAFAF8',
-  surface: '#F5F4F1',
-  surfaceAlt: '#F0EFEB',
-  hairline: '#EFEEEA',
-  divider: '#F2F1ED',
-  outline: '#E1E0DB',
-  track: '#E3E2DD',
-  dashed: '#DEDDD8',
-  tintIndigo: '#F8F7FF',
+  backgroundAlt: '#F9FAFB',
+  surface: '#F4F5F7',
+  surfaceAlt: '#ECEEF2',
+  hairline: '#F2F4F6',
+  divider: '#ECEEF2',
+  outline: '#E5E8EB',
+  track: '#E5E8EB',
+  dashed: '#D1D6DB',
+  tintIndigo: '#FFF6F3',
 
   // Rarity
-  rarityCommon: '#8A8A95',
-  rarityRare: '#2E7DF6',
-  rarityEpic: '#8B45E8',
-  rarityLegendary: '#E0952A',
+  rarityCommon: '#6B7684',
+  rarityRare: '#3182F6',
+  rarityEpic: '#7C3AED',
+  rarityLegendary: '#F59E0B',
 
   // Semantic
   error: '#C9453B',

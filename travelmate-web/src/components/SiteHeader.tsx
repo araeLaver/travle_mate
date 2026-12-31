@@ -20,21 +20,21 @@ const SiteHeader: React.FC<SiteHeaderProps> = ({ maxWidthClass = 'max-w-5xl' }) 
   const { pathname } = useLocation();
 
   return (
-    <header className="sticky top-0 z-30 border-b border-zinc-200/80 bg-white/90 backdrop-blur-md">
+    <header className="sticky top-0 z-30 border-b border-[#ECEEF2] bg-white/95 backdrop-blur-md">
       <nav
         aria-label="주요 메뉴"
         className={cn('mx-auto flex h-16 items-center justify-between px-5 sm:px-8', maxWidthClass)}
       >
         <Link
           to="/"
-          className="flex items-center gap-2 text-lg font-bold tracking-tight text-zinc-950"
+          className="flex items-center gap-2 text-[17px] font-extrabold tracking-[-0.03em] text-[#191F28]"
         >
           <Logo size="sm" />
           <span>두리메이트</span>
         </Link>
 
         <div className="flex items-center gap-3 sm:gap-5 text-sm">
-          <div className="hidden items-center gap-5 md:flex">
+          <div className="hidden items-center gap-1 md:flex">
             {NAV_ITEMS.map(item => {
               const active = pathname === item.to || pathname.startsWith(`${item.to}/`);
               return (
@@ -42,10 +42,10 @@ const SiteHeader: React.FC<SiteHeaderProps> = ({ maxWidthClass = 'max-w-5xl' }) 
                   key={item.to}
                   to={item.to}
                   className={cn(
-                    'transition-colors',
+                    'rounded-xl px-3 py-2 text-[14px] transition-colors',
                     active
-                      ? 'font-semibold text-zinc-950'
-                      : 'font-medium text-zinc-600 hover:text-zinc-950'
+                      ? 'bg-[#FFF1EC] font-bold text-[#D94111]'
+                      : 'font-medium text-[#4E5968] hover:bg-[#F2F4F6] hover:text-[#191F28]'
                   )}
                 >
                   {item.label}
