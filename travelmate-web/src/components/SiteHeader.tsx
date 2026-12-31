@@ -10,13 +10,12 @@ interface SiteHeaderProps {
 }
 
 const NAV_ITEMS = [
-  { to: '/quests', label: '주말 코스' },
-  { to: '/nft/map', label: '플레이 지도' },
-  { to: '/nft/collection', label: '배지 도감' },
-  { to: '/groups', label: '동행 모집' },
+  { to: '/quests', label: '코스' },
+  { to: '/nft/map', label: '지도' },
+  { to: '/groups', label: '동행' },
 ];
 
-const SiteHeader: React.FC<SiteHeaderProps> = ({ maxWidthClass = 'max-w-5xl' }) => {
+const SiteHeader: React.FC<SiteHeaderProps> = ({ maxWidthClass = 'max-w-4xl' }) => {
   const { pathname } = useLocation();
 
   return (
@@ -33,8 +32,8 @@ const SiteHeader: React.FC<SiteHeaderProps> = ({ maxWidthClass = 'max-w-5xl' }) 
           <span>두리메이트</span>
         </Link>
 
-        <div className="flex items-center gap-3 sm:gap-5 text-sm">
-          <div className="hidden items-center gap-1 md:flex">
+        <div className="flex items-center gap-2 sm:gap-4 text-sm">
+          <div className="flex items-center gap-1">
             {NAV_ITEMS.map(item => {
               const active = pathname === item.to || pathname.startsWith(`${item.to}/`);
               return (
@@ -42,7 +41,7 @@ const SiteHeader: React.FC<SiteHeaderProps> = ({ maxWidthClass = 'max-w-5xl' }) 
                   key={item.to}
                   to={item.to}
                   className={cn(
-                    'rounded-xl px-3 py-2 text-[14px] transition-colors',
+                    'rounded-xl px-3 py-1.5 text-[14px] transition-colors',
                     active
                       ? 'bg-[#FFF1EC] font-bold text-[#D94111]'
                       : 'font-medium text-[#4E5968] hover:bg-[#F2F4F6] hover:text-[#191F28]'
@@ -63,7 +62,7 @@ const SiteHeader: React.FC<SiteHeaderProps> = ({ maxWidthClass = 'max-w-5xl' }) 
               'hidden sm:inline-flex'
             )}
           >
-            코스 바로 받기
+            코스 받기
           </Link>
         </div>
       </nav>
