@@ -44,8 +44,14 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     try {
       const isAuth = await authService.isAuthenticated();
       if (isAuth) {
-        const currentUser = await authService.getCurrentUser();
-        setUser(currentUser);
+        // 앱 실행 시 백엔드 콜드스타트로 스플래시 화면이 1~2분간 멈추는 것을 방지 (최대 6초 대기)
+        const currentUser = await Promise.race([
+          authService.getCurrentUser(),
+          new Promise<null>(resolve => setTimeout(() => resolve(null), 6000)),
+        ]);
+        if (currentUser) {
+          setUser(currentUser);
+        }
       }
     } catch (error) {
       console.log('Auth check failed:', error);

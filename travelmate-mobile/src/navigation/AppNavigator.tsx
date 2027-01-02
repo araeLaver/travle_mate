@@ -11,7 +11,7 @@ import {
 } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import { View, Text, StyleSheet } from 'react-native';
+import { ActivityIndicator, View, Text, StyleSheet } from 'react-native';
 import { useAuth } from '../contexts/AuthContext';
 import { useTheme } from '../contexts/ThemeContext';
 import { linkingConfig, setNavigationRef } from '../services/deepLinkService';
@@ -188,6 +188,7 @@ const AppNavigator = () => {
     return (
       <View style={themedStyles.loadingContainer}>
         <Text style={themedStyles.loadingText}>Doorimate</Text>
+        <ActivityIndicator style={{ marginTop: 16 }} color={palette.primary} />
       </View>
     );
   }
