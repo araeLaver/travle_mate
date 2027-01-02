@@ -58,13 +58,13 @@ const Login: React.FC = () => {
 
   return (
     <div className="min-h-screen flex bg-white dark:bg-[#0a0a0b]">
-      {/* Left photo panel */}
-      <div className="relative hidden lg:flex lg:w-[46%] flex-col justify-between p-12 overflow-hidden bg-ink bg-[linear-gradient(160deg,#2A1BC7_0%,#4A3AFF_55%,#101014_130%)]">
+      {/* Left brand panel */}
+      <div className="relative hidden lg:flex lg:w-[46%] flex-col justify-between p-12 overflow-hidden bg-ink bg-[linear-gradient(160deg,#E84A18_0%,#FF5A26_55%,#191F28_135%)]">
         <div
-          className="pointer-events-none absolute inset-0 opacity-40"
+          className="pointer-events-none absolute inset-0 opacity-35"
           style={{
             background:
-              'radial-gradient(at 80% 15%, rgba(142,123,255,0.5) 0px, transparent 45%), radial-gradient(at 15% 85%, rgba(16,16,20,0.6) 0px, transparent 55%)',
+              'radial-gradient(at 80% 15%, rgba(255,168,130,0.45) 0px, transparent 45%), radial-gradient(at 15% 85%, rgba(25,31,40,0.6) 0px, transparent 55%)',
           }}
         />
         <Link to="/" className="relative z-10 flex items-center gap-3 w-fit">
@@ -78,7 +78,7 @@ const Login: React.FC = () => {
 
         {/* Floating NFT card */}
         <div className="relative z-10 self-end w-[260px] bg-white rounded-2xl border-2 border-rarity-legendary p-3 shadow-[0_10px_30px_rgba(16,16,20,0.3)]">
-          <div className="h-32 rounded-xl bg-[linear-gradient(135deg,#ECEBFF_0%,#F5F4F1_60%,#FDF3E4_100%)] flex items-center justify-center">
+          <div className="h-32 rounded-xl bg-[linear-gradient(135deg,#FFF1EC_0%,#F4F5F7_60%,#FFFBEB_100%)] flex items-center justify-center">
             <Logo variant="gradient" size="lg" />
           </div>
           <div className="mt-3 flex items-center justify-between">

@@ -44,8 +44,8 @@ const Register: React.FC = () => {
 
   const validation = useMemo(() => {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    const usernameRegex = /^[가-힣a-zA-Z0-9_]{2,20}$/;
-    const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,20}$/;
+    const usernameRegex = /^[가-힣a-zA-Z0-9_\- ]{2,20}$/;
+    const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z\d\s])\S{8,20}$/;
 
     return {
       username: usernameRegex.test(formData.username),
@@ -64,7 +64,7 @@ const Register: React.FC = () => {
     if (/[a-z]/.test(password)) strength++;
     if (/[A-Z]/.test(password)) strength++;
     if (/[0-9]/.test(password)) strength++;
-    if (/[@$!%*?&]/.test(password)) strength++;
+    if (/[^A-Za-z\d\s]/.test(password)) strength++;
 
     if (strength <= 1) return { level: 1, text: '약함', color: 'bg-danger' };
     if (strength <= 3) return { level: 2, text: '보통', color: 'bg-rarity-legendary' };
@@ -240,7 +240,7 @@ const Register: React.FC = () => {
   return (
     <div className="min-h-screen flex bg-white dark:bg-[#0a0a0b]">
       {/* Left photo panel */}
-      <div className="relative hidden lg:flex lg:w-[46%] flex-col justify-between p-12 overflow-hidden bg-ink bg-[linear-gradient(160deg,#2A1BC7_0%,#4A3AFF_55%,#101014_130%)]">
+      <div className="relative hidden lg:flex lg:w-[46%] flex-col justify-between p-12 overflow-hidden bg-ink bg-[linear-gradient(160deg,#E84A18_0%,#FF5A26_55%,#191F28_135%)]">
         <div
           className="pointer-events-none absolute inset-0 opacity-40"
           style={{
@@ -259,7 +259,7 @@ const Register: React.FC = () => {
 
         {/* Floating NFT card */}
         <div className="relative z-10 self-end w-[260px] bg-white rounded-2xl border-2 border-rarity-legendary p-3 shadow-[0_10px_30px_rgba(16,16,20,0.3)]">
-          <div className="h-32 rounded-xl bg-[linear-gradient(135deg,#ECEBFF_0%,#F5F4F1_60%,#FDF3E4_100%)] flex items-center justify-center">
+          <div className="h-32 rounded-xl bg-[linear-gradient(135deg,#FFF1EC_0%,#F4F5F7_60%,#FFFBEB_100%)] flex items-center justify-center">
             <Logo variant="gradient" size="lg" />
           </div>
           <div className="mt-3 flex items-center justify-between">
