@@ -98,10 +98,15 @@ const LoginScreen: React.FC<Props> = ({ navigation }) => {
       style={styles.container}
     >
       <View style={styles.content}>
-        {/* Logo */}
+        {/* Logo & App Reason */}
         <View style={styles.logoContainer}>
-          <Text style={styles.logo}>Doorimate</Text>
-          <Text style={styles.tagline}>직접 가서 노는 AI 퀘스트</Text>
+          <Text style={styles.logo}>두리메이트</Text>
+          <Text style={styles.tagline}>이번 주말 어디 갈지, 30초 만에.</Text>
+          <View style={styles.valueRow}>
+            <Text style={styles.valuePill}>코스 추천</Text>
+            <Text style={styles.valuePill}>지도 길찾기</Text>
+            <Text style={styles.valuePill}>GPS 배지</Text>
+          </View>
         </View>
 
         {/* Social Login */}
@@ -212,8 +217,23 @@ const createStyles = (palette: ThemePalette) =>
   },
   tagline: {
     ...type.bodySmall,
-    color: palette.textTertiary,
+    color: palette.textSecondary,
     marginTop: spacing.sm,
+  },
+  valueRow: {
+    flexDirection: 'row',
+    gap: 8,
+    marginTop: spacing.md,
+  },
+  valuePill: {
+    fontSize: 12,
+    fontFamily: fonts.bold,
+    color: palette.primary,
+    backgroundColor: palette.primarySoft,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 999,
+    overflow: 'hidden',
   },
   socialContainer: {
     gap: spacing.md,
